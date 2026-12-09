@@ -1,0 +1,30 @@
+{
+    "name": "fintrack backend",
+    "type": "module",
+    "keywords": [
+        "backend",
+        "fastify",
+        "node"
+    ],
+    "version": "0.0.6",
+    "description": "backend node fastify",
+    "main": "index.js",
+    "scripts": {
+        "dev": "tsx watch src/server.ts",
+        "build": "tsc --project tsconfig.json",
+        "start": "node dist/server.js"
+    },
+    "author": "P&U",
+    "license": "ISC",
+    "dependencies": {
+        "@fastify/static": "^11.0.0",
+        "dotenv": "^18.0.10",
+        "fastify": "^5.12.8"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "ts-node": "^10.9.2",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
+    }
+}
