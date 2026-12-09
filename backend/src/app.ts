@@ -11,14 +11,14 @@ import healthRoute from './features/health/routes.js';
 
 
 const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => {
-	// register API
+    // register API
     await fastify.register(healthRoute);
 
 
     // serve client : frontend
     if (config.SERVE_CLIENT) {
 
-    	console.log('... UPLOAD_DIR path: ' + config.UPLOAD_DIR);
+        console.log('... UPLOAD_DIR path: ' + config.UPLOAD_DIR);
         // Register upload route FIRST, before client dist
         await fastify.register(fastifyStatic, {
             root: config.UPLOAD_DIR,
