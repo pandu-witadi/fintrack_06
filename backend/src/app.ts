@@ -4,15 +4,34 @@ import {
     FastifyInstance,
     FastifyPluginOptions,
 } from 'fastify';
+import fastifyCors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
+import mongoose from 'mongoose';
 
 import { config } from './config.js';
 import healthRoute from './features/health/routes.js';
+import usersRoutes from './features/users/apis/index.js';
+
+const connectDatabase = async (): Promise<void> => {
+    await mongoose.connect(config.MONGODB_URI, {
+        serverSelectionTimeoutMS: 10000,
+    });
+};
 
 
 const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => {
+    await connectDatabase();
+
+    // register CORS
+    await fastify.register(fastifyCors, {
+        origin: true,
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    });
+
     // register API
     await fastify.register(healthRoute);
+    await fastify.register(usersRoutes);
 
 
     // serve client : frontend

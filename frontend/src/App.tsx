@@ -1,22 +1,28 @@
-import { Button } from "@/components/ui/button"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
+import { Login } from "./pages/Login"
+import { Welcome } from "./pages/Welcome"
+import { useAuthStore } from "./store/auth"
 
 export function App() {
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+
     return (
-        <div className="flex min-h-svh p-6">
-            <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-                <div>
-                    <h1 className="font-medium">Project ready!</h1>
-                    <p>You may now add components and start building.</p>
-                    <p>
-                        We&apos;ve already added the button component for you.
-                    </p>
-                    <Button className="mt-2">Button</Button>
-                </div>
-                <div className="font-mono text-xs text-muted-foreground">
-                    (Press <kbd>d</kbd> to toggle dark mode)
-                </div>
-            </div>
-        </div>
+        <BrowserRouter>
+            <Routes>
+                <Route
+                    path="/login"
+                    element={isAuthenticated ? <Navigate to="/welcome" replace /> : <Login />}
+                />
+                <Route
+                    path="/welcome"
+                    element={isAuthenticated ? <Welcome /> : <Navigate to="/login" replace />}
+                />
+                <Route
+                    path="*"
+                    element={isAuthenticated ? <Navigate to="/welcome" replace /> : <Navigate to="/login" replace />}
+                />
+            </Routes>
+        </BrowserRouter>
     )
 }
 

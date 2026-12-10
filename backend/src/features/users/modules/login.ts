@@ -1,0 +1,43 @@
+import jwt from "jsonwebtoken";
+
+import { config } from "../../../config.js";
+import { User } from "../../../models/user.js";
+import { comparePassword } from "./hash-password.js";
+
+export interface LoginInput {
+    email: string;
+    password: string;
+}
+
+export interface LoginOutput {
+    token: string;
+    user: {
+        _id: string;
+        name: string;
+        role: string;
+    };
+}
+
+export async function loginUser(input: LoginInput): Promise<LoginOutput | null> {
+    const user = await User.findOne({ email: input.email.trim().toLowerCase() })
+        .select("+password name role _id");
+    if (!user || !user.password) {
+        return null;
+    }
+    if (!(await comparePassword(input.password, user.password))) {
+        return null;
+    }
+    const token = jwt.sign(
+        { id: (user._id as string), email: user.email },
+        config.JWT_SECRET,
+        { expiresIn: "3d" },
+    );
+    return {
+        token,
+        user: {
+            _id: (user._id as string).toString(),
+            name: user.name,
+            role: user.role,
+        },
+    };
+}
