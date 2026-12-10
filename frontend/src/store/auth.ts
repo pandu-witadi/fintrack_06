@@ -20,16 +20,19 @@ interface AuthActions {
     setToken: (token: string | null, user: AuthUser | null) => void
 }
 
+const storedUser = localStorage.getItem("user")
 export const useAuthStore = create<AuthState & AuthActions>((set) => ({
     token: localStorage.getItem(AUTH_TOKEN_KEY),
-    user: null,
+    user: storedUser ? JSON.parse(storedUser) : null,
     isAuthenticated: !!localStorage.getItem(AUTH_TOKEN_KEY),
     login: (token: string, user: AuthUser) => {
         localStorage.setItem(AUTH_TOKEN_KEY, token)
+        localStorage.setItem("user", JSON.stringify(user))
         set({ token, user, isAuthenticated: true })
     },
     logout: () => {
         localStorage.removeItem(AUTH_TOKEN_KEY)
+        localStorage.removeItem("user")
         set({ token: null, user: null, isAuthenticated: false })
     },
     setToken: (token: string | null, user: AuthUser | null) => {

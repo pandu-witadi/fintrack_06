@@ -1,28 +1,44 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { Login } from "./pages/Login"
-import { Welcome } from "./pages/Welcome"
-import { useAuthStore } from "./store/auth"
+import { useAuth } from "./contexts/AuthProvider"
+import { MainLayout } from "./components/MainLayout"
+import { ProjectList } from "./pages/ProjectList"
+import { UserList } from "./pages/UserList"
+import { TimeActual } from "./pages/TimeActual"
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+    const { isAuthenticated } = useAuth()
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />
+    }
+    return children
+}
 
 export function App() {
-    const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-
     return (
         <BrowserRouter>
             <Routes>
-                <Route
-                    path="/login"
-                    element={isAuthenticated ? <Navigate to="/welcome" replace /> : <Login />}
-                />
-                <Route
-                    path="/welcome"
-                    element={isAuthenticated ? <Welcome /> : <Navigate to="/login" replace />}
-                />
+                <Route path="/login" element={<Login />} />
+                <Route path="/" element={
+                    <ProtectedRoute>
+                        <MainLayout />
+                    </ProtectedRoute>
+                }>
+                <Route index element={<div>Dashboard</div>} />
+                <Route path="projects" element={<ProjectList />} />
+                <Route path="users" element={<UserList />} />
+                <Route path="time-actual" element={<TimeActual />} />
+                </Route>
                 <Route
                     path="*"
-                    element={isAuthenticated ? <Navigate to="/welcome" replace /> : <Navigate to="/login" replace />}
+                    element={
+                        <ProtectedRoute>
+                            <Navigate to="/" replace />
+                        </ProtectedRoute>
+                    }
                 />
             </Routes>
-        </BrowserRouter>
+        </BrowserRouter>    
     )
 }
 
