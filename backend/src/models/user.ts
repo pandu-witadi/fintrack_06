@@ -3,7 +3,7 @@ import mongoose, { Document, Schema } from "mongoose";
 export interface UserDoc extends Document {
     email: string;
     password?: string;
-    name: string;
+    username: string;
     fullname?: string;
     role: "user" | "admin" | "finance" | "vendor" | "guest" | "government";
     type: "individual" | "corporate" | "government" | "other";
@@ -15,7 +15,7 @@ export interface UserDoc extends Document {
     deposit?: {
         total?: number;
         detail?: Array<{
-            sign?: "+" | "-";
+            sign?: "+" | "-",
             amount?: number;
             note?: string;
             date?: Date;
@@ -76,9 +76,9 @@ const userSchema = new Schema<UserDoc>({
         type: String,
         select: false,
     },
-    name: {
+    username: {
         type: String,
-        default: "",
+        required: true,
         trim: true
     },
     fullname: {
@@ -103,13 +103,16 @@ const userSchema = new Schema<UserDoc>({
     
     bankInfo: [ bankEntry ],
     deposit: {
-        total : Number,
+        total : {
+            type: Number,
+            default: 0
+        },
         detail: [ depositEntry ]
     }
 });
 
 userSchema.index({ email: 1 });
-userSchema.index({ name: 1 });
+userSchema.index({ username: 1 });
 userSchema.index({ role: 1 });
 userSchema.index({ createdAt: -1 });
 

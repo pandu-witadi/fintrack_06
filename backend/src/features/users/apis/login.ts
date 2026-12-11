@@ -31,7 +31,7 @@ const loginUserRoutes = (
                                 additionalProperties: false,
                                 properties: {
                                     _id: { type: "string" },
-                                    name: { type: "string" },
+                                    username: { type: "string" },
                                     role: { type: "string" },
                                 },
                             },

@@ -3,11 +3,11 @@ import { useAuthStore } from "@/store/auth"
 
 const AuthContext = createContext<{
     token: string | null
-    user: { _id: string; name: string; role: string } | null
+    user: { _id: string; username: string; role: string } | null
     isAuthenticated: boolean
-    login: (token: string, user: { _id: string; name: string; role: string }) => void
+    login: (token: string, user: { _id: string; username: string; role: string }) => void
     logout: () => void
-    setToken: (token: string | null, user: { _id: string; name: string; role: string } | null) => void
+    setToken: (token: string | null, user: { _id: string; username: string; role: string } | null) => void
 } | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {

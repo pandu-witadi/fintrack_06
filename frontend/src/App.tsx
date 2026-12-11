@@ -25,9 +25,9 @@ export function App() {
                     </ProtectedRoute>
                 }>
                 <Route index element={<div>Dashboard</div>} />
-                <Route path="projects" element={<ProjectList />} />
-                <Route path="users" element={<UserList />} />
-                <Route path="time-actual" element={<TimeActual />} />
+                <Route path="/projects" element={<ProjectList />} />
+                <Route path="/users" element={<UserList />} />
+                <Route path="/time-actual" element={<TimeActual />} />
                 </Route>
                 <Route
                     path="*"

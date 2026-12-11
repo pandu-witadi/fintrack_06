@@ -48,7 +48,7 @@ const userResponseSchema = {
     properties: {
         _id: { type: "string" },
         email: { type: "string" },
-        name: { type: "string" },
+        username: { type: "string" },
         fullname: { type: "string" },
         role: { type: "string", enum: roles },
         type: { type: "string", enum: types },

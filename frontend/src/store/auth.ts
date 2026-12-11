@@ -4,7 +4,7 @@ const AUTH_TOKEN_KEY = "token"
 
 interface AuthUser {
     _id: string
-    name: string
+    username: string
     role: string
 }
 

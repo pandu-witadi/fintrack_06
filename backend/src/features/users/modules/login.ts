@@ -13,14 +13,14 @@ export interface LoginOutput {
     token: string;
     user: {
         _id: string;
-        name: string;
+        username: string;
         role: string;
     };
 }
 
 export async function loginUser(input: LoginInput): Promise<LoginOutput | null> {
     const user = await User.findOne({ email: input.email.trim().toLowerCase() })
-        .select("+password name role _id");
+        .select("+password username role _id");
     if (!user || !user.password) {
         return null;
     }
@@ -36,7 +36,7 @@ export async function loginUser(input: LoginInput): Promise<LoginOutput | null> 
         token,
         user: {
             _id: (user._id as string).toString(),
-            name: user.name,
+            username: user.username,
             role: user.role,
         },
     };

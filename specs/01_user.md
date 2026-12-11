@@ -5,9 +5,10 @@
 ## Phase 01: User Management
 
 ### Objective
-- create user management (insert, CRUD) in backend
-- create user login pages in /frontend
-- create landing page (if user authenticated) in dashboard (with sidebar-04 shadcn type)
+- user management (insert, CRUD) in backend
+- user login pages in /frontend
+- landing page (if user authenticated) in dashboard (with sidebar-01 shadcn type)
+- user list page (list username)
 
 
 ## development tech

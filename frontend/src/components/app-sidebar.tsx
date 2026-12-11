@@ -13,7 +13,7 @@ const data = {
             items: [
                 {
                     title: "Dashboard",
-                    url: "/dashboard",
+                    url: "/",
                 }
             ],
         },
@@ -37,7 +37,7 @@ const data = {
                 },
                 {
                     title: "Time Actual",
-                    url: "#",
+                    url: "/time-actual",
                     isActive: true,
                 },
                 {
@@ -84,7 +84,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {user && (
                     <div className="px-2 py-2">
                         <p className="truncate text-xs text-sidebar-foreground/70">
-                            {user.name}
+                            {user.username}
                         </p>
                         <p className="truncate text-xs text-sidebar-foreground/50">
                             {user.role}

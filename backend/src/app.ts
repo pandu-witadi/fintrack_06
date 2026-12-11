@@ -66,7 +66,7 @@ const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => 
         if (!config.SERVE_CLIENT || request.method !== 'GET' || request.url.startsWith('/api') || request.url.startsWith('/upload')) {
             return reply.code(404).send({ error: 'Not Found' });
         }
-        return reply.code(404).send({ error: 'Not Found' });
+        return reply.sendFile('index.html');
     });
 
 };

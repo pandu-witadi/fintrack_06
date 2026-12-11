@@ -4,7 +4,7 @@ import { hashPassword } from "./hash-password.js";
 export interface CreateUserInput {
     email: string;
     password?: string;
-    name?: string;
+    username?: string;
     fullname?: string;
     role?: UserDoc["role"];
     type?: UserDoc["type"];

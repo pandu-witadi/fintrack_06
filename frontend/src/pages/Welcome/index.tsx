@@ -22,7 +22,7 @@ export function Welcome() {
             <div className="w-full max-w-sm">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Welcome, {user.name}</CardTitle>
+                        <CardTitle>Welcome, {user.username}</CardTitle>
                         <CardDescription>
                             You are authenticated. Your role is {user.role}.
                         </CardDescription>

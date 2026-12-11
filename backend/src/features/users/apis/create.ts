@@ -62,7 +62,7 @@ const depositResponseSchema = {
 const userBodyProperties = {
     email: { type: "string", format: "email", minLength: 1 },
     password: { type: "string", minLength: 1 },
-    name: { type: "string" },
+    username: { type: "string" },
     fullname: { type: "string" },
     role: { type: "string", enum: roles },
     type: { type: "string", enum: types },
@@ -72,7 +72,7 @@ const userBodyProperties = {
 
 const createBodySchema = {
     type: "object",
-    required: ["email", "password"],
+    required: ["email", "password", "username"],
     additionalProperties: false,
     properties: userBodyProperties,
 };
@@ -83,7 +83,7 @@ const userResponseSchema = {
     properties: {
         _id: { type: "string" },
         email: { type: "string" },
-        name: { type: "string" },
+        username: { type: "string" },
         fullname: { type: "string" },
         role: { type: "string", enum: roles },
         type: { type: "string", enum: types },

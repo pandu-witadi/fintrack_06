@@ -18,7 +18,7 @@ const insertAdmin = async (): Promise<void> => {
         const admin = new User({
             email: adminEmail,
             password: hashedPassword,
-            name: "Administrator",
+            username: "Administrator",
             role: "admin",
         });
         await admin.save();
