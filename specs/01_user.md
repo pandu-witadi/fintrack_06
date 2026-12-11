@@ -8,6 +8,7 @@
 - user management (insert, CRUD) in backend
 - user login pages in /frontend
 - landing page (if user authenticated) in dashboard (with sidebar-01 shadcn type)
+- npx shadcn add table dialog
 - user list page (list username)
 
 

@@ -1,34 +1,45 @@
 import { User, type UserDoc } from "../../../models/user.js";
 
+export type SortField = "username" | "email" | "role" | "deposit" | "createdAt";
+export type SortOrder = "asc" | "desc";
+
 export interface ListUsersQuery {
     role?: UserDoc["role"];
     type?: UserDoc["type"];
+    username?: string;
     page?: number;
     limit?: number;
+    sortField?: SortField;
+    sortOrder?: SortOrder;
 }
 
 export async function listAllUsers(query: ListUsersQuery = {}) {
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
     const filter: Record<string, unknown> = {};
     if (query.role) filter.role = query.role;
     if (query.type) filter.type = query.type;
+    if (query.username) {
+        // Search by username OR email substring
+        filter["$or"] = [
+            { username: { $regex: query.username, $options: "i" } },
+            { email: { $regex: query.username, $options: "i" } },
+        ];
+    }
+
+    const sort: Record<string, 1 | -1> = {};
+    const sortField = query.sortField ?? "createdAt";
+    const sortOrder = query.sortOrder ?? "desc";
+    sort[sortField] = sortOrder === "asc" ? 1 : -1;
 
     const [data, total] = await Promise.all([
-        User.find(filter)
+        User.find(filter as any)
             .select("-password")
-            .sort({ createdAt: -1 })
-            .skip((page - 1) * limit)
-            .limit(limit)
+            .sort(sort)
             .lean(),
-        User.countDocuments(filter),
+        User.countDocuments(filter as any),
     ]);
 
     return {
         data,
-        page,
-        limit,
         total,
-        totalPages: Math.ceil(total / limit),
     };
 }

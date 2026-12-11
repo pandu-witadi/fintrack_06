@@ -60,8 +60,13 @@ const listQuerySchema = {
     properties: {
         role: { type: "string", enum: roles },
         type: { type: "string", enum: types },
+        username: { type: "string" },
+        depositMin: { type: "number" },
+        depositMax: { type: "number" },
         page: { type: "integer", minimum: 1, default: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 25 },
+        sortField: { type: "string", enum: ["username", "email", "role", "deposit", "createdAt"] },
+        sortOrder: { type: "string", enum: ["asc", "desc"], default: "desc" },
     },
 };
 
