@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
-import { useAuthStore } from "@/store/auth"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -25,21 +24,20 @@ import {
 } from "lucide-react"
 import { formatNumber, formatDate } from "@/utils/formatters"
 import { AddUserForm } from "./AddUserForm"
-import { userService, type User as ApiUser } from "@/services/user"
+// import { userService } from "@/services/user"
 
 interface User {
     _id: string
     username: string
     email: string
     role: string
-    deposit: { total: number }
+    deposit?: { total?: number }
     createdAt: string
 }
 
-const UserList = () => {
+export const UserList = () => {
     const [users, setUsers] = useState<User[]>([])
     const [loading, setLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
 
     // Sorting
     const [sortField, setSortField] = useState("createdAt")
@@ -62,7 +60,6 @@ const UserList = () => {
     // Fetch users
     const fetchUsers = async () => {
         setLoading(true)
-        setError(null)
         try {
             const params = new URLSearchParams({
                 sortField,
@@ -72,10 +69,13 @@ const UserList = () => {
             if (searchFilter) params.append("username", searchFilter)
             if (roleFilter) params.append("role", roleFilter)
 
-            const usersData = await userService.fetchUsers()
-            setUsers(Array.isArray(usersData) ? usersData : usersData.data)
+            const response = await fetch(import.meta.env.VITE_API_URL + "/api/users?" + params.toString())
+            const data = await response.json()
+            setUsers(Array.isArray(data) ? data : (data.data || []))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to load users")
+            const errorMessage = err instanceof Error ? err.message : "Failed to load users"
+            // eslint-disable-next-line no-console
+            console.error(errorMessage)
         } finally {
             setLoading(false)
         }
@@ -133,7 +133,7 @@ const UserList = () => {
     const confirmDelete = async () => {
         try {
             const promises = usersToDelete.map((u) =>
-                fetch(import.meta.env.VITE_API_URL + `/users/${u._id}`, {
+                fetch(import.meta.env.VITE_API_URL + `/api/users/${u._id}`, {
                     method: "DELETE",
                 })
             )
@@ -143,7 +143,8 @@ const UserList = () => {
             setShowDeleteConfirm(false)
             fetchUsers()
         } catch (err) {
-            setError("Failed to delete users")
+            // eslint-disable-next-line no-console
+            console.error(err)
         }
     }
 
@@ -254,7 +255,7 @@ const UserList = () => {
                     {selectedUsers.size > 0 && (
                         <div className="mb-4">
                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
+                                <DropdownMenuTrigger>
                                     <span className="cursor-pointer text-sm text-muted-foreground hover:text-primary border border-blue-500 rounded px-2 py-1">
                                         {selectedUsers.size} selected
                                     </span>
@@ -355,14 +356,21 @@ const UserList = () => {
                                                 className="rounded border-gray-300 text-primary focus:ring-primary"
                                             />
                                         </TableCell>
-                                        <TableCell className="font-medium">{user.username}</TableCell>
+                                        <TableCell className="font-medium">
+                                            <a
+                                                href={`/users/${user._id}`}
+                                                className="text-primary hover:underline cursor-pointer"
+                                            >
+                                                {user.username}
+                                            </a>
+                                        </TableCell>
                                         <TableCell>{user.email}</TableCell>
                                         <TableCell>
                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                                                 {user.role}
                                             </span>
                                         </TableCell>
-                                        <TableCell>{formatNumber(user.deposit.total)}</TableCell>
+                                        <TableCell>{formatNumber(user.deposit?.total ?? 0)}</TableCell>
                                         <TableCell>{formatDate(user.createdAt)}</TableCell>
                                     </TableRow>
                                 ))}
@@ -375,5 +383,5 @@ const UserList = () => {
     )
 }
 
-export { UserList }
+// export { UserList }
 export default UserList

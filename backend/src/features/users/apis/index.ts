@@ -6,6 +6,8 @@ import createUserRoutes from "./create.js";
 import updateUserByIdRoutes from "./update.js";
 import deleteUserByIdRoutes from "./delete.js";
 import loginUserRoutes from "./login.js";
+import depositRoutes from "./deposit.js";
+import bankEntryRoutes from "./bank-entry.js";
 
 const apisRoutes = (
     fastify: FastifyInstance,
@@ -18,6 +20,8 @@ const apisRoutes = (
     fastify.register(updateUserByIdRoutes);
     fastify.register(deleteUserByIdRoutes);
     fastify.register(loginUserRoutes);
+    fastify.register(depositRoutes);
+    fastify.register(bankEntryRoutes);
     done();
 };
 

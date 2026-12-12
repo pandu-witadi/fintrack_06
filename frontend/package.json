@@ -1,11 +1,11 @@
 {
     "name": "fintrack frontend",
     "private": true,
-    "version": "0.0.1",
+    "version": "0.0.6",
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "tsc -b && vite build && node --input-type=commonjs -e \"const fs=require('node:fs');fs.rmSync('../backend/dist/public',{recursive:true,force:true});fs.cpSync('dist','../backend/dist/public',{recursive:true,force:true})\"",
+        "build": "tsc -b && vite build",
         "lint": "eslint .",
         "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,html,md}\"",
         "typecheck": "tsc --noEmit",
