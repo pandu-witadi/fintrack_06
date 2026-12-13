@@ -33,6 +33,16 @@ const bankEntryResponseSchema = {
     },
 };
 
+const bankEntryIdParamsSchema = {
+    type: "object",
+    required: ["id", "bankEntryId"],
+    additionalProperties: false,
+    properties: {
+        id: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },
+        bankEntryId: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },
+    },
+};
+
 const bankInfoResponseSchema = {
     type: "array",
     items: bankEntryResponseSchema,
@@ -136,6 +146,7 @@ const bankEntryRoutes = (
                 const { bank, accountNo, name } = request.body;
 
                 const newBankEntry = {
+                    _id: new mongoose.Types.ObjectId(),
                     bank,
                     accountNo,
                     name,
@@ -149,6 +160,128 @@ const bankEntryRoutes = (
                     id,
                     update,
                     { new: true, runValidators: true }
+                ).select("-password");
+
+                if (!user) {
+                    return reply.code(404).send({ error: "User not found" });
+                }
+
+                return reply.code(200).send({
+                    _id: user._id,
+                    email: user.email,
+                    username: user.username,
+                    fullname: user.fullname,
+                    role: user.role,
+                    type: user.type,
+                    bankInfo: user.bankInfo,
+                    deposit: {
+                        total: user.deposit?.total,
+                        detail: (user.deposit?.detail || []).map((entry: any) => ({
+                            _id: entry._id,
+                            sign: entry.sign,
+                            amount: entry.amount,
+                            note: entry.note,
+                            date: entry.date.toISOString(),
+                        })),
+                    },
+                    createdAt: user.createdAt.toISOString(),
+                });
+            } catch (error) {
+                return sendWriteError(error, reply);
+            }
+        },
+    );
+
+    fastify.delete<{ Params: { id: string; bankEntryId: string } }>(
+        "/api/users/:id/bank-entry/:bankEntryId",
+        {
+            schema: {
+                params: bankEntryIdParamsSchema,
+                response: {
+                    200: userResponseSchema,
+                    400: errorResponseSchema,
+                    404: errorResponseSchema,
+                },
+            },
+        },
+        async (request, reply) => {
+            try {
+                const { id, bankEntryId } = request.params;
+
+                const update = {
+                    $pull: { "bankInfo": { _id: bankEntryId } },
+                };
+
+                const user = await User.findByIdAndUpdate(
+                    id,
+                    update,
+                    { new: true, runValidators: true }
+                ).select("-password");
+
+                if (!user) {
+                    return reply.code(404).send({ error: "User not found" });
+                }
+
+                return reply.code(200).send({
+                    _id: user._id,
+                    email: user.email,
+                    username: user.username,
+                    fullname: user.fullname,
+                    role: user.role,
+                    type: user.type,
+                    bankInfo: user.bankInfo,
+                    deposit: {
+                        total: user.deposit?.total,
+                        detail: (user.deposit?.detail || []).map((entry: any) => ({
+                            _id: entry._id,
+                            sign: entry.sign,
+                            amount: entry.amount,
+                            note: entry.note,
+                            date: entry.date.toISOString(),
+                        })),
+                    },
+                    createdAt: user.createdAt.toISOString(),
+                });
+            } catch (error) {
+                return sendWriteError(error, reply);
+            }
+        },
+    );
+
+    fastify.patch<{ Params: { id: string; bankEntryId: string }; Body: BankEntryBody }>(
+        "/api/users/:id/bank-entry/:bankEntryId",
+        {
+            schema: {
+                params: bankEntryIdParamsSchema,
+                body: bankEntryBodySchema,
+                response: {
+                    200: userResponseSchema,
+                    400: errorResponseSchema,
+                    404: errorResponseSchema,
+                },
+            },
+        },
+        async (request, reply) => {
+            try {
+                const { id, bankEntryId } = request.params;
+                const { bank, accountNo, name } = request.body;
+
+                const update = {
+                    $set: {
+                        "bankInfo.$[elem].bank": bank,
+                        "bankInfo.$[elem].accountNo": accountNo,
+                        "bankInfo.$[elem].name": name,
+                    },
+                };
+
+                const user = await User.findByIdAndUpdate(
+                    id,
+                    update,
+                    {
+                        new: true,
+                        runValidators: true,
+                        arrayFilters: [{ "elem._id": bankEntryId }],
+                    }
                 ).select("-password");
 
                 if (!user) {

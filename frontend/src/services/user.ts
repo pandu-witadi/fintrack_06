@@ -1,4 +1,5 @@
 export interface BankInfo {
+    _id?: string
     bank: string
     accountNo: string
     name: string
@@ -24,10 +25,21 @@ export interface AddDepositRequest {
     date?: string
 }
 
+export interface UpdateDepositRequest {
+    sign?: "+" | "-"
+    amount?: number
+    note?: string
+    date?: string
+}
+
 export interface AddBankEntryRequest {
     bank: string
     accountNo: string
     name: string
+}
+
+export interface BankEntryRequest extends AddBankEntryRequest {
+    _id?: string
 }
 
 export interface User {
@@ -91,7 +103,7 @@ export const userService = {
 
     async updateUser(id: string, data: Partial<User>): Promise<User> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/users/${id}`, {
-            method: "PUT",
+            method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data),
         })
@@ -117,6 +129,32 @@ export const userService = {
         return response.json()
     },
 
+    async updateDeposit(id: string, depositId: string, data: UpdateDepositRequest): Promise<User> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/users/${id}/deposit/${depositId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+        })
+
+        if (!response.ok) {
+            throw new Error("Failed to update deposit")
+        }
+
+        return response.json()
+    },
+
+    async deleteDeposit(id: string, depositId: string): Promise<User> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/users/${id}/deposit/${depositId}`, {
+            method: "DELETE",
+        })
+
+        if (!response.ok) {
+            throw new Error("Failed to delete deposit")
+        }
+
+        return response.json()
+    },
+
     async addBankEntry(id: string, data: AddBankEntryRequest): Promise<User> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/users/${id}/bank-entry`, {
             method: "POST",
@@ -126,6 +164,32 @@ export const userService = {
 
         if (!response.ok) {
             throw new Error("Failed to add bank entry")
+        }
+
+        return response.json()
+    },
+
+    async updateBankEntry(id: string, bankEntryId: string, data: AddBankEntryRequest): Promise<User> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/users/${id}/bank-entry/${bankEntryId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+        })
+
+        if (!response.ok) {
+            throw new Error("Failed to update bank entry")
+        }
+
+        return response.json()
+    },
+
+    async deleteBankEntry(id: string, bankEntryId: string): Promise<User> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/users/${id}/bank-entry/${bankEntryId}`, {
+            method: "DELETE",
+        })
+
+        if (!response.ok) {
+            throw new Error("Failed to delete bank entry")
         }
 
         return response.json()

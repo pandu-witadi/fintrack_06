@@ -26,7 +26,7 @@ const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => 
     await fastify.register(fastifyCors, {
         origin: true,
         credentials: true,
-        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     });
 
     // register API

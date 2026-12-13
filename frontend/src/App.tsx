@@ -6,6 +6,7 @@ import { ProjectList } from "./pages/ProjectList"
 import { UserList } from "./pages/UserList"
 import { UserDetail } from "./pages/UserDetail"
 import { TimeActual } from "./pages/TimeActual"
+import { ThemeProvider } from "./components/theme-provider"
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
     const { isAuthenticated } = useAuth()
@@ -17,30 +18,32 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export function App() {
     return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/" element={
-                    <ProtectedRoute>
-                        <MainLayout />
-                    </ProtectedRoute>
-                }>
-                <Route index element={<div>Dashboard</div>} />
-                <Route path="/projects" element={<ProjectList />} />
-                <Route path="/users" element={<UserList />} />
-                <Route path="/users/:id" element={<UserDetail />} />
-                <Route path="/time-actual" element={<TimeActual />} />
-                </Route>
-                <Route
-                    path="*"
-                    element={
+        <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/" element={
                         <ProtectedRoute>
-                            <Navigate to="/" replace />
+                            <MainLayout />
                         </ProtectedRoute>
-                    }
-                />
-            </Routes>
-        </BrowserRouter>    
+                    }>
+                    <Route index element={<div>Dashboard</div>} />
+                    <Route path="/projects" element={<ProjectList />} />
+                    <Route path="/users" element={<UserList />} />
+                    <Route path="/users/:id" element={<UserDetail />} />
+                    <Route path="/time-actual" element={<TimeActual />} />
+                    </Route>
+                    <Route
+                        path="*"
+                        element={
+                            <ProtectedRoute>
+                                <Navigate to="/" replace />
+                            </ProtectedRoute>
+                        }
+                    />
+                </Routes>
+            </BrowserRouter>
+        </ThemeProvider>    
     )
 }
 

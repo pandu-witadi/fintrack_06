@@ -79,7 +79,7 @@ function isEditableTarget(target: EventTarget | null) {
 export function ThemeProvider({
     children,
     defaultTheme = "system",
-    storageKey = "theme",
+    storageKey = "vite-ui-theme",
     disableTransitionOnChange = true,
     ...props
 }: ThemeProviderProps) {

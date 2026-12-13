@@ -26,6 +26,7 @@ export interface UserDoc extends Document {
 
 
 const bankEntry = {
+    _id: { type: Schema.Types.ObjectId, auto: true },
     bank: {
         type: String,
         trim: true,

@@ -193,6 +193,22 @@ export const UserList = () => {
                                 ))}
                             </select>
                         </div>
+                        <div className="flex items-center gap-2 ml-auto">
+                            <span className="text-sm font-medium text-muted-foreground">
+                                Total:
+                            </span>
+                            <span className="text-sm font-bold">
+                                {formatNumber(
+                                    Array.from(selectedUsers).reduce(
+                                        (sum, userId) => {
+                                            const user = users.find((u) => u._id === userId)
+                                            return sum + (user?.deposit?.total ?? 0)
+                                        },
+                                        0
+                                    )
+                                )}
+                            </span>
+                        </div>
                     </div>
 
                     {/* Add User Modal */}
@@ -205,12 +221,12 @@ export const UserList = () => {
                     {/* Delete Confirmation Dialog */}
                     {showDeleteConfirm && (
                         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                            <div className="bg-card rounded-lg shadow-xl max-w-md w-full mx-4 text-card-foreground">
                                 <div className="flex justify-between items-center p-4 border-b">
                                     <h3 className="text-lg font-semibold">Confirm Delete</h3>
                                     <button
                                         onClick={cancelDelete}
-                                        className="p-1 rounded-full hover:bg-gray-100"
+                                        className="p-1 rounded-full hover:bg-secondary"
                                     >
                                         <X className="w-5 h-5" />
                                     </button>
@@ -223,7 +239,7 @@ export const UserList = () => {
                                         {usersToDelete.map((user) => (
                                             <div
                                                 key={user._id}
-                                                className="flex items-center justify-between p-2 bg-gray-50 rounded"
+                                                className="flex items-center justify-between p-2 bg-secondary rounded"
                                             >
                                                 <div>
                                                     <div className="font-medium text-sm">{user.username}</div>
@@ -236,7 +252,7 @@ export const UserList = () => {
                                         ))}
                                     </div>
                                 </div>
-                                <div className="flex justify-end gap-2 p-4 border-t bg-gray-50 rounded-b-lg">
+                                <div className="flex justify-end gap-2 p-4 border-t bg-secondary rounded-b-lg">
                                     <Button variant="outline" onClick={cancelDelete}>
                                         Cancel
                                     </Button>
@@ -360,6 +376,9 @@ export const UserList = () => {
                                             <a
                                                 href={`/users/${user._id}`}
                                                 className="text-primary hover:underline cursor-pointer"
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                }}
                                             >
                                                 {user.username}
                                             </a>

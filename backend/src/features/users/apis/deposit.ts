@@ -26,6 +26,18 @@ const depositBodySchema = {
     },
 };
 
+const updateDepositBodySchema = {
+    type: "object",
+    required: [],
+    additionalProperties: false,
+    properties: {
+        sign: { type: "string", enum: ["+", "-"] },
+        amount: { type: "number" },
+        note: { type: "string" },
+        date: { type: "string" },
+    },
+};
+
 const depositResponseSchema = {
     type: "object",
     properties: {
@@ -80,6 +92,16 @@ const idParamsSchema = {
     additionalProperties: false,
     properties: {
         id: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },
+    },
+};
+
+const depositEntryIdParamsSchema = {
+    type: "object",
+    required: ["id", "depositId"],
+    additionalProperties: false,
+    properties: {
+        id: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },
+        depositId: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },
     },
 };
 
@@ -200,6 +222,209 @@ const depositRoutes = (
                         })),
                     },
                     createdAt: user.createdAt.toISOString(),
+                });
+            } catch (error) {
+                return sendWriteError(error, reply);
+            }
+        },
+    );
+
+    fastify.put<{ Params: { id: string; depositId: string }; Body: DepositBody }>(
+        "/api/users/:id/deposit/:depositId",
+        {
+            schema: {
+                params: depositEntryIdParamsSchema,
+                body: updateDepositBodySchema,
+                response: {
+                    200: userResponseSchema,
+                    400: errorResponseSchema,
+                    404: errorResponseSchema,
+                },
+            },
+        },
+        async (request, reply) => {
+            try {
+                const { id, depositId } = request.params;
+                const { sign, amount, note, date } = request.body;
+
+                const depositEntryId = new mongoose.Types.ObjectId(depositId);
+
+                const user = await User.findById(id).select("-password");
+
+                if (!user) {
+                    return reply.code(404).send({ error: "User not found" });
+                }
+
+                const depositEntryIndex = user.deposit?.detail?.findIndex(
+                    (entry) => entry._id.toString() === depositId
+                );
+
+                if (depositEntryIndex === -1 || depositEntryIndex === undefined) {
+                    return reply.code(404).send({ error: "Deposit entry not found" });
+                }
+
+                const oldEntry = user.deposit?.detail?.[depositEntryIndex];
+                const oldAmount = Number(oldEntry?.amount) || 0;
+                const oldSign = oldEntry?.sign || "+";
+
+                let update: any = {
+                    $set: {
+                        "deposit.detail.$[elem]": {
+                            sign,
+                            amount,
+                            note: note || "",
+                            date: date ? new Date(date) : new Date(),
+                        },
+                    },
+                };
+
+                let oldTotal = calculateDepositTotal(user.deposit?.detail || []);
+
+                let newTotal = oldTotal;
+
+                if (oldSign === "-") {
+                    newTotal += oldAmount;
+                } else {
+                    newTotal -= oldAmount;
+                }
+
+                if (sign === "-") {
+                    newTotal -= amount;
+                } else {
+                    newTotal += amount;
+                }
+
+                update = {
+                    $set: {
+                        "deposit.detail.$[elem]": {
+                            sign,
+                            amount,
+                            note: note || "",
+                            date: date ? new Date(date) : new Date(),
+                        },
+                        "deposit.total": newTotal,
+                    },
+                };
+
+                const updatedUser = await User.findByIdAndUpdate(
+                    id,
+                    update,
+                    {
+                        new: true,
+                        runValidators: true,
+                        arrayFilters: [{ "elem._id": depositEntryId }],
+                    }
+                ).select("-password");
+
+                if (!updatedUser) {
+                    return reply.code(404).send({ error: "User not found" });
+                }
+
+                return reply.code(200).send({
+                    _id: updatedUser._id,
+                    email: updatedUser.email,
+                    username: updatedUser.username,
+                    fullname: updatedUser.fullname,
+                    role: updatedUser.role,
+                    type: updatedUser.type,
+                    bankInfo: updatedUser.bankInfo,
+                    deposit: {
+                        total: updatedUser.deposit?.total,
+                        detail: (updatedUser.deposit?.detail || []).map((entry: any) => ({
+                            _id: entry._id,
+                            sign: entry.sign,
+                            amount: entry.amount,
+                            note: entry.note,
+                            date: entry.date.toISOString(),
+                        })),
+                    },
+                    createdAt: updatedUser.createdAt.toISOString(),
+                });
+            } catch (error) {
+                return sendWriteError(error, reply);
+            }
+        },
+    );
+
+    fastify.delete<{ Params: { id: string; depositId: string } }>(
+        "/api/users/:id/deposit/:depositId",
+        {
+            schema: {
+                params: depositEntryIdParamsSchema,
+                response: {
+                    200: userResponseSchema,
+                    400: errorResponseSchema,
+                    404: errorResponseSchema,
+                },
+            },
+        },
+        async (request, reply) => {
+            try {
+                const { id, depositId } = request.params;
+
+                const user = await User.findById(id).select("-password");
+
+                if (!user) {
+                    return reply.code(404).send({ error: "User not found" });
+                }
+
+                const depositEntryIndex = user.deposit?.detail?.findIndex(
+                    (entry) => entry._id.toString() === depositId
+                );
+
+                if (depositEntryIndex === -1 || depositEntryIndex === undefined) {
+                    return reply.code(404).send({ error: "Deposit entry not found" });
+                }
+
+                const entryToRemove = user.deposit?.detail?.[depositEntryIndex];
+                const entryAmount = Number(entryToRemove?.amount) || 0;
+                const entrySign = entryToRemove?.sign || "+";
+
+                let update: any = {
+                    $pull: {
+                        "deposit.detail": { _id: new mongoose.Types.ObjectId(depositId) },
+                    },
+                };
+
+                let newTotal = calculateDepositTotal(user.deposit?.detail || []);
+
+                if (entrySign === "-") {
+                    newTotal += entryAmount;
+                } else {
+                    newTotal -= entryAmount;
+                }
+
+                update.$set = { "deposit.total": newTotal };
+
+                const updatedUser = await User.findByIdAndUpdate(
+                    id,
+                    update,
+                    { new: true, runValidators: true }
+                ).select("-password");
+
+                if (!updatedUser) {
+                    return reply.code(404).send({ error: "User not found" });
+                }
+
+                return reply.code(200).send({
+                    _id: updatedUser._id,
+                    email: updatedUser.email,
+                    username: updatedUser.username,
+                    fullname: updatedUser.fullname,
+                    role: updatedUser.role,
+                    type: updatedUser.type,
+                    bankInfo: updatedUser.bankInfo,
+                    deposit: {
+                        total: updatedUser.deposit?.total,
+                        detail: (updatedUser.deposit?.detail || []).map((entry: any) => ({
+                            _id: entry._id,
+                            sign: entry.sign,
+                            amount: entry.amount,
+                            note: entry.note,
+                            date: entry.date.toISOString(),
+                        })),
+                    },
+                    createdAt: updatedUser.createdAt.toISOString(),
                 });
             } catch (error) {
                 return sendWriteError(error, reply);
