@@ -1,6 +1,6 @@
 import { User, type UserDoc } from "../../../models/user.js";
 
-export type SortField = "username" | "email" | "role" | "deposit" | "createdAt";
+export type SortField = "username" | "email" | "role" | "type" | "deposit" | "createdAt" | "lastAccess";
 export type SortOrder = "asc" | "desc";
 
 export interface ListUsersQuery {

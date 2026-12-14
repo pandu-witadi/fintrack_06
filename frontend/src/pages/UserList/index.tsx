@@ -22,7 +22,7 @@ import {
     PlusIcon,
     X,
 } from "lucide-react"
-import { formatNumber, formatDate } from "@/utils/formatters"
+import { formatNumber, formatDate, formatDateTime } from "@/utils/formatters"
 import { AddUserForm } from "./AddUserForm"
 // import { userService } from "@/services/user"
 
@@ -31,8 +31,10 @@ interface User {
     username: string
     email: string
     role: string
+    type: string
     deposit?: { total?: number }
     createdAt: string
+    lastAccess: string
 }
 
 export const UserList = () => {
@@ -40,12 +42,13 @@ export const UserList = () => {
     const [loading, setLoading] = useState(true)
 
     // Sorting
-    const [sortField, setSortField] = useState("createdAt")
+    const [sortField, setSortField] = useState("lastAccess")
     const [sortOrder, setSortOrder] = useState("desc")
 
     // Filter state
     const [searchFilter, setSearchFilter] = useState("")
     const [roleFilter, setRoleFilter] = useState("")
+    const [typeFilter, setTypeFilter] = useState("")
 
     // Bulk selection
     const [selectedUsers, setSelectedUsers] = useState<Set<string>>(new Set())
@@ -68,6 +71,7 @@ export const UserList = () => {
 
             if (searchFilter) params.append("username", searchFilter)
             if (roleFilter) params.append("role", roleFilter)
+            if (typeFilter) params.append("type", typeFilter)
 
             const response = await fetch(import.meta.env.VITE_API_URL + "/api/users?" + params.toString())
             const data = await response.json()
@@ -83,7 +87,7 @@ export const UserList = () => {
 
     useEffect(() => {
         fetchUsers()
-    }, [sortField, sortOrder, searchFilter, roleFilter])
+    }, [sortField, sortOrder, searchFilter, roleFilter, typeFilter])
 
     // Toggle selection
     const toggleSelection = (userId: string) => {
@@ -156,7 +160,10 @@ export const UserList = () => {
     const isAllSelected = users.length > 0 && selectedUsers.size === users.length
 
     // Available roles for filtering
-    const roles = ["admin", "finance", "user", "vendor", "guest", "government"]
+    const roles = ["admin", "finance", "user", "vendor", "guest", "govt"]
+
+    // Available types for filtering
+    const types = ["indv", "corp", "govt", "other"]
 
     return (
         <div className="p-4">
@@ -189,6 +196,20 @@ export const UserList = () => {
                                 {roles.map((role) => (
                                     <option key={role} value={role}>
                                         {role.charAt(0).toUpperCase() + role.slice(1)}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="w-[150px]">
+                            <select
+                                value={typeFilter}
+                                onChange={(e) => setTypeFilter(e.target.value)}
+                                className="flex h-8 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <option value="">All Types</option>
+                                {types.map((type) => (
+                                    <option key={type} value={type}>
+                                        {type.charAt(0).toUpperCase() + type.slice(1)}
                                     </option>
                                 ))}
                             </select>
@@ -339,11 +360,29 @@ export const UserList = () => {
                                     </TableHead>
                                     <TableHead
                                         className="cursor-pointer hover:bg-muted/50"
+                                        onClick={() => handleSort("type")}
+                                        style={{ display: "table-cell", verticalAlign: "middle" }}
+                                    >
+                                        <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                                            {getSortIcon("type")} <span>Type</span>
+                                        </span>
+                                    </TableHead>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50"
                                         onClick={() => handleSort("deposit")}
                                         style={{ display: "table-cell", verticalAlign: "middle" }}
                                     >
                                         <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                                             {getSortIcon("deposit")} <span>Deposit Total</span>
+                                        </span>
+                                    </TableHead>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50"
+                                        onClick={() => handleSort("lastAccess")}
+                                        style={{ display: "table-cell", verticalAlign: "middle" }}
+                                    >
+                                        <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                                            {getSortIcon("lastAccess")} <span>Last Access</span>
                                         </span>
                                     </TableHead>
                                     <TableHead
@@ -373,15 +412,20 @@ export const UserList = () => {
                                             />
                                         </TableCell>
                                         <TableCell className="font-medium">
-                                            <a
-                                                href={`/users/${user._id}`}
-                                                className="text-primary hover:underline cursor-pointer"
-                                                onClick={(e) => {
-                                                    e.stopPropagation()
-                                                }}
-                                            >
-                                                {user.username}
-                                            </a>
+                                            <div className="flex flex-col">
+                                                <a
+                                                    href={`/users/${user._id}`}
+                                                    className="text-primary hover:underline cursor-pointer"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                    }}
+                                                >
+                                                    {user.username}
+                                                </a>
+                                                <span className="text-xs italic text-muted-foreground">
+                                                    {user.fullname || "-"}
+                                                </span>
+                                            </div>
                                         </TableCell>
                                         <TableCell>{user.email}</TableCell>
                                         <TableCell>
@@ -389,7 +433,13 @@ export const UserList = () => {
                                                 {user.role}
                                             </span>
                                         </TableCell>
+                                        <TableCell>
+                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                {user.type}
+                                            </span>
+                                        </TableCell>
                                         <TableCell>{formatNumber(user.deposit?.total ?? 0)}</TableCell>
+                                        <TableCell>{formatDateTime(user.lastAccess)}</TableCell>
                                         <TableCell>{formatDate(user.createdAt)}</TableCell>
                                     </TableRow>
                                 ))}

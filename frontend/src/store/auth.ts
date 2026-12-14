@@ -6,6 +6,7 @@ interface AuthUser {
     _id: string
     username: string
     role: string
+    lastAccess: string
 }
 
 interface AuthState {

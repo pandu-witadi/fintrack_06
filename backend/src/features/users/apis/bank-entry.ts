@@ -27,6 +27,7 @@ const bankEntryBodySchema = {
 const bankEntryResponseSchema = {
     type: "object",
     properties: {
+        _id: { type: "string" },
         bank: { type: "string" },
         accountNo: { type: "string" },
         name: { type: "string" },
@@ -79,6 +80,7 @@ const userResponseSchema = {
             },
         },
         createdAt: { type: "string", format: "date-time" },
+        lastAccess: { type: "string", format: "date-time" },
     },
 };
 

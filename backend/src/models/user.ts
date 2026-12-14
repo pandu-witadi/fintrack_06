@@ -5,8 +5,8 @@ export interface UserDoc extends Document {
     password?: string;
     username: string;
     fullname?: string;
-    role: "user" | "admin" | "finance" | "vendor" | "guest" | "government";
-    type: "individual" | "corporate" | "government" | "other";
+    role: "user" | "admin" | "finance" | "vendor" | "guest" | "govt";
+    type: "indv" | "corp" | "govt" | "other";
     bankInfo?: Array<{
         bank: string;
         accountNo: string;
@@ -22,6 +22,7 @@ export interface UserDoc extends Document {
         }>;
     };
     createdAt: Date;
+    lastAccess: Date;
 }
 
 
@@ -89,19 +90,23 @@ const userSchema = new Schema<UserDoc>({
     },
     role: {
         type: String,
-        enum: ["user", "admin", "finance", "vendor", "guest", "government"],
+        enum: ["user", "admin", "finance", "vendor", "guest", "govt"],
         default: "user",
     },
     type: {
         type: String,
-        enum: ["individual", "corporate", "government", "other"],
-        default: "individual",
+        enum: ["indv", "corp", "govt", "other"],
+        default: "indv",
     },
     createdAt: {
         type: Date,
         default: Date.now,
     },
-    
+    lastAccess: {
+        type: Date,
+        default: Date.now,
+    },
+
     bankInfo: [ bankEntry ],
     deposit: {
         total : {
@@ -116,5 +121,6 @@ userSchema.index({ email: 1 });
 userSchema.index({ username: 1 });
 userSchema.index({ role: 1 });
 userSchema.index({ createdAt: -1 });
+userSchema.index({ lastAccess: -1 });
 
 export const User = mongoose.model<UserDoc>("User", userSchema);

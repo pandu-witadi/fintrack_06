@@ -41,7 +41,7 @@ interface User {
     email: string
     fullname?: string
     role: string
-    type: "individual" | "corporate" | "government" | "other"
+    type: "indv" | "corp" | "govt" | "other"
     bankInfo?: BankInfo[]
     deposit?: {
         total?: number
@@ -102,14 +102,14 @@ export const UserDetail = () => {
         username: user?.username || "",
         email: user?.email || "",
         role: user?.role || "",
-        type: user?.type || "individual",
+        type: user?.type || "indv",
     })
     const [editAccountError, setEditAccountError] = useState<string | null>(null)
     const [showPassword, setShowPassword] = useState(false)
     const [newPassword, setNewPassword] = useState("")
     const [showEditBankDialog, setShowEditBankDialog] = useState(false)
     const [editingBankEntry, setEditingBankEntry] = useState<BankInfo | null>(null)
-    const [editBankForm, setEditBankForm] = useState<AddBankEntryRequest>({
+    const [editBankForm, setEditBankForm] = useState<AddBankEntryRequest & { _id?: string }>({
         bank: "",
         accountNo: "",
         name: "",
@@ -187,7 +187,7 @@ export const UserDetail = () => {
             username: user?.username || "",
             email: user?.email || "",
             role: user?.role || "",
-            type: user?.type || "individual",
+            type: user?.type || "indv",
         })
         setNewPassword("")
         setShowPassword(false)
@@ -212,7 +212,7 @@ export const UserDetail = () => {
                 username: editAccountForm.username,
                 email: editAccountForm.email,
                 role: editAccountForm.role,
-                type: editAccountForm.type as "individual" | "corporate" | "government" | "other",
+                type: editAccountForm.type as "indv" | "corp" | "govt" | "other",
             }
             if (newPassword.trim()) {
                 updateData.password = newPassword.trim()
@@ -255,12 +255,12 @@ export const UserDetail = () => {
     }
 
     const handleUpdateBankEntry = async () => {
-        if (!id || !user || !editingBankEntry) return
+        if (!id || !user || !editingBankEntry || !editingBankEntry._id) return
 
         setLoading(true)
         setEditBankError(null)
         try {
-            const updatedUser = await userService.updateBankEntry(id, editingBankEntry._id || "", editBankForm)
+            const updatedUser = await userService.updateBankEntry(id, editingBankEntry._id, editBankForm)
             setUser(updatedUser)
             setShowEditBankDialog(false)
             setEditingBankEntry(null)
@@ -304,6 +304,11 @@ export const UserDetail = () => {
     const handleDeleteBankEntry = async (bank: BankInfo, index: number) => {
         if (!id || !user) return
 
+        if (!bank._id || bank._id.trim() === "") {
+            setBankError("This bank entry cannot be deleted - missing valid ID.")
+            return
+        }
+
         if (!window.confirm(`Are you sure you want to delete bank account: ${bank.bank} - ${bank.accountNo}?`)) {
             return
         }
@@ -311,7 +316,7 @@ export const UserDetail = () => {
         setLoading(true)
         setBankError(null)
         try {
-            const updatedUser = await userService.deleteBankEntry(id, bank._id!)
+            const updatedUser = await userService.deleteBankEntry(id, bank._id)
             setUser(updatedUser)
         } catch (err) {
             setBankError("Failed to delete bank account. Please try again.")
@@ -325,6 +330,7 @@ export const UserDetail = () => {
     const openEditBankEntry = (bank: BankInfo) => {
         setEditingBankEntry(bank)
         setEditBankForm({
+            _id: bank._id,
             bank: bank.bank || "",
             accountNo: bank.accountNo || "",
             name: bank.name || "",
@@ -337,6 +343,7 @@ export const UserDetail = () => {
         setEditBankError(null)
         setEditingBankEntry(null)
         setEditBankForm({
+            _id: undefined,
             bank: "",
             accountNo: "",
             name: "",
@@ -477,16 +484,12 @@ export const UserDetail = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
                     <div>
                         <h3 className="text-lg font-bold">Financial overview</h3>
-                        <p className="text-sm text-muted-foreground">Current deposit position and transaction totals</p>
+                        <p className="text-sm text-muted-foreground">Deposit position and history</p>
                     </div>
                     <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                            <TrendingDown className="w-4 h-4 mr-2" />
-                            Withdraw
-                        </Button>
                         <Button variant="default" size="sm" onClick={() => setShowDepositDialog(true)}>
                             <Plus className="w-4 h-4 mr-2" />
-                            Add deposit
+                             create deposit
                         </Button>
                     </div>
                 </div>
@@ -494,9 +497,8 @@ export const UserDetail = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     <Card className="bg-gradient-to-br from-blue-800 to-blue-700 text-white border-none flex flex-col justify-center px-4 py-3">
                         <div>
-                            <p className="text-blue-100/80 text-xs mb-1">Current deposit balance</p>
+                            <p className="text-blue-100/80 text-xs mb-1">deposit balance</p>
                             <h4 className="text-xl font-bold tracking-tight">{formatNumber(balance)}</h4>
-                            <p className="text-xs text-blue-200/60 mt-1">From deposit.total</p>
                         </div>
                     </Card>
                     <Card className="flex flex-col justify-center px-4 py-3">
@@ -586,7 +588,7 @@ export const UserDetail = () => {
                                     </div>
                                 ) : (
                                     <div className="space-y-3">
-                                        {user.bankInfo.map((bank, index) => (
+                                        {user.bankInfo.filter(bank => bank._id).map((bank, index) => (
                                             <div
                                                 key={`${bank.bank}-${bank.accountNo}-${index}`}
                                                 className="p-2 border border-slate-200 rounded-lg bg-slate-50/30 flex items-center justify-between"
@@ -598,6 +600,7 @@ export const UserDetail = () => {
                                                     <div>
                                                         <p className="text-sm font-medium">{bank.bank || "Bank"}</p>
                                                         <p className="text-[10px] text-muted-foreground">{bank.name || "Account holder"}</p>
+                                                        <p className="text-[10px] text-muted-foreground">{bank.accountNo}</p>
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-1">
@@ -622,6 +625,11 @@ export const UserDetail = () => {
                                                 </div>
                                             </div>
                                         ))}
+                                        {user.bankInfo.some(bank => !bank._id) && (
+                                            <div className="p-3 rounded-lg bg-yellow-50 text-yellow-800 text-xs">
+                                                Some bank entries cannot be edited or deleted because they are missing valid IDs. Please contact support to fix these entries.
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                             </CardContent>
@@ -1053,7 +1061,7 @@ export const UserDetail = () => {
                                 <option value="finance">Finance</option>
                                 <option value="vendor">Vendor</option>
                                 <option value="guest">Guest</option>
-                                <option value="government">Government</option>
+                                <option value="govt">Government</option>
                             </select>
                         </div>
                         <div className="space-y-2">
@@ -1061,12 +1069,12 @@ export const UserDetail = () => {
                             <select
                                 id="type"
                                 value={editAccountForm.type}
-                                onChange={(e) => setEditAccountForm({ ...editAccountForm, type: e.target.value as "individual" | "corporate" | "government" | "other" })}
+                                onChange={(e) => setEditAccountForm({ ...editAccountForm, type: e.target.value as "indv" | "corp" | "govt" | "other" })}
                                 className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <option value="individual">Individual</option>
-                                <option value="corporate">Corporate</option>
-                                <option value="government">Government</option>
+                                <option value="indv">Individual</option>
+                                <option value="corp">Corporate</option>
+                                <option value="govt">Government</option>
                                 <option value="other">Other</option>
                             </select>
                         </div>

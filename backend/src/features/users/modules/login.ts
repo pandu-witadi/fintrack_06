@@ -27,6 +27,8 @@ export async function loginUser(input: LoginInput): Promise<LoginOutput | null> 
     if (!(await comparePassword(input.password, user.password))) {
         return null;
     }
+    user.lastAccess = new Date();
+    await user.save();
     const token = jwt.sign(
         { id: (user._id as string), email: user.email },
         config.JWT_SECRET,
@@ -38,6 +40,7 @@ export async function loginUser(input: LoginInput): Promise<LoginOutput | null> 
             _id: (user._id as string).toString(),
             username: user.username,
             role: user.role,
+            lastAccess: user.lastAccess,
         },
     };
 }

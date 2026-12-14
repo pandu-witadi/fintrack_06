@@ -6,8 +6,8 @@ interface IdParams {
     id: string;
 }
 
-const roles = ["user", "admin", "finance", "vendor", "guest", "government"];
-const types = ["individual", "corporate", "government", "other"];
+const roles = ["user", "admin", "finance", "vendor", "guest", "govt"];
+const types = ["indv", "corp", "govt", "other"];
 
 const bankInfoBodySchema = {
     type: "array",

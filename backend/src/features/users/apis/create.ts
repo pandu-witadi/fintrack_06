@@ -2,8 +2,8 @@ import { FastifyInstance, FastifyPluginOptions, FastifyReply } from "fastify";
 
 import { createUser, type CreateUserInput } from "../modules/create.js";
 
-const roles = ["user", "admin", "finance", "vendor", "guest", "government"];
-const types = ["individual", "corporate", "government", "other"];
+const roles = ["user", "admin", "finance", "vendor", "guest", "govt"];
+const types = ["indv", "corp", "govt", "other"];
 
 const bankInfoBodySchema = {
     type: "array",

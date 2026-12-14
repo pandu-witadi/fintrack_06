@@ -48,7 +48,7 @@ export interface User {
     email: string
     fullname?: string
     role: string
-    type: "individual" | "corporate" | "government" | "other"
+    type: "indv" | "corp" | "govt" | "other"
     bankInfo?: BankInfo[]
     deposit?: Deposit
     createdAt: string

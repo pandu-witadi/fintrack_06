@@ -11,6 +11,7 @@ export interface LoginResponse {
         _id: string
         username: string
         role: string
+        lastAccess: string
     }
 }
 

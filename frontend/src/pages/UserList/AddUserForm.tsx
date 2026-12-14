@@ -53,7 +53,7 @@ export const AddUserForm = ({ isOpen, onClose, onSuccess }: AddUserFormProps) =>
         }
     }
 
-    const roles = ["admin", "finance", "user", "vendor", "guest", "government"]
+    const roles = ["admin", "finance", "user", "vendor", "guest", "govt"]
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>

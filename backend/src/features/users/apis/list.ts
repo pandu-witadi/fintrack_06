@@ -2,8 +2,8 @@ import { FastifyInstance, FastifyPluginOptions } from "fastify";
 
 import { listAllUsers, type ListUsersQuery } from "../modules/list-all.js";
 
-const roles = ["user", "admin", "finance", "vendor", "guest", "government"];
-const types = ["individual", "corporate", "government", "other"];
+const roles = ["user", "admin", "finance", "vendor", "guest", "govt"];
+const types = ["indv", "corp", "govt", "other"];
 
 const bankInfoBodySchema = {
     type: "array",
@@ -51,6 +51,7 @@ const userResponseSchema = {
         bankInfo: bankInfoBodySchema,
         deposit: depositResponseSchema,
         createdAt: { type: "string", format: "date-time" },
+        lastAccess: { type: "string", format: "date-time" },
     },
 };
 
@@ -65,7 +66,7 @@ const listQuerySchema = {
         depositMax: { type: "number" },
         page: { type: "integer", minimum: 1, default: 1 },
         limit: { type: "integer", minimum: 1, maximum: 100, default: 25 },
-        sortField: { type: "string", enum: ["username", "email", "role", "deposit", "createdAt"] },
+        sortField: { type: "string", enum: ["username", "email", "role", "type", "deposit", "createdAt", "lastAccess"] },
         sortOrder: { type: "string", enum: ["asc", "desc"], default: "desc" },
     },
 };
