@@ -15,6 +15,7 @@ export interface LoginOutput {
         _id: string;
         username: string;
         role: string;
+        lastAccess: string;
     };
 }
 
@@ -40,7 +41,7 @@ export async function loginUser(input: LoginInput): Promise<LoginOutput | null> 
             _id: (user._id as string).toString(),
             username: user.username,
             role: user.role,
-            lastAccess: user.lastAccess,
+            lastAccess: user.lastAccess.toISOString(),
         },
     };
 }

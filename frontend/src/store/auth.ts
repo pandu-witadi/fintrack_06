@@ -2,7 +2,7 @@ import { create } from "zustand"
 
 const AUTH_TOKEN_KEY = "token"
 
-interface AuthUser {
+export interface AuthUser {
     _id: string
     username: string
     role: string

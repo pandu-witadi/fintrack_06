@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyPluginOptions } from "fastify";
+import mongoose from "mongoose";
 
 import { getUserById } from "../modules/get-by-id.js";
 
@@ -15,6 +16,7 @@ const bankInfoBodySchema = {
         type: "object",
         additionalProperties: false,
         properties: {
+            _id: { type: "string" },
             bank: { type: "string" },
             accountNo: { type: "string" },
             name: { type: "string" },
@@ -93,7 +95,34 @@ const getUserByIdRoutes = (
             if (!user) {
                 return reply.code(404).send({ error: "User not found" });
             }
-            return reply.code(200).send(user);
+            const serializedBankInfo = (user.bankInfo || []).map(bank => ({
+                _id: bank._id instanceof mongoose.Types.ObjectId ? bank._id.toString() : bank._id,
+                bank: bank.bank,
+                accountNo: bank.accountNo,
+                name: bank.name,
+            }));
+            const serializedDepositDetail = (user.deposit?.detail || []).map((entry: any) => ({
+                _id: entry._id instanceof mongoose.Types.ObjectId ? entry._id.toString() : entry._id,
+                sign: entry.sign,
+                amount: entry.amount,
+                note: entry.note,
+                date: entry.date instanceof Date ? entry.date.toISOString() : entry.date,
+            }));
+            return reply.code(200).send({
+                _id: user._id instanceof mongoose.Types.ObjectId ? user._id.toString() : user._id,
+                email: user.email,
+                username: user.username,
+                fullname: user.fullname,
+                role: user.role,
+                type: user.type,
+                bankInfo: serializedBankInfo,
+                deposit: {
+                    total: user.deposit?.total,
+                    detail: serializedDepositDetail,
+                },
+                createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : user.createdAt,
+                lastAccess: user.lastAccess instanceof Date ? user.lastAccess.toISOString() : user.lastAccess,
+            });
         },
     );
     done();

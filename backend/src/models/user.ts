@@ -8,6 +8,7 @@ export interface UserDoc extends Document {
     role: "user" | "admin" | "finance" | "vendor" | "guest" | "govt";
     type: "indv" | "corp" | "govt" | "other";
     bankInfo?: Array<{
+        _id?: mongoose.Types.ObjectId | string;
         bank: string;
         accountNo: string;
         name: string;
@@ -15,6 +16,7 @@ export interface UserDoc extends Document {
     deposit?: {
         total?: number;
         detail?: Array<{
+            _id?: mongoose.Types.ObjectId | string;
             sign?: "+" | "-",
             amount?: number;
             note?: string;
@@ -117,7 +119,6 @@ const userSchema = new Schema<UserDoc>({
     }
 });
 
-userSchema.index({ email: 1 });
 userSchema.index({ username: 1 });
 userSchema.index({ role: 1 });
 userSchema.index({ createdAt: -1 });

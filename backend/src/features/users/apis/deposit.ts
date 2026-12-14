@@ -256,7 +256,7 @@ const depositRoutes = (
                 }
 
                 const depositEntryIndex = user.deposit?.detail?.findIndex(
-                    (entry) => entry._id.toString() === depositId
+                    (entry) => entry._id?.toString() === depositId
                 );
 
                 if (depositEntryIndex === -1 || depositEntryIndex === undefined) {
@@ -369,7 +369,7 @@ const depositRoutes = (
                 }
 
                 const depositEntryIndex = user.deposit?.detail?.findIndex(
-                    (entry) => entry._id.toString() === depositId
+                    (entry) => entry._id?.toString() === depositId
                 );
 
                 if (depositEntryIndex === -1 || depositEntryIndex === undefined) {

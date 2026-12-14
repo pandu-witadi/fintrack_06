@@ -1,13 +1,13 @@
 import { createContext, useContext, type ReactNode } from "react"
-import { useAuthStore } from "@/store/auth"
+import { useAuthStore, type AuthUser } from "@/store/auth"
 
 const AuthContext = createContext<{
     token: string | null
-    user: { _id: string; username: string; role: string } | null
+    user: AuthUser | null
     isAuthenticated: boolean
-    login: (token: string, user: { _id: string; username: string; role: string }) => void
+    login: (token: string, user: AuthUser) => void
     logout: () => void
-    setToken: (token: string | null, user: { _id: string; username: string; role: string } | null) => void
+    setToken: (token: string | null, user: AuthUser | null) => void
 } | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
