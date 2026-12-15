@@ -48,8 +48,8 @@ mern-project/
 │   ├── src/
 │   │   ├── app/                 # Router, global store, providers
 │   │   ├── features/            # Mirrors backend domains
-│   │   │   ├── auth/
-│   │   │   │   ├── api/         # Axios/fetch calls to /api/auth
+│   │   │   ├── users/
+│   │   │   │   ├── services/    # Axios/fetch calls to /api/auth
 │   │   │   │   ├── components/  # LoginForm, RegisterForm
 │   │   │   │   ├── hooks/       # useAuth, useLogin
 │   │   │   │   └── index.js     # Public exports

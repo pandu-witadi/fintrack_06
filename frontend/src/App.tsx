@@ -3,6 +3,7 @@ import { Login } from "./pages/Login"
 import { useAuth } from "./contexts/AuthProvider"
 import { MainLayout } from "./components/MainLayout"
 import { ProjectList } from "./pages/ProjectList"
+import { ProjectDetail } from "./pages/ProjectDetail"
 import { UserList } from "./pages/UserList"
 import { UserDetail } from "./pages/UserDetail"
 import { TimeActual } from "./pages/TimeActual"
@@ -29,6 +30,7 @@ export function App() {
                     }>
                     <Route index element={<div>Dashboard</div>} />
                     <Route path="/projects" element={<ProjectList />} />
+                    <Route path="/projects/:id" element={<ProjectDetail />} />
                     <Route path="/users" element={<UserList />} />
                     <Route path="/users/:id" element={<UserDetail />} />
                     <Route path="/time-actual" element={<TimeActual />} />

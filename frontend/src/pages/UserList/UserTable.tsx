@@ -55,7 +55,7 @@ export const UserTable = ({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead className="w-[50px]">
+                    <TableHead className="w-[50px] bg-zinc-50">
                         <input
                             type="checkbox"
                             checked={isAllSelected}
@@ -64,7 +64,7 @@ export const UserTable = ({
                         />
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("username")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -73,7 +73,7 @@ export const UserTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("email")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -82,7 +82,7 @@ export const UserTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("role")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -91,7 +91,7 @@ export const UserTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("type")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -100,7 +100,7 @@ export const UserTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("deposit")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -109,7 +109,7 @@ export const UserTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("lastAccess")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -118,7 +118,7 @@ export const UserTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
                         onClick={() => onSort("createdAt")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >

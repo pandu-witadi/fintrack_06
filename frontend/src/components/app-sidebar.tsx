@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Link, useLocation } from "react-router-dom"
 import { LogOut } from "lucide-react"
 
 import { useAuth } from "@/contexts/AuthProvider"
@@ -10,7 +11,7 @@ const data = {
     navMain: [
         {
             title: "Dashboard",
-            url: "#",
+            url: "/",
             items: [
                 {
                     title: "Dashboard",
@@ -20,7 +21,7 @@ const data = {
         },
         {
             title: "User",
-            url: "#",
+            url: "/users",
             items: [
                 {
                     title: "User List",
@@ -30,7 +31,7 @@ const data = {
         },
         {
             title: "Finance",
-            url: "#",
+            url: "/projects",
             items: [
                 {
                     title: "Project List",
@@ -43,7 +44,7 @@ const data = {
                 },
                 {
                     title: "Time Transaction",
-                    url: "#",
+                    url: "/time-actual",
                 }
             ],
         }
@@ -51,6 +52,7 @@ const data = {
 }
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { user, logout } = useAuth()
+    const location = useLocation()
 
     const handleLogout = () => {
         logout()
@@ -69,11 +71,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                                 {item.items.map((item) => (
                                     <SidebarMenuItem key={item.title}>
                                         <SidebarMenuButton
-                                            isActive={item.isActive}
-                                            render={<a href={item.url} />}
-                                        >
-                                            {item.title}
-                                        </SidebarMenuButton>
+                                            isActive={location.pathname === item.url || (item.url !== '/' && location.pathname.startsWith(item.url))}
+                                            render={<Link to={item.url}>{item.title}</Link>}
+                                        />
                                     </SidebarMenuItem>
                                 ))}
                             </SidebarMenu>

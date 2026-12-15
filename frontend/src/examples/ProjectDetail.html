@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Detail — PRJ-2026-018</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1E6B7B',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#973311',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B84A27',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#186777',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#A5EAFD',
+        'light-on-secondary-container': '#003640',
+        'light-tertiary': '#005C7A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F6',
+        'light-on-background': '#241916',
+        'light-surface': '#FFF8F6',
+        'light-surface-dim': '#EBD5D0',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF1ED',
+        'light-surface-container': '#FFE9E4',
+        'light-surface-container-high': '#F9E4DE',
+        'light-surface-container-highest': '#F4DED8',
+        'light-on-surface': '#241916',
+        'light-surface-variant': '#FCDCD3',
+        'light-on-surface-variant': '#57423C',
+        'light-outline': '#8B716A',
+        'light-outline-variant': '#DEC0B8',
+        'light-inverse-surface': '#3A2D2A',
+        'light-inverse-on-surface': '#FFEDE8',
+        'dark-primary': '#FFB59F',
+        'dark-on-primary': '#5E1600',
+        'dark-primary-container': '#B84A27',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#8CD1E3',
+        'dark-on-secondary': '#003640',
+        'dark-secondary-container': '#005B6A',
+        'dark-on-secondary-container': '#8CD1E3',
+        'dark-tertiary': '#7DD1FA',
+        'dark-on-tertiary': '#003547',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1B110E',
+        'dark-on-background': '#F4DED8',
+        'dark-surface': '#1B110E',
+        'dark-surface-dim': '#1B110E',
+        'dark-surface-bright': '#443632',
+        'dark-surface-container-lowest': '#160C09',
+        'dark-surface-container-low': '#241916',
+        'dark-surface-container': '#281D1A',
+        'dark-surface-container-high': '#332724',
+        'dark-surface-container-highest': '#3F322E',
+        'dark-on-surface': '#F4DED8',
+        'dark-surface-variant': '#57423C',
+        'dark-on-surface-variant': '#DEC0B8',
+        'dark-outline': '#A68B83',
+        'dark-outline-variant': '#57423C',
+        'dark-inverse-surface': '#F4DED8',
+        'dark-inverse-on-surface': '#3A2D2A',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Work Sans"', 'sans-serif'],
+        'label': ['"Work Sans"', 'sans-serif'],
+        'mono': ['"Roboto Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&amp;family=Roboto+Mono:wght@400;500&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#projects" aria-label="Back to projects" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-lg">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <span id="header-code" class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">PRJ-2026-018</span>
+              <span id="header-active-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Active</span>
+              </span>
+              <span id="header-done-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" hidden class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Done</span>
+              </span>
+            </div>
+            <h1 id="header-name" class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">
+              Autumn Hardware Rollout
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div id="unsaved-indicator" hidden class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unsaved changes" class="inline-block w-2 h-2 rounded-full bg-warning"></span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Unsaved edits</span>
+          </div>
+
+          <div id="saved-indicator" hidden class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">check</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Saved</span>
+          </div>
+
+          <button id="btn-discard" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" disabled class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Discard</span>
+          </button>
+
+          <button id="btn-save" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-primary-container hover:border-light-primary-container disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Save changes</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Unified 4-Tab Workspace: Info (default), Budget, Actual, Transaction -->
+      <section aria-label="Project workspace" class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-lg">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-lg">
+          <!-- Tab Header Row -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant">
+            <div role="tablist" aria-label="Project sections" class="flex flex-wrap items-center gap-gutter-lg">
+              <button role="tab" id="tab-info" aria-selected="true" aria-controls="panel-info" tabindex="0" class="inline-flex items-center gap-gutter-sm pb-gutter-sm border-b-2 border-light-primary text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">info</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Info</span>
+              </button>
+
+              <button role="tab" id="tab-budget" aria-selected="false" aria-controls="panel-budget" tabindex="-1" class="inline-flex items-center gap-gutter-sm pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface hover:border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">account_balance_wallet</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Budget</span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm">5</span>
+              </button>
+
+              <button role="tab" id="tab-actual" aria-selected="false" aria-controls="panel-actual" tabindex="-1" class="inline-flex items-center gap-gutter-sm pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface hover:border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">fact_check</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Actual</span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm">4</span>
+              </button>
+
+              <button role="tab" id="tab-transaction" aria-selected="false" aria-controls="panel-transaction" tabindex="-1" class="inline-flex items-center gap-gutter-sm pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface hover:border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">receipt_long</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Transaction</span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm">6</span>
+              </button>
+            </div>
+
+            <div class="pb-gutter-sm">
+              <button id="btn-add-entry" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" hidden class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant hover:bg-light-surface-container hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                <span id="btn-add-entry-label" class="font-label text-label-md" data-design-text-token="label-md">Add budget item</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 1: Info (Default Active) -->
+          <div role="tabpanel" id="panel-info" aria-labelledby="tab-info" tabindex="0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+              <!-- Left: Editable Project Info -->
+              <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
+                  <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Project info</h2>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Editable fields</span>
+                </div>
+
+                <form id="project-info-form" class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md" onsubmit="return false;">
+                  <!-- Code -->
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="sm:col-span-4 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Project code</span>
+                    <input id="input-code" type="text" value="PRJ-2026-018" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md border border-light-outline-variant hover:border-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                  </label>
+
+                  <!-- Title -->
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="sm:col-span-8 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Project title</span>
+                    <input id="input-name" type="text" value="Autumn Hardware Rollout" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant hover:border-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                  </label>
+
+                  <!-- Type -->
+                  <label class="sm:col-span-4 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Type</span>
+                    <select id="input-typ" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant hover:border-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                      <option value="project" selected>Project</option>
+                      <option value="routine">Routine</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </label>
+
+                  <!-- Start Date -->
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="sm:col-span-4 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Start date</span>
+                    <input id="input-stDate" type="date" value="2026-09-15" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm border border-light-outline-variant hover:border-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                  </label>
+
+                  <!-- End Date -->
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="sm:col-span-4 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">End date</span>
+                    <input id="input-endDate" type="date" value="2026-12-20" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm border border-light-outline-variant hover:border-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                  </label>
+
+                  <!-- Tags -->
+                  <div class="sm:col-span-12 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Tags</span>
+                    <div class="flex flex-wrap items-center gap-gutter-sm p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+                      <div id="tags-list" class="flex flex-wrap items-center gap-gutter-sm">
+                        <span class="tag-chip inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container">
+                          <span class="font-label text-label-md" data-design-text-token="label-md">marketing</span>
+                          <button type="button" onclick="removeTag(this)" aria-label="Remove tag marketing" class="inline-flex items-center justify-center hover:text-light-primary focus-visible:outline-none">
+                            <span class="material-symbols-outlined text-body-sm">close</span>
+                          </button>
+                        </span>
+                        <span class="tag-chip inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container">
+                          <span class="font-label text-label-md" data-design-text-token="label-md">retail</span>
+                          <button type="button" onclick="removeTag(this)" aria-label="Remove tag retail" class="inline-flex items-center justify-center hover:text-light-primary focus-visible:outline-none">
+                            <span class="material-symbols-outlined text-body-sm">close</span>
+                          </button>
+                        </span>
+                        <span class="tag-chip inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container">
+                          <span class="font-label text-label-md" data-design-text-token="label-md">launch</span>
+                          <button type="button" onclick="removeTag(this)" aria-label="Remove tag launch" class="inline-flex items-center justify-center hover:text-light-primary focus-visible:outline-none">
+                            <span class="material-symbols-outlined text-body-sm">close</span>
+                          </button>
+                        </span>
+                      </div>
+                      <input id="input-new-tag" type="text" placeholder="+ Add tag" aria-label="Add tag" class="min-w-28 flex-1 px-gutter-sm py-0.5 rounded bg-transparent text-light-on-surface font-body text-body-sm border-none focus:outline-none focus:ring-0 placeholder:text-light-on-surface-variant">
+                    </div>
+                  </div>
+
+                  <!-- Note -->
+                  <label class="sm:col-span-12 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Note</span>
+                    <textarea id="input-note" rows="3" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant hover:border-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change resize-y">Coordinate retail display fabrication, regional launch kits, and partner co-op media placements across 14 flagship locations.</textarea>
+                  </label>
+                </form>
+
+                <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+                  <span class="font-body text-body-sm" data-design-text-token="body-sm">Created Sep 12, 2026</span>
+                  <span class="font-body text-body-sm" data-design-text-token="body-sm">Last updated by Maya Lin</span>
+                </div>
+              </div>
+
+              <!-- Right: Status Toggles & Finance Summary -->
+              <div class="lg:col-span-4 lg:border-l lg:border-light-outline-variant lg:pl-gutter-lg flex flex-col gap-gutter-md justify-between">
+                <div class="flex flex-col gap-gutter-md">
+                  <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+                    <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Status &amp; finance</h2>
+                  </div>
+
+                  <!-- Status Toggles -->
+                  <div class="grid grid-cols-2 gap-gutter-sm">
+                    <label class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Active</span>
+                      <input id="toggle-active" type="checkbox" checked class="w-4 h-4 rounded-sm text-light-primary border-light-outline focus:ring-light-primary">
+                    </label>
+
+                    <label class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Done</span>
+                      <input id="toggle-done" type="checkbox" class="w-4 h-4 rounded-sm text-light-primary border-light-outline focus:ring-light-primary">
+                    </label>
+                  </div>
+
+                  <!-- Finance Summary Rows -->
+                  <div class="flex flex-col gap-gutter-sm">
+                    <!-- Budget Summary -->
+                    <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Budget</span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Net +$46,600.00</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                        <div class="flex flex-col">
+                          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Income</span>
+                          <span class="font-mono text-mono-md text-success tabular-nums" data-design-text-token="mono-md">$145,000.00</span>
+                        </div>
+                        <div class="flex flex-col text-right">
+                          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Expense</span>
+                          <span class="font-mono text-mono-md text-light-error tabular-nums" data-design-text-token="mono-md">$98,400.00</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Actual Summary -->
+                    <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Actual</span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Net +$37,680.00</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                        <div class="flex flex-col">
+                          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Income</span>
+                          <span class="font-mono text-mono-md text-success tabular-nums" data-design-text-token="mono-md">$112,500.00</span>
+                        </div>
+                        <div class="flex flex-col text-right">
+                          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Expense</span>
+                          <span class="font-mono text-mono-md text-light-error tabular-nums" data-design-text-token="mono-md">$74,820.00</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Transaction Summary -->
+                    <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Transaction</span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Net +$44,150.00</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                        <div class="flex flex-col">
+                          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Income</span>
+                          <span class="font-mono text-mono-md text-success tabular-nums" data-design-text-token="mono-md">$112,500.00</span>
+                        </div>
+                        <div class="flex flex-col text-right">
+                          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Expense</span>
+                          <span class="font-mono text-mono-md text-light-error tabular-nums" data-design-text-token="mono-md">$68,350.00</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Budget -->
+          <div role="tabpanel" id="panel-budget" aria-labelledby="tab-budget" tabindex="0" hidden>
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Category</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Description</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Flow</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Planned amount</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-budget" class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Partner Allocation</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Retail co-op launch sponsorship (14 stores)</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Income</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-success" data-design-text-token="mono-md">$145,000.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Fabrication</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Custom oak &amp; anodized aluminum display plinths</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$42,500.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Print &amp; Kits</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lookbooks, spec cards, and window vinyls</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$18,900.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Installation</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Regional merchandising crew &amp; overnight freight</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$22,400.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Media Co-op</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Paid local geo-targeted launch ads</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$14,600.00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 2: Actual -->
+          <div role="tabpanel" id="panel-actual" aria-labelledby="tab-actual" tabindex="0" hidden>
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Date</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Category</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Description</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Flow</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Actual amount</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-actual" class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Sep 22, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Partner Allocation</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Initial 75% retail partner milestone</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Income</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-success" data-design-text-token="mono-md">$112,500.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 03, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Fabrication</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Northside Millwork — 14 plinth units completed</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$41,120.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 11, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Print &amp; Kits</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Pressroom offset run + die-cut packaging</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$19,450.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 19, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Installation</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Phase 1 West Coast store installs (9 locations)</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Expense</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">$14,250.00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 3: Transaction -->
+          <div role="tabpanel" id="panel-transaction" aria-labelledby="tab-transaction" tabindex="0" hidden>
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Reference</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Date</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Counterparty / Memo</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Status</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Amount</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-transaction" class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TRX-8812</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Sep 22, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Alder Retail Group — Wire Deposit #1</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Cleared</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-success" data-design-text-token="mono-md">+$112,500.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TRX-8829</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 04, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Northside Millwork LLC — Inv #4092</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Cleared</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-error" data-design-text-token="mono-md">-$28,500.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TRX-8834</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 08, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Northside Millwork LLC — Final Balance</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Cleared</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-error" data-design-text-token="mono-md">-$12,620.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TRX-8841</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 14, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Pressroom Graphics Co. — Print Run</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Cleared</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-error" data-design-text-token="mono-md">-$19,450.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TRX-8849</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 20, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Pacific Freight &amp; Rigging — Partial</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Cleared</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-error" data-design-text-token="mono-md">-$7,780.00</span></td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TRX-8853</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Oct 24, 2026</span></td>
+                    <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Pacific Freight &amp; Rigging — Install Crew</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">Pending</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span class="font-mono text-mono-md text-light-on-surface-variant" data-design-text-token="mono-md">-$6,470.00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      var panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      var addBtn = document.getElementById('btn-add-entry');
+      var addBtnLabel = document.getElementById('btn-add-entry-label');
+      var tabLabels = {
+        'tab-budget': 'Add budget item',
+        'tab-actual': 'Add actual entry',
+        'tab-transaction': 'Log transaction'
+      };
+
+      function activateTab(selectedTab) {
+        tabs.forEach(function (tab) {
+          var isSelected = tab === selectedTab;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+          if (isSelected) {
+            tab.classList.add('border-light-primary', 'text-light-primary');
+            tab.classList.remove('border-transparent', 'text-light-on-surface-variant');
+          } else {
+            tab.classList.remove('border-light-primary', 'text-light-primary');
+            tab.classList.add('border-transparent', 'text-light-on-surface-variant');
+          }
+        });
+
+        panels.forEach(function (panel) {
+          var targetId = selectedTab.getAttribute('aria-controls');
+          if (panel.id === targetId) {
+            panel.removeAttribute('hidden');
+          } else {
+            panel.setAttribute('hidden', '');
+          }
+        });
+
+        if (addBtn) {
+          if (tabLabels[selectedTab.id]) {
+            addBtn.removeAttribute('hidden');
+            if (addBtnLabel) addBtnLabel.textContent = tabLabels[selectedTab.id];
+          } else {
+            addBtn.setAttribute('hidden', '');
+          }
+        }
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          activateTab(tab);
+        });
+        tab.addEventListener('keydown', function (e) {
+          var nextIdx = null;
+          if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabs.length;
+          if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabs.length) % tabs.length;
+          if (e.key === 'Home') nextIdx = 0;
+          if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            activateTab(tabs[nextIdx]);
+          }
+        });
+      });
+
+      // Editable project info state tracking
+      var inputCode = document.getElementById('input-code');
+      var inputName = document.getElementById('input-name');
+      var inputTyp = document.getElementById('input-typ');
+      var inputStDate = document.getElementById('input-stDate');
+      var inputEndDate = document.getElementById('input-endDate');
+      var inputNote = document.getElementById('input-note');
+      var toggleActive = document.getElementById('toggle-active');
+      var toggleDone = document.getElementById('toggle-done');
+      var inputNewTag = document.getElementById('input-new-tag');
+      var tagsList = document.getElementById('tags-list');
+
+      var btnSave = document.getElementById('btn-save');
+      var btnDiscard = document.getElementById('btn-discard');
+      var unsavedBadge = document.getElementById('unsaved-indicator');
+      var savedBadge = document.getElementById('saved-indicator');
+
+      var headerCode = document.getElementById('header-code');
+      var headerName = document.getElementById('header-name');
+      var headerActiveBadge = document.getElementById('header-active-badge');
+      var headerDoneBadge = document.getElementById('header-done-badge');
+
+      var savedSnapshot = {
+        code: inputCode.value,
+        name: inputName.value,
+        typ: inputTyp.value,
+        stDate: inputStDate.value,
+        endDate: inputEndDate.value,
+        note: inputNote.value,
+        active: toggleActive.checked,
+        done: toggleDone.checked,
+        tagsHTML: tagsList.innerHTML
+      };
+
+      function markDirty() {
+        btnSave.disabled = false;
+        btnDiscard.disabled = false;
+        unsavedBadge.removeAttribute('hidden');
+        savedBadge.setAttribute('hidden', '');
+      }
+
+      function markClean() {
+        btnSave.disabled = true;
+        btnDiscard.disabled = true;
+        unsavedBadge.setAttribute('hidden', '');
+      }
+
+      [inputCode, inputName, inputTyp, inputStDate, inputEndDate, inputNote, toggleActive, toggleDone].forEach(function (el) {
+        el.addEventListener('input', markDirty);
+        el.addEventListener('change', markDirty);
+      });
+
+      window.removeTag = function (btn) {
+        var chip = btn.closest('.tag-chip');
+        if (chip) {
+          chip.remove();
+          markDirty();
+        }
+      };
+
+      inputNewTag.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var val = inputNewTag.value.trim();
+          if (!val) return;
+          var span = document.createElement('span');
+          span.className = 'tag-chip inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container';
+          span.innerHTML = '<span class="font-label text-label-md" data-design-text-token="label-md"></span>' +
+            '<button type="button" onclick="removeTag(this)" aria-label="Remove tag" class="inline-flex items-center justify-center hover:text-light-primary focus-visible:outline-none">' +
+            '<span class="material-symbols-outlined text-body-sm">close</span></button>';
+          span.querySelector('span').textContent = val;
+          tagsList.appendChild(span);
+          inputNewTag.value = '';
+          markDirty();
+        }
+      });
+
+      btnSave.addEventListener('click', function () {
+        savedSnapshot = {
+          code: inputCode.value,
+          name: inputName.value,
+          typ: inputTyp.value,
+          stDate: inputStDate.value,
+          endDate: inputEndDate.value,
+          note: inputNote.value,
+          active: toggleActive.checked,
+          done: toggleDone.checked,
+          tagsHTML: tagsList.innerHTML
+        };
+        headerCode.textContent = savedSnapshot.code || 'PRJ-NEW';
+        headerName.textContent = savedSnapshot.name || 'Untitled Project';
+        if (savedSnapshot.active) headerActiveBadge.removeAttribute('hidden');
+        else headerActiveBadge.setAttribute('hidden', '');
+        if (savedSnapshot.done) headerDoneBadge.removeAttribute('hidden');
+        else headerDoneBadge.setAttribute('hidden', '');
+        markClean();
+        savedBadge.removeAttribute('hidden');
+      });
+
+      btnDiscard.addEventListener('click', function () {
+        inputCode.value = savedSnapshot.code;
+        inputName.value = savedSnapshot.name;
+        inputTyp.value = savedSnapshot.typ;
+        inputStDate.value = savedSnapshot.stDate;
+        inputEndDate.value = savedSnapshot.endDate;
+        inputNote.value = savedSnapshot.note;
+        toggleActive.checked = savedSnapshot.active;
+        toggleDone.checked = savedSnapshot.done;
+        tagsList.innerHTML = savedSnapshot.tagsHTML;
+        markClean();
+      });
+    })();
+  </script>
+
+
+</body></html>
