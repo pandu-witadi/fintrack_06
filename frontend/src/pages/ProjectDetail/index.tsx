@@ -186,28 +186,32 @@ export const ProjectDetail = () => {
                                 {/* Left: Project Info */}
                                 <div className="lg:col-span-8">
                                     <h2 className="text-lg font-semibold mb-4">Project info</h2>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                                        <div className="space-y-1">
-                                            <label className="text-sm text-muted-foreground">Project code</label>
-                                            <div className="font-mono text-sm">{project.code}</div>
-                                        </div>
+                                    <div className="space-y-4 mb-6">
                                         <div className="space-y-1">
                                             <label className="text-sm text-muted-foreground">Project title</label>
-                                            <div className="text-sm">{project.title}</div>
+                                            <div className="text-2xl font-bold">{project.title}</div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="space-y-1">
+                                                <label className="text-sm text-muted-foreground">Project code</label>
+                                                <div className="font-mono text-sm">{project.code}</div>
+                                            </div>
+                                            <div className="space-y-1">
+                                                <label className="text-sm text-muted-foreground">Type</label>
+                                                <div className="capitalize text-sm">{project.typ}</div>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="space-y-1">
+                                                <label className="text-sm text-muted-foreground">Start date</label>
+                                                <div className="text-sm">{formatDate(project.stDate)}</div>
+                                            </div>
+                                            <div className="space-y-1">
+                                                <label className="text-sm text-muted-foreground">End date</label>
+                                                <div className="text-sm">{project.endDate ? formatDate(project.endDate) : "Not set"}</div>
+                                            </div>
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-sm text-muted-foreground">Type</label>
-                                            <div className="capitalize text-sm">{project.typ}</div>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <label className="text-sm text-muted-foreground">Start date</label>
-                                            <div className="text-sm">{formatDate(project.stDate)}</div>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <label className="text-sm text-muted-foreground">End date</label>
-                                            <div className="text-sm">{project.endDate ? formatDate(project.endDate) : "Not set"}</div>
-                                        </div>
-                                        <div className="sm:col-span-2 space-y-1">
                                             <label className="text-sm text-muted-foreground">Tags</label>
                                             <div className="flex flex-wrap gap-2">
                                                 {project.tags.map((tag, index) => (
@@ -217,7 +221,7 @@ export const ProjectDetail = () => {
                                                 ))}
                                             </div>
                                         </div>
-                                        <div className="sm:col-span-2 space-y-1">
+                                        <div className="space-y-1">
                                             <label className="text-sm text-muted-foreground">Note</label>
                                             <div className="text-sm whitespace-pre-wrap">{project.note}</div>
                                         </div>
