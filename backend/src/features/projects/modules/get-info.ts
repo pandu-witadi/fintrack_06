@@ -36,11 +36,21 @@ export async function getProjectInfoById(id: string): Promise<ProjectInfo | null
     if (!mongoose.isValidObjectId(id)) return null;
     const project = await Project.findById(id)
         .select('_id code title note active done typ tags stDate endDate finance updatedBy lastAccess')
-        .lean();
+        .lean<ProjectInfo>();
     
     if (!project) return null;
 
     const updatedByUser = await User.findById(project.updatedBy).select('username').lean();
+    
+    // Format dates to YYYY-MM-DD string format for frontend
+    const formatDate = (date: Date | string | undefined): string | undefined => {
+        if (!date) return undefined;
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
     
     return {
         _id: project._id,
@@ -51,11 +61,11 @@ export async function getProjectInfoById(id: string): Promise<ProjectInfo | null
         done: project.done,
         typ: project.typ,
         tags: project.tags,
-        stDate: project.stDate,
-        endDate: project.endDate,
+        stDate: formatDate(project.stDate) || "",
+        endDate: formatDate(project.endDate),
         finance: project.finance,
         updatedBy: project.updatedBy,
         updatedByUsername: updatedByUser?.username || "Unknown",
-        lastAccess: project.lastAccess,
-    } as ProjectInfo;
+        lastAccess: formatDate(project.lastAccess) || "",
+    };
 }
