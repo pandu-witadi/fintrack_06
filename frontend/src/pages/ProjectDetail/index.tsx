@@ -16,11 +16,6 @@ interface Project {
     tags: string[]
     stDate: string
     endDate?: string
-    arrHeader: string[]
-    arrBudget: string[]
-    arrActual: string[]
-    arrTransaction: string[]
-    arrPicture?: string[]
     finance?: {
         budget: {
             income: number
@@ -36,7 +31,7 @@ interface Project {
         }
     }
     updatedBy: string
-    createdAt: string
+    updatedByUsername?: string
     lastAccess: string
 }
 
@@ -229,7 +224,7 @@ export const ProjectDetail = () => {
                                     </div>
                                     <div className="text-xs text-muted-foreground pt-4 border-t">
                                         Last access {formatDate(project.lastAccess)}
-                                        {project.updatedBy && ` | Last updated by ${project.updatedBy}`}
+                                        {project.updatedBy && ` | Last updated by ${project.updatedByUsername || project.updatedBy}`}
                                     </div>
                                 </div>
 
