@@ -8,21 +8,14 @@ interface DateInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     ({ value, onChange, ...props }, ref) => {
-        // Convert YYYY/MM/DD to YYYY-MM-DD for native date input
-        const dateValue = value ? value.replace(/\//g, "-") : ""
-
-        useEffect(() => {
-            // Update display when value changes from parent
-            if (value) {
-                // Keep internal value in YYYY-MM-DD format for date input
-            }
-        }, [value])
+        // Date value is already in YYYY-MM-DD format from backend
+        // Use it directly for native date input
+        const dateValue = value || ""
 
         const handleChange = useCallback(
             (e: React.ChangeEvent<HTMLInputElement>) => {
                 const rawValue = e.target.value
-                // Convert YYYY-MM-DD (native date format) to YYYY/MM/DD for display
-                const displayValue = rawValue.replace(/-/g, "/")
+                // rawValue is already in YYYY-MM-DD format (native date input format)
                 onChange?.(rawValue || undefined)
             },
             [onChange]
