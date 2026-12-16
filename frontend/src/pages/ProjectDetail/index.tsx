@@ -3,8 +3,9 @@ import { useParams, useNavigate } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Info, Wallet, Receipt } from "lucide-react"
+import { ArrowLeft, Info, Wallet, Receipt, Edit } from "lucide-react"
 import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
+import { EditProjectForm } from "./EditProjectForm"
 
 interface Project {
     _id: string
@@ -42,6 +43,7 @@ export const ProjectDetail = () => {
     const [project, setProject] = useState<Project | null>(null)
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState<"info" | "budget" | "actual" | "transaction">("info")
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false)
 
     useEffect(() => {
         const fetchProjectInfo = async () => {
@@ -59,6 +61,21 @@ export const ProjectDetail = () => {
         }
         fetchProjectInfo()
     }, [id])
+
+    const handleProjectUpdated = () => {
+        setIsEditModalOpen(false)
+        const fetchProjectInfo = async () => {
+            if (!id) return
+            try {
+                const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${id}/info`)
+                const data = await response.json()
+                setProject(data)
+            } catch (err) {
+                console.error("Failed to fetch project info:", err)
+            }
+        }
+        fetchProjectInfo()
+    }
 
     
     const formatCurrency = (amount: number): string => {
@@ -119,6 +136,16 @@ export const ProjectDetail = () => {
                                         )}
                                     </div>
                                     <h1 className="text-xl font-bold text-card-foreground">{project.title}</h1>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setIsEditModalOpen(true)}
+                                    >
+                                        <Edit className="h-4 w-4 mr-2" />
+                                        Edit
+                                    </Button>
                                 </div>
                             </div>
                         </div>
@@ -232,7 +259,7 @@ export const ProjectDetail = () => {
                                 {/* Right: Status & Finance */}
                                 <div className="lg:col-span-4 space-y-6">
                                     <div>
-                                        <h2 className="text-lg font-semibold mb-4">Status & finance</h2>
+                                        <h2 className="text-lg font-semibold mb-4">finance</h2>
                                         <div className="grid grid-cols-2 gap-3 mb-6">
                                             <div className="flex items-center justify-between p-3 rounded-lg border">
                                                 <span className="text-sm font-medium">Active</span>
@@ -446,6 +473,23 @@ export const ProjectDetail = () => {
                     </div>
                 </CardContent>
             </Card>
+            <EditProjectForm
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                onSuccess={handleProjectUpdated}
+                project={{
+                    _id: project._id,
+                    code: project.code,
+                    title: project.title,
+                    note: project.note,
+                    active: project.active,
+                    done: project.done,
+                    typ: project.typ,
+                    tags: project.tags,
+                    stDate: project.stDate,
+                    endDate: project.endDate,
+                }}
+            />
         </div>
     )
 }
