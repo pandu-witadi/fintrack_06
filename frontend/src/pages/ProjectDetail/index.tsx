@@ -63,7 +63,7 @@ export const ProjectDetail = () => {
         if (!dateString) return "N/A"
         const date = new Date(dateString)
         if (isNaN(date.getTime())) return "N/A"
-        return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+        return date.toISOString().split('T')[0]
     }
 
     const formatCurrency = (amount: number): string => {
@@ -94,7 +94,7 @@ export const ProjectDetail = () => {
     const netTransaction = (project.finance?.transaction.income || 0) - (project.finance?.transaction.expense || 0)
 
     return (
-        <div className="p-4">
+        <div className="p-0">
             <Card>
                 <CardContent className="p-0">
                     {/* Header */}
