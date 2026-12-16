@@ -83,6 +83,16 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
         setFormData(prev => ({ ...prev, [field]: value }))
     }
 
+    const formatDateForInput = (dateString: string | undefined): string => {
+        if (!dateString) return ""
+        const date = new Date(dateString)
+        if (isNaN(date.getTime())) return ""
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const day = String(date.getDate()).padStart(2, '0')
+        return `${year}-${month}-${day}`
+    }
+
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="max-w-md">
@@ -133,7 +143,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Input
                             id="stDate"
                             type="date"
-                            value={formData.stDate || ""}
+                            value={formatDateForInput(formData.stDate)}
                             onChange={e => handleChange("stDate", e.target.value)}
                         />
                     </div>
@@ -142,7 +152,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Input
                             id="endDate"
                             type="date"
-                            value={formData.endDate || ""}
+                            value={formatDateForInput(formData.endDate)}
                             onChange={e => handleChange("endDate", e.target.value)}
                         />
                     </div>
