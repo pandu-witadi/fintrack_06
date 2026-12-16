@@ -48,20 +48,20 @@ export const ProjectDetail = () => {
     const [activeTab, setActiveTab] = useState<"info" | "budget" | "actual" | "transaction">("info")
 
     useEffect(() => {
-        const fetchProject = async () => {
+        const fetchProjectInfo = async () => {
             if (!id) return
             setLoading(true)
             try {
-                const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${id}/full`)
+                const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${id}/info`)
                 const data = await response.json()
                 setProject(data)
             } catch (err) {
-                console.error("Failed to fetch project:", err)
+                console.error("Failed to fetch project info:", err)
             } finally {
                 setLoading(false)
             }
         }
-        fetchProject()
+        fetchProjectInfo()
     }, [id])
 
     const formatDate = (dateString: string): string => {
@@ -128,7 +128,7 @@ export const ProjectDetail = () => {
                                             </Badge>
                                         )}
                                     </div>
-                                    <h1 className="text-2xl font-bold text-card-foreground">{project.title}</h1>
+                                    <h1 className="text-xl font-bold text-card-foreground">{project.title}</h1>
                                 </div>
                             </div>
                         </div>
