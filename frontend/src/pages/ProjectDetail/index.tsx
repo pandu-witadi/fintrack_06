@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Info, Wallet, Receipt } from "lucide-react"
+import { formatDateTime } from "@/utils/formatters"
 
 interface Project {
     _id: string
@@ -189,7 +190,7 @@ export const ProjectDetail = () => {
                                     <div className="space-y-4 mb-6">
                                         <div className="space-y-1">
                                             <label className="text-sm text-muted-foreground">Project title</label>
-                                            <div className="text-2xl font-bold">{project.title}</div>
+                                            <div className="text-l font-bold">{project.title}</div>
                                         </div>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1">
@@ -227,8 +228,8 @@ export const ProjectDetail = () => {
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground pt-4 border-t">
-                                        Last access {formatDate(project.lastAccess)}
-                                        {project.updatedBy && ` | Last updated by ${project.updatedByUsername || project.updatedBy}`}
+                                        Last access {formatDateTime(project.lastAccess)}
+                                        {project.updatedBy && ` <-|-> Last updated by ${project.updatedByUsername || project.updatedBy}`}
                                     </div>
                                 </div>
 
