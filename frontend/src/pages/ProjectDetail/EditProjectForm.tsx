@@ -143,7 +143,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <DateInput
                             id="stDate"
                             value={formData.stDate || ""}
-                            onChange={e => handleChange("stDate", e)}
+                            onChange={(v) => handleChange("stDate", v)}
                         />
                     </div>
                     <div className="space-y-2">
@@ -151,7 +151,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <DateInput
                             id="endDate"
                             value={formData.endDate || ""}
-                            onChange={e => handleChange("endDate", e)}
+                            onChange={(v) => handleChange("endDate", v)}
                         />
                     </div>
                     <div className="space-y-2">
