@@ -158,11 +158,6 @@ export const ProjectDetail = () => {
                             >
                                 <Wallet className="h-5 w-5" />
                                 <span className="text-sm font-medium">Budget</span>
-                                {project.arrBudget.length > 0 && (
-                                    <span className="ml-1 px-2 py-0.5 rounded-sm bg-muted text-muted-foreground text-xs">
-                                        {project.arrBudget.length}
-                                    </span>
-                                )}
                             </button>
                             <button
                                 onClick={() => setActiveTab("actual")}
@@ -174,11 +169,6 @@ export const ProjectDetail = () => {
                             >
                                 <Receipt className="h-5 w-5" />
                                 <span className="text-sm font-medium">Actual</span>
-                                {project.arrActual.length > 0 && (
-                                    <span className="ml-1 px-2 py-0.5 rounded-sm bg-muted text-muted-foreground text-xs">
-                                        {project.arrActual.length}
-                                    </span>
-                                )}
                             </button>
                             <button
                                 onClick={() => setActiveTab("transaction")}
@@ -190,11 +180,6 @@ export const ProjectDetail = () => {
                             >
                                 <Receipt className="h-5 w-5" />
                                 <span className="text-sm font-medium">Transaction</span>
-                                {project.arrTransaction.length > 0 && (
-                                    <span className="ml-1 px-2 py-0.5 rounded-sm bg-muted text-muted-foreground text-xs">
-                                        {project.arrTransaction.length}
-                                    </span>
-                                )}
                             </button>
                         </div>
                     </div>
