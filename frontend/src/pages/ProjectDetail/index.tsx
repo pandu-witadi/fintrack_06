@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Info, Wallet, Receipt } from "lucide-react"
-import { formatDateTime } from "@/utils/formatters"
+import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
 
 interface Project {
     _id: string
@@ -60,13 +60,7 @@ export const ProjectDetail = () => {
         fetchProjectInfo()
     }, [id])
 
-    const formatDate = (dateString: string): string => {
-        if (!dateString) return "N/A"
-        const date = new Date(dateString)
-        if (isNaN(date.getTime())) return "N/A"
-        return date.toISOString().split('T')[0]
-    }
-
+    
     const formatCurrency = (amount: number): string => {
         return new Intl.NumberFormat("en-US", {
             style: "currency",
@@ -227,9 +221,11 @@ export const ProjectDetail = () => {
                                             <div className="text-sm whitespace-pre-wrap">{project.note}</div>
                                         </div>
                                     </div>
-                                    <div className="text-xs text-muted-foreground pt-4 border-t">
+                                    <div className="text-xs text-muted-foreground pt-4 border-t space-y-1">
                                         Last access {formatDateTime(project.lastAccess)}
-                                        {project.updatedBy && ` <-|-> Last updated by ${project.updatedByUsername || project.updatedBy}`}
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">
+                                        {project.updatedBy && `Last updated by ${project.updatedByUsername || project.updatedBy}`}
                                     </div>
                                 </div>
 
@@ -253,20 +249,20 @@ export const ProjectDetail = () => {
                                             <div className="flex items-center justify-between mb-2">
                                                 <span className="text-sm font-medium">Budget</span>
                                                 <span className="font-mono text-sm text-muted-foreground">
-                                                    Net {netBudget >= 0 ? "+" : ""}{formatCurrency(netBudget)}
+                                                    Net {netBudget >= 0 ? "+" : ""}{formatNumber(netBudget)}
                                                 </span>
                                             </div>
                                             <div className="grid grid-cols-2 gap-2 pt-2 border-t">
                                                 <div>
                                                     <span className="text-xs text-muted-foreground block">Income</span>
                                                     <span className="text-sm font-medium text-green-600">
-                                                        {formatCurrency(project.finance?.budget.income || 0)}
+                                                        {formatNumber(project.finance?.budget.income || 0)}
                                                     </span>
                                                 </div>
                                                 <div className="text-right">
                                                     <span className="text-xs text-muted-foreground block">Expense</span>
                                                     <span className="text-sm font-medium text-red-600">
-                                                        {formatCurrency(project.finance?.budget.expense || 0)}
+                                                        {formatNumber(project.finance?.budget.expense || 0)}
                                                     </span>
                                                 </div>
                                             </div>
@@ -277,20 +273,20 @@ export const ProjectDetail = () => {
                                             <div className="flex items-center justify-between mb-2">
                                                 <span className="text-sm font-medium">Actual</span>
                                                 <span className="font-mono text-sm text-muted-foreground">
-                                                    Net {netActual >= 0 ? "+" : ""}{formatCurrency(netActual)}
+                                                    Net {netActual >= 0 ? "+" : ""}{formatNumber(netActual)}
                                                 </span>
                                             </div>
                                             <div className="grid grid-cols-2 gap-2 pt-2 border-t">
                                                 <div>
                                                     <span className="text-xs text-muted-foreground block">Income</span>
                                                     <span className="text-sm font-medium text-green-600">
-                                                        {formatCurrency(project.finance?.actual.income || 0)}
+                                                        {formatNumber(project.finance?.actual.income || 0)}
                                                     </span>
                                                 </div>
                                                 <div className="text-right">
                                                     <span className="text-xs text-muted-foreground block">Expense</span>
                                                     <span className="text-sm font-medium text-red-600">
-                                                        {formatCurrency(project.finance?.actual.expense || 0)}
+                                                        {formatNumber(project.finance?.actual.expense || 0)}
                                                     </span>
                                                 </div>
                                             </div>
@@ -301,20 +297,20 @@ export const ProjectDetail = () => {
                                             <div className="flex items-center justify-between mb-2">
                                                 <span className="text-sm font-medium">Transaction</span>
                                                 <span className="font-mono text-sm text-muted-foreground">
-                                                    Net {netTransaction >= 0 ? "+" : ""}{formatCurrency(netTransaction)}
+                                                    Net {netTransaction >= 0 ? "+" : ""}{formatNumber(netTransaction)}
                                                 </span>
                                             </div>
                                             <div className="grid grid-cols-2 gap-2 pt-2 border-t">
                                                 <div>
                                                     <span className="text-xs text-muted-foreground block">Income</span>
                                                     <span className="text-sm font-medium text-green-600">
-                                                        {formatCurrency(project.finance?.transaction.income || 0)}
+                                                        {formatNumber(project.finance?.transaction.income || 0)}
                                                     </span>
                                                 </div>
                                                 <div className="text-right">
                                                     <span className="text-xs text-muted-foreground block">Expense</span>
                                                     <span className="text-sm font-medium text-red-600">
-                                                        {formatCurrency(project.finance?.transaction.expense || 0)}
+                                                        {formatNumber(project.finance?.transaction.expense || 0)}
                                                     </span>
                                                 </div>
                                             </div>
