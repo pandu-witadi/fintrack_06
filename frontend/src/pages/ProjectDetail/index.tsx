@@ -111,83 +111,86 @@ export const ProjectDetail = () => {
                 <CardContent className="p-0">
                     {/* Header */}
                     <div className="bg-card border-b border-border">
-                        <div className="max-w-6xl mx-auto px-3 py-4 flex flex-wrap items-start justify-between gap-4">
-                            <div className="flex items-start gap-4 min-w-0">
-                                <Button
-                                    variant="outline"
-                                    size="icon"
-                                    className="h-8 w-8 rounded-full"
-                                    onClick={() => navigate(-1)}
-                                >
-                                    <ArrowLeft className="h-4 w-4" />
-                                </Button>
-                                <div className="flex flex-col min-w-0">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <span className="font-mono text-sm text-primary">{project.code}</span>
-                                        {project.active && (
-                                            <Badge variant="success" className="bg-green-100 text-green-800 hover:bg-green-100">
-                                                Active
-                                            </Badge>
-                                        )}
-                                        {project.done && (
-                                            <Badge variant="outline" className="bg-gray-100 text-gray-800 hover:bg-gray-100">
-                                                Done
-                                            </Badge>
-                                        )}
+                        <div className="max-w-6xl mx-auto px-6 py-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                                {/* Left: Arrow + Project Info */}
+                                <div className="lg:col-span-8 flex items-center gap-4">
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8 rounded-full flex-shrink-0"
+                                        onClick={() => navigate(-1)}
+                                    >
+                                        <ArrowLeft className="h-4 w-4" />
+                                    </Button>
+                                    <div className="flex flex-col min-w-0">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <span className="font-mono text-sm text-primary">{project.code}</span>
+                                            {project.active && (
+                                                <Badge variant="success" className="bg-green-100 text-green-800 hover:bg-green-100">
+                                                    Active
+                                                </Badge>
+                                            )}
+                                            {project.done && (
+                                                <Badge variant="outline" className="bg-gray-100 text-gray-800 hover:bg-gray-100">
+                                                    Done
+                                                </Badge>
+                                            )}
+                                        </div>
+                                        <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
+                                        <p className="text-sm text-muted-foreground">{project.typ === "project" ? "Project" : project.typ === "routine" ? "Routine" : "Other"}</p>
                                     </div>
-                                    <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
+                                </div>
+                                {/* Right: Tabs */}
+                                <div className="lg:col-span-4 flex items-center justify-end">
+                                    <div className="flex items-center gap-6 px-2">
+                                        <button
+                                            onClick={() => setActiveTab("info")}
+                                            className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
+                                                activeTab === "info"
+                                                    ? "border-primary text-primary"
+                                                    : "border-transparent text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            <Info className="h-5 w-5" />
+                                            <span className="text-sm font-medium">Info</span>
+                                        </button>
+                                        <button
+                                            onClick={() => setActiveTab("budget")}
+                                            className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
+                                                activeTab === "budget"
+                                                    ? "border-primary text-primary"
+                                                    : "border-transparent text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            <Wallet className="h-5 w-5" />
+                                            <span className="text-sm font-medium">Budget</span>
+                                        </button>
+                                        <button
+                                            onClick={() => setActiveTab("actual")}
+                                            className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
+                                                activeTab === "actual"
+                                                    ? "border-primary text-primary"
+                                                    : "border-transparent text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            <Receipt className="h-5 w-5" />
+                                            <span className="text-sm font-medium">Actual</span>
+                                        </button>
+                                        <button
+                                            onClick={() => setActiveTab("transaction")}
+                                            className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
+                                                activeTab === "transaction"
+                                                    ? "border-primary text-primary"
+                                                    : "border-transparent text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            <Receipt className="h-5 w-5" />
+                                            <span className="text-sm font-medium">Transaction</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Tabs */}
-                    <div className="flex flex-wrap items-center justify-between border-b border-border">
-                        <div className="flex items-center gap-6 px-6 py-2">
-                            <button
-                                onClick={() => setActiveTab("info")}
-                                className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
-                                    activeTab === "info"
-                                        ? "border-primary text-primary"
-                                        : "border-transparent text-muted-foreground hover:text-foreground"
-                                }`}
-                            >
-                                <Info className="h-5 w-5" />
-                                <span className="text-sm font-medium">Info</span>
-                            </button>
-                            <button
-                                onClick={() => setActiveTab("budget")}
-                                className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
-                                    activeTab === "budget"
-                                        ? "border-primary text-primary"
-                                        : "border-transparent text-muted-foreground hover:text-foreground"
-                                }`}
-                            >
-                                <Wallet className="h-5 w-5" />
-                                <span className="text-sm font-medium">Budget</span>
-                            </button>
-                            <button
-                                onClick={() => setActiveTab("actual")}
-                                className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
-                                    activeTab === "actual"
-                                        ? "border-primary text-primary"
-                                        : "border-transparent text-muted-foreground hover:text-foreground"
-                                }`}
-                            >
-                                <Receipt className="h-5 w-5" />
-                                <span className="text-sm font-medium">Actual</span>
-                            </button>
-                            <button
-                                onClick={() => setActiveTab("transaction")}
-                                className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
-                                    activeTab === "transaction"
-                                        ? "border-primary text-primary"
-                                        : "border-transparent text-muted-foreground hover:text-foreground"
-                                }`}
-                            >
-                                <Receipt className="h-5 w-5" />
-                                <span className="text-sm font-medium">Transaction</span>
-                            </button>
                         </div>
                     </div>
 
@@ -238,12 +241,12 @@ export const ProjectDetail = () => {
                                             <div className="text-sm whitespace-pre-wrap">{project.note}</div>
                                         </div>
                                     </div>
-                                    <div className="pt-4 border-t">
+                                    <div className="pt-2 border-t">
                                         <div className="text-xs text-muted-foreground space-y-1">
                                             <div>Last access {formatDateTime(project.lastAccess)}</div>
                                             <div>{project.updatedBy && `Last updated by ${project.updatedByUsername || project.updatedBy}`}</div>
                                         </div>
-                                        <div className="mt-3">
+                                        <div className="mt-3 border-t p-2">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
