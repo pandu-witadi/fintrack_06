@@ -114,8 +114,16 @@ export const ProjectDetail = () => {
                         <div className="max-w-6xl mx-auto px-6 py-4">
                             <div className="flex flex-wrap items-start justify-between gap-6">
                                 {/* Left: Arrow + Project Info */}
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
+                                <div className="flex-1 min-w-0 flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8 rounded-full flex-shrink-0"
+                                        onClick={() => navigate(-1)}
+                                    >
+                                        <ArrowLeft className="h-4 w-4" />
+                                    </Button>
+                                    <div className="flex items-center gap-2">
                                         <span className="font-mono text-sm text-primary">{project.code}</span>
                                         <span className="text-muted-foreground">|</span>
                                         <span className="text-sm text-muted-foreground capitalize">{project.typ}</span>
@@ -126,6 +134,8 @@ export const ProjectDetail = () => {
                                             </Badge>
                                         )}
                                     </div>
+                                </div>
+                                <div className="flex-1 min-w-0">
                                     <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
                                 </div>
                                 {/* Right: Tabs */}
