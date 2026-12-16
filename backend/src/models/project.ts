@@ -30,7 +30,6 @@ export interface ProjectDoc extends Document {
         };
     };
     updatedBy: Schema.Types.ObjectId;
-    createdAt: Date;
     lastAccess?: Date;
 }
 
