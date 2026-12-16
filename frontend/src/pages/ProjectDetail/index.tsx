@@ -114,32 +114,19 @@ export const ProjectDetail = () => {
                         <div className="max-w-6xl mx-auto px-6 py-4">
                             <div className="flex flex-wrap items-start justify-between gap-6">
                                 {/* Left: Arrow + Project Info */}
-                                <div className="flex-1 min-w-0 flex items-center gap-4">
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        className="h-8 w-8 rounded-full flex-shrink-0"
-                                        onClick={() => navigate(-1)}
-                                    >
-                                        <ArrowLeft className="h-4 w-4" />
-                                    </Button>
-                                    <div className="flex flex-col min-w-0">
-                                        <div className="flex items-center gap-3 mb-2">
-                                            <span className="font-mono text-sm text-primary">{project.code}</span>
-                                            {project.active && (
-                                                <Badge variant="success" className="bg-green-100 text-green-800 hover:bg-green-100">
-                                                    Active
-                                                </Badge>
-                                            )}
-                                            {project.done && (
-                                                <Badge variant="outline" className="bg-gray-100 text-gray-800 hover:bg-gray-100">
-                                                    Done
-                                                </Badge>
-                                            )}
-                                        </div>
-                                        <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
-                                        <p className="text-sm text-muted-foreground">{project.typ === "project" ? "Project" : project.typ === "routine" ? "Routine" : "Other"}</p>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="font-mono text-sm text-primary">{project.code}</span>
+                                        <span className="text-muted-foreground">|</span>
+                                        <span className="text-sm text-muted-foreground capitalize">{project.typ}</span>
+                                        <span className="text-muted-foreground">|</span>
+                                        {project.active && (
+                                            <Badge variant="success" className="bg-green-100 text-green-800 hover:bg-green-100 h-5 px-2 text-xs">
+                                                Active
+                                            </Badge>
+                                        )}
                                     </div>
+                                    <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
                                 </div>
                                 {/* Right: Tabs */}
                                 <div className="flex items-center gap-6 px-2 flex-shrink-0">
