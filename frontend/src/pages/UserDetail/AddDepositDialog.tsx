@@ -68,6 +68,7 @@ export const AddDepositDialog = ({ isOpen, onClose, form, setForm, error, onSubm
                         <Input
                             id="date"
                             type="date"
+                            lang="ko"
                             value={form.date || ""}
                             onChange={(e) => setForm({ ...form, date: e.target.value })}
                         />

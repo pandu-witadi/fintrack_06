@@ -143,6 +143,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Input
                             id="stDate"
                             type="date"
+                            lang="ko"
                             value={formatDateForInput(formData.stDate)}
                             onChange={e => handleChange("stDate", e.target.value)}
                         />
@@ -152,6 +153,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Input
                             id="endDate"
                             type="date"
+                            lang="ko"
                             value={formatDateForInput(formData.endDate)}
                             onChange={e => handleChange("endDate", e.target.value)}
                         />

@@ -153,6 +153,7 @@ export const AddProjectForm = ({ isOpen, onClose, onSuccess }: AddProjectFormPro
                         <Input
                             id="stDate"
                             type="date"
+                            lang="ko"
                             value={newProject.stDate}
                             onChange={(e) => setNewProject({ ...newProject, stDate: e.target.value })}
                             className="h-10"
@@ -163,6 +164,7 @@ export const AddProjectForm = ({ isOpen, onClose, onSuccess }: AddProjectFormPro
                         <Input
                             id="endDate"
                             type="date"
+                            lang="ko"
                             value={newProject.endDate || ""}
                             onChange={(e) => setNewProject({ ...newProject, endDate: e.target.value || undefined })}
                             className="h-10"
