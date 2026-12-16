@@ -111,7 +111,7 @@ export const ProjectDetail = () => {
                 <CardContent className="p-0">
                     {/* Header */}
                     <div className="bg-card border-b border-border">
-                        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-start justify-between gap-4">
+                        <div className="max-w-6xl mx-auto px-3 py-4 flex flex-wrap items-start justify-between gap-4">
                             <div className="flex items-start gap-4 min-w-0">
                                 <Button
                                     variant="outline"
@@ -135,17 +135,7 @@ export const ProjectDetail = () => {
                                             </Badge>
                                         )}
                                     </div>
-                                    <h1 className="text-xl font-bold text-card-foreground">{project.title}</h1>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => setIsEditModalOpen(true)}
-                                    >
-                                        <Edit className="h-4 w-4 mr-2" />
-                                        Edit
-                                    </Button>
+                                    <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
                                 </div>
                             </div>
                         </div>
@@ -210,12 +200,12 @@ export const ProjectDetail = () => {
                                     <h2 className="text-lg font-semibold mb-4">Project info</h2>
                                     <div className="space-y-4 mb-6">
                                         <div className="space-y-1">
-                                            <label className="text-sm text-muted-foreground">Project title</label>
+                                            <label className="text-sm text-muted-foreground">Title</label>
                                             <div className="text-l font-bold">{project.title}</div>
                                         </div>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1">
-                                                <label className="text-sm text-muted-foreground">Project code</label>
+                                                <label className="text-sm text-muted-foreground">Code</label>
                                                 <div className="font-mono text-sm">{project.code}</div>
                                             </div>
                                             <div className="space-y-1">
@@ -248,11 +238,21 @@ export const ProjectDetail = () => {
                                             <div className="text-sm whitespace-pre-wrap">{project.note}</div>
                                         </div>
                                     </div>
-                                    <div className="text-xs text-muted-foreground pt-4 border-t space-y-1">
-                                        Last access {formatDateTime(project.lastAccess)}
-                                    </div>
-                                    <div className="text-xs text-muted-foreground">
-                                        {project.updatedBy && `Last updated by ${project.updatedByUsername || project.updatedBy}`}
+                                    <div className="pt-4 border-t">
+                                        <div className="text-xs text-muted-foreground space-y-1">
+                                            <div>Last access {formatDateTime(project.lastAccess)}</div>
+                                            <div>{project.updatedBy && `Last updated by ${project.updatedByUsername || project.updatedBy}`}</div>
+                                        </div>
+                                        <div className="mt-3">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setIsEditModalOpen(true)}
+                                            >
+                                                <Edit className="h-4 w-4 mr-2" />
+                                                Edit
+                                            </Button>
+                                        </div>
                                     </div>
                                 </div>
 
