@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { projectService, type CreateProjectRequest } from "@/services/project"
 import { useAuth } from "@/contexts/AuthProvider"
+import { DateInput } from "@/components/ui/date-input"
 
 interface AddProjectFormProps {
     isOpen: boolean
@@ -150,23 +151,19 @@ export const AddProjectForm = ({ isOpen, onClose, onSuccess }: AddProjectFormPro
                     </div>
                     <div className="grid gap-2">
                         <label htmlFor="stDate">Start Date</label>
-                        <Input
+                        <DateInput
                             id="stDate"
-                            type="date"
-                            lang="ko"
                             value={newProject.stDate}
-                            onChange={(e) => setNewProject({ ...newProject, stDate: e.target.value })}
+                            onChange={(v) => setNewProject({ ...newProject, stDate: v })}
                             className="h-10"
                         />
                     </div>
                     <div className="grid gap-2">
                         <label htmlFor="endDate">End Date</label>
-                        <Input
+                        <DateInput
                             id="endDate"
-                            type="date"
-                            lang="ko"
                             value={newProject.endDate || ""}
-                            onChange={(e) => setNewProject({ ...newProject, endDate: e.target.value || undefined })}
+                            onChange={(v) => setNewProject({ ...newProject, endDate: v || undefined })}
                             className="h-10"
                         />
                     </div>

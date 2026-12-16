@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
+import { DateInput } from "@/components/ui/date-input"
 import { TrendingUp, TrendingDown } from "lucide-react"
 import type { UpdateDepositRequest } from "@/services/user"
 
@@ -67,12 +68,10 @@ export const EditDepositDialog = ({ isOpen, onClose, form, setForm, error, onSub
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="date">Date</Label>
-                        <Input
+                        <DateInput
                             id="date"
-                            type="date"
-                            lang="ko"
                             value={form.date || ""}
-                            onChange={(e) => setForm({ ...form, date: e.target.value })}
+                            onChange={(v) => setForm({ ...form, date: v })}
                         />
                     </div>
                     <div className="space-y-2">
