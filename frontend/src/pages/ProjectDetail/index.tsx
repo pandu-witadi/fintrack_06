@@ -228,7 +228,7 @@ export const ProjectDetail = () => {
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground pt-4 border-t">
-                                        Created {formatDate(project.createdAt)}
+                                        Last access {formatDate(project.lastAccess)}
                                         {project.updatedBy && ` | Last updated by ${project.updatedBy}`}
                                     </div>
                                 </div>

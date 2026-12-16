@@ -27,13 +27,12 @@ export type ProjectInfo = {
         };
     };
     updatedBy: string;
-    createdAt: string;
     lastAccess: string;
 };
 
 export async function getProjectInfoById(id: string): Promise<ProjectInfo | null> {
     if (!mongoose.isValidObjectId(id)) return null;
     return Project.findById(id)
-        .select('_id code title note active done typ tags stDate endDate finance updatedBy createdAt lastAccess')
+        .select('_id code title note active done typ tags stDate endDate finance updatedBy lastAccess')
         .lean<ProjectInfo>();
 }
