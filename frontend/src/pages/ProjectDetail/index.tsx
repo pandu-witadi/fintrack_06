@@ -113,8 +113,7 @@ export const ProjectDetail = () => {
                     <div className="bg-card border-b border-border">
                         <div className="max-w-6xl mx-auto px-6 py-4">
                             <div className="flex flex-wrap items-start justify-between gap-6">
-                                {/* Left: Arrow + Project Info */}
-                                <div className="flex-1 min-w-0 flex items-center gap-2">
+                                <div className="flex items-center gap-2">
                                     <Button
                                         variant="outline"
                                         size="icon"
@@ -123,20 +122,20 @@ export const ProjectDetail = () => {
                                     >
                                         <ArrowLeft className="h-4 w-4" />
                                     </Button>
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-mono text-sm text-primary">{project.code}</span>
-                                        <span className="text-muted-foreground">|</span>
-                                        <span className="text-sm text-muted-foreground capitalize">{project.typ}</span>
-                                        <span className="text-muted-foreground">|</span>
-                                        {project.active && (
-                                            <Badge variant="success" className="bg-green-100 text-green-800 hover:bg-green-100 h-5 px-2 text-xs">
-                                                Active
-                                            </Badge>
-                                        )}
+                                    <div className="flex flex-col justify-center gap-1">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-mono text-sm text-primary">{project.code}</span>
+                                            <span className="text-muted-foreground">|</span>
+                                            <span className="text-sm text-muted-foreground capitalize">{project.typ}</span>
+                                            <span className="text-muted-foreground">|</span>
+                                            {project.active && (
+                                                <Badge variant="success" className="bg-green-100 text-green-800 hover:bg-green-100 h-5 px-2 text-xs">
+                                                    Active
+                                                </Badge>
+                                            )}
+                                        </div>
+                                        <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
                                     </div>
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <h1 className="text-l font-bold text-card-foreground">{project.title}</h1>
                                 </div>
                                 {/* Right: Tabs */}
                                 <div className="flex items-center gap-6 px-2 flex-shrink-0">
