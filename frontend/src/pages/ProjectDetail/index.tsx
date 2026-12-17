@@ -6,36 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Info, Wallet, Receipt, Edit } from "lucide-react"
 import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
 import { EditProjectForm } from "./EditProjectForm"
-
-interface Project {
-    _id: string
-    code: string
-    title: string
-    note: string
-    active: boolean
-    done: boolean
-    typ: "project" | "routine" | "other"
-    tags: string[]
-    stDate: string
-    endDate?: string
-    finance?: {
-        budget: {
-            income: number
-            expense: number
-        }
-        actual: {
-            income: number
-            expense: number
-        }
-        transaction: {
-            income: number
-            expense: number
-        }
-    }
-    updatedBy: string
-    updatedByUsername?: string
-    lastAccess: string
-}
+import { TabBudget } from "./TabBudget"
+import type { Project } from "@/services/project"
 
 export const ProjectDetail = () => {
     const { id } = useParams<{ id: string }>()
@@ -345,43 +317,7 @@ export const ProjectDetail = () => {
                         )}
 
                         {activeTab === "budget" && (
-                            <div>
-                                <h2 className="text-lg font-semibold mb-4">Budget items</h2>
-                                {project.arrBudget.length === 0 ? (
-                                    <div className="text-center py-8 text-muted-foreground">
-                                        No budget items yet
-                                    </div>
-                                ) : (
-                                    <div className="overflow-x-auto rounded-lg border">
-                                        <table className="w-full text-left">
-                                            <thead className="bg-muted/50">
-                                                <tr>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Category</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Description</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Flow</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground text-right">Planned amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y">
-                                                {project.arrBudget.map((item, index) => (
-                                                    <tr key={index} className="hover:bg-muted/30">
-                                                        <td className="px-4 py-3 text-sm">{item}</td>
-                                                        <td className="px-4 py-3 text-sm text-muted-foreground">{item}</td>
-                                                        <td className="px-4 py-3">
-                                                            <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">
-                                                                Income
-                                                            </Badge>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-sm font-mono text-right text-green-600">
-                                                            $145,000.00
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
+                            <TabBudget projectId={id || ""} />
                         )}
 
                         {activeTab === "actual" && (

@@ -15,6 +15,7 @@ export interface ProjectDoc extends Document {
     arrActual: Schema.Types.ObjectId[];
     arrTransaction: Schema.Types.ObjectId[];
     arrPicture?: string[];
+    arrCluster: Schema.Types.ObjectId[];
     finance?: {
         budget: {
             income: number;
@@ -91,9 +92,9 @@ const projectSchema = new Schema<ProjectDoc>({
         }
     },
 
-    arrHeader: {
+    arrCluster: {
         type: [Schema.Types.ObjectId],
-        ref: 'Header',
+        ref: 'Cluster',
         default: []
     },
     arrBudget: {

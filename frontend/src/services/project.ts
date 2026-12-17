@@ -14,6 +14,7 @@ export interface Project {
     arrActual: string[]
     arrTransaction: string[]
     arrPicture?: string[]
+    arrCluster: string[]
     finance?: {
         budget: {
             income: number

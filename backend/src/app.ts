@@ -12,6 +12,7 @@ import { config } from './config.js';
 import healthRoute from './features/health/routes.js';
 import usersRoutes from './features/users/apis/index.js';
 import projectsRoutes from './features/projects/apis/index.js';
+import clustersRoutes from './features/clusters/apis/index.js';
 
 const connectDatabase = async (): Promise<void> => {
     await mongoose.connect(config.MONGODB_URI, {
@@ -34,6 +35,7 @@ const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => 
     await fastify.register(healthRoute);
     await fastify.register(usersRoutes);
     await fastify.register(projectsRoutes);
+    await fastify.register(clustersRoutes);
 
 
     // serve client : frontend

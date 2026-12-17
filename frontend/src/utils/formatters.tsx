@@ -14,6 +14,19 @@ export function formatTypeBadge(type: 'income' | 'expense'): string {
     return type === 'income' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
 }
 
+export function getTypeCircle(type: 'income' | 'expense'): React.ReactNode {
+    const isIncome = type === 'income';
+    return (
+        <span
+            className={`flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${
+                isIncome ? 'bg-green-100' : 'bg-red-100'
+            }`}
+        >
+            {isIncome ? 'i' : 'e'}
+        </span>
+    );
+}
+
 export function parseTags(tags: string): string[] {
     return tags
         .split(/\s*,\s*/)
