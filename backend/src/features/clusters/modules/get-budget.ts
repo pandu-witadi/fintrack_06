@@ -23,10 +23,6 @@ export interface BudgetData {
 }
 
 export async function getBudgetDataByProjectId(projectId: string): Promise<BudgetData | null> {
-    console.log('');
-    console.log('=== GET BUDGET DEBUG ===');
-    console.log('Project ID:', projectId);
-    
     if (!mongoose.isValidObjectId(projectId)) return null;
 
     const project = await Cluster.db.model<ProjectDoc>('Project').findById(projectId, {
@@ -36,12 +32,6 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
         arrCluster: 1,
     }).lean();
 
-    console.log('Project found:', project !== null);
-    if (project) {
-        console.log('Project.arrCluster (raw):', project.arrCluster);
-        console.log('Project.arrCluster (as strings):', project.arrCluster.map(String));
-    }
-    
     if (!project) return null;
 
     const clusters = await Cluster.find({
@@ -49,9 +39,15 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
         project: projectId
     }).lean();
 
-    console.log('Clusters found:', clusters.length);
-    console.log('=== END GET BUDGET DEBUG ===');
-    console.log('');
+    // Sort clusters by project.arrCluster order
+    const sortedClusters: any[] = [];
+    const clusterIds: string[] = project.arrCluster.map((id: any) => id.toString());
+    for (const id of clusterIds) {
+        const cluster = clusters.find(c => c._id.toString() === id);
+        if (cluster) {
+            sortedClusters.push(cluster);
+        }
+    }
 
     return {
         project: {
@@ -60,11 +56,11 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
             title: project.title,
             arrCluster: project.arrCluster.map(id => id.toString()),
         },
-        clusters: clusters.map(c => ({
+        clusters: sortedClusters.map(c => ({
             _id: c._id.toString(),
             title: c.title,
             type: c.type as 'income' | 'expense',
-            arrBudget: c.arrBudget.map(id => id.toString()),
+            arrBudget: c.arrBudget.map((id: any) => id.toString()),
             project: c.project.toString(),
             updatedBy: c.updatedBy.toString(),
             createdAt: c.createdAt.toISOString(),

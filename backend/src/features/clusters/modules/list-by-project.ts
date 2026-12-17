@@ -8,6 +8,7 @@ export interface BudgetCluster {
     type: 'income' | 'expense';
     arrBudget: string[];
     project: string;
+    tags: string[];
     updatedBy: string;
     createdAt: string;
 }
@@ -27,12 +28,23 @@ export async function listClustersByProject(projectId: string): Promise<BudgetCl
         project: projectId
     }).lean();
 
-    return clusters.map(c => ({
+    // Sort clusters according to project.arrCluster order
+    const sortedClusters: any[] = [];
+    const clusterIds: string[] = project.arrCluster.map((id: any) => id.toString());
+    for (const id of clusterIds) {
+        const cluster = clusters.find(c => c._id.toString() === id.toString());
+        if (cluster) {
+            sortedClusters.push(cluster);
+        }
+    }
+
+    return sortedClusters.map(c => ({
         _id: c._id.toString(),
         title: c.title,
         type: c.type as 'income' | 'expense',
-        arrBudget: c.arrBudget.map(id => id.toString()),
+        arrBudget: c.arrBudget.map((id: any) => id.toString()),
         project: c.project.toString(),
+        tags: c.tags || [],
         updatedBy: c.updatedBy.toString(),
         createdAt: c.createdAt.toISOString(),
     }));

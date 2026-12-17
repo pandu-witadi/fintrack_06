@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plus, Save, GripVertical, Trash2Icon } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 import {
     DndContext,
     KeyboardSensor,
@@ -16,13 +13,54 @@ import {
     arrayMove,
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
+    useSortable,
 } from "@dnd-kit/sortable";
-import type { DragEndEvent, DragStartEvent, DragOverEvent } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
+import type { DragEndEvent } from "@dnd-kit/core";
 import { clusterService, type Cluster } from "@/services/cluster";
 import { ClusterBudgetCard } from "./ClusterBudgetCard";
 import { useAuth } from "@/contexts/AuthProvider";
 import { AddClusterModal } from "./AddClusterModal";
+import { EditClusterModal } from "./EditClusterModal";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
+
+interface SortableClusterItemProps {
+    id: string;
+    cluster: Cluster;
+    onDelete: (clusterId: string) => void;
+    onEdit: (cluster: Cluster) => void;
+}
+
+const SortableClusterItem = ({ id, cluster, onDelete, onEdit }: SortableClusterItemProps) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+    } = useSortable({ id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style}>
+            <ClusterBudgetCard
+                cluster={cluster}
+                onDelete={onDelete}
+                onEdit={onEdit}
+                dragHandleProps={{
+                    ...attributes,
+                    ...listeners,
+                    'aria-label': 'Drag to reorder',
+                    className: 'cursor-grab active:cursor-grabbing h-6 w-6',
+                }}
+            />
+        </div>
+    );
+};
 
 interface TabBudgetProps {
     projectId: string;
@@ -33,9 +71,11 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [clusters, setClusters] = useState<Cluster[]>([]);
     const [project, setProject] = useState<{ _id: string; code: string; title: string; arrCluster: string[] } | null>(null);
     const [loading, setLoading] = useState(true);
-    const [activeId, setActiveId] = useState<string | null>(null);
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
     const [isAddClusterModalOpen, setIsAddClusterModalOpen] = useState(false);
+    const [isEditClusterModalOpen, setIsEditClusterModalOpen] = useState(false);
+    const [editingCluster, setEditingCluster] = useState<Cluster | null>(null);
+    void user; // Keep for potential future use
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -61,16 +101,15 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         }
     };
 
-    const handleDragStart = (event: DragStartEvent) => {
-        setActiveId(event.active.id as string);
+    const handleDragStart = () => {
+        // Track active drag item if needed for future enhancements
     };
 
-    const handleDragOver = (event: DragOverEvent) => {
+    const handleDragOver = () => {
         // No-op, dnd-kit handles the visual dragging
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
-        setActiveId(null);
         const { active, over } = event;
 
         if (!over) return;
@@ -86,6 +125,18 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
 
     const handleAddCluster = () => {
         setIsAddClusterModalOpen(true);
+    };
+    void handleAddCluster;
+
+    const handleEditCluster = (cluster: Cluster) => {
+        setEditingCluster(cluster);
+        setIsEditClusterModalOpen(true);
+    };
+
+    const handleEditSuccess = () => {
+        setIsEditClusterModalOpen(false);
+        setEditingCluster(null);
+        fetchClusters();
     };
 
     const handleDeleteCluster = async (clusterId: string) => {
@@ -106,13 +157,13 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
 
         try {
             await clusterService.deleteCluster(clusterId);
-            
+
             if (project) {
                 const updatedArrCluster = project.arrCluster.filter(id => id !== clusterId);
                 await clusterService.updateProject(project._id, { arrCluster: updatedArrCluster });
                 setProject({ ...project, arrCluster: updatedArrCluster });
             }
-            
+
             successToast("Cluster deleted", "The cluster has been removed");
             fetchClusters();
         } catch (error) {
@@ -124,6 +175,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         try {
             const clusterIds = clusters.map((c) => c._id);
             await clusterService.reorderClusters(projectId, clusterIds);
+            await fetchClusters();
             successToast("Order saved", "Cluster positions have been updated");
             setIsSaveDisabled(true);
         } catch (error) {
@@ -140,7 +192,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">Budget items by cluster</h2>
+                <h2 className="text-l font-semibold">Budget items by cluster</h2>
                 <div className="flex items-center gap-2">
                     <Button variant="outline" size="icon" onClick={() => setIsAddClusterModalOpen(true)}>
                         <Plus className="h-4 w-4" />
@@ -167,7 +219,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 >
                     <div className="space-y-4">
                         {clusters.map((cluster) => (
-                            <ClusterBudgetCard key={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} />
+                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} />
                         ))}
                         {clusters.length === 0 && (
                             <div className="text-center py-8 text-muted-foreground">
@@ -185,6 +237,12 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                     fetchClusters();
                 }}
                 projectId={projectId}
+            />
+            <EditClusterModal
+                isOpen={isEditClusterModalOpen}
+                onClose={() => setIsEditClusterModalOpen(false)}
+                onSuccess={handleEditSuccess}
+                cluster={editingCluster}
             />
         </div>
     );

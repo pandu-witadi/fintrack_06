@@ -4,7 +4,7 @@ export interface Cluster {
     type: 'income' | 'expense';
     project: string;
     arrBudget: string[];
-    tags: string[];
+    tags?: string[];
     updatedBy: string;
     createdAt: string;
 }
