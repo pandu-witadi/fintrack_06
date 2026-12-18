@@ -6,6 +6,7 @@ import updateClusterByIdRoutes from "./update.js";
 import deleteClusterByIdRoutes from "./delete.js";
 import reorderClustersRoutes from "./reorder.js";
 import getBudgetDataRoutes from "./get-budget.js";
+import getClusterByIdRoutes from "./get-by-id.js";
 
 const apisRoutes = (
     fastify: FastifyInstance,
@@ -18,6 +19,7 @@ const apisRoutes = (
     fastify.register(deleteClusterByIdRoutes);
     fastify.register(reorderClustersRoutes);
     fastify.register(getBudgetDataRoutes);
+    fastify.register(getClusterByIdRoutes);
     done();
 };
 

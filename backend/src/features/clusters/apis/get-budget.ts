@@ -42,6 +42,21 @@ const budgetDataResponseSchema = {
                     project: { type: "string" },
                     updatedBy: { type: "string" },
                     createdAt: { type: "string", format: "date-time" },
+                    budgets: {
+                        type: "array",
+                        items: {
+                            type: "object",
+                            additionalProperties: false,
+                            properties: {
+                                id: { type: "string" },
+                                title: { type: "string" },
+                                tags: { type: "array", items: { type: "string" } },
+                                type: { type: "string", enum: ["income", "expense"] },
+                                done: { type: "boolean" },
+                                amount: { type: "number" },
+                            },
+                        },
+                    },
                 },
             },
         },

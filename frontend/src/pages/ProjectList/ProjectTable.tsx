@@ -62,9 +62,9 @@ export const ProjectTable = ({
 
     return (
         <Table>
-            <TableHeader>
+            <TableHeader className="bg-emerald-50">
                 <TableRow>
-                    <TableHead className="w-[50px] bg-zinc-50">
+                    <TableHead className="w-[50px] hover:bg-muted">
                         <input
                             type="checkbox"
                             checked={isAllSelected}
@@ -73,7 +73,7 @@ export const ProjectTable = ({
                         />
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
+                        className="cursor-pointer hover:bg-muted/50"
                         onClick={() => onSort("title")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -82,13 +82,12 @@ export const ProjectTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="bg-zinc-50"
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
                         <span>Tags</span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
+                        className="cursor-pointer hover:bg-muted/50"
                         onClick={() => onSort("typ")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -97,7 +96,7 @@ export const ProjectTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
+                        className="cursor-pointer hover:bg-muted/50"
                         onClick={() => onSort("active")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -106,7 +105,7 @@ export const ProjectTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
+                        className="cursor-pointer hover:bg-muted/50"
                         onClick={() => onSort("done")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >
@@ -115,7 +114,7 @@ export const ProjectTable = ({
                         </span>
                     </TableHead>
                     <TableHead
-                        className="cursor-pointer hover:bg-muted/50 bg-zinc-50"
+                        className="cursor-pointer hover:bg-muted/50"
                         onClick={() => onSort("stDate")}
                         style={{ display: "table-cell", verticalAlign: "middle" }}
                     >

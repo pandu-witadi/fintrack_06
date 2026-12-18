@@ -179,7 +179,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                                 type="checkbox"
                                 checked={formData.active ?? false}
                                 onChange={e => handleChange("active", e.target.checked)}
-                                className="rounded"
+                                className="h-5 w-5 rounded border-gray-300 text-gray-600 focus:ring-gray-500 cursor-pointer flex-shrink-0"
                             />
                             <span>Active</span>
                         </Label>
@@ -188,7 +188,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                                 type="checkbox"
                                 checked={formData.done ?? false}
                                 onChange={e => handleChange("done", e.target.checked)}
-                                className="rounded"
+                                className="h-5 w-5 rounded border-gray-300 text-gray-600 focus:ring-gray-500 cursor-pointer flex-shrink-0"
                             />
                             <span>Done</span>
                         </Label>

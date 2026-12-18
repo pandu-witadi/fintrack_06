@@ -21,6 +21,7 @@ import { clusterService, type Cluster } from "@/services/cluster";
 import { ClusterBudgetCard } from "./ClusterBudgetCard";
 import { useAuth } from "@/contexts/AuthProvider";
 import { AddClusterModal } from "./AddClusterModal";
+import { AddBudgetForm } from "./AddBudgetForm";
 import { EditClusterModal } from "./EditClusterModal";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
 
@@ -29,9 +30,10 @@ interface SortableClusterItemProps {
     cluster: Cluster;
     onDelete: (clusterId: string) => void;
     onEdit: (cluster: Cluster) => void;
+    onAddBudget: (clusterId: string, cluster: Cluster) => void;
 }
 
-const SortableClusterItem = ({ id, cluster, onDelete, onEdit }: SortableClusterItemProps) => {
+const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget }: SortableClusterItemProps) => {
     const {
         attributes,
         listeners,
@@ -49,8 +51,10 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit }: SortableClusterI
         <div ref={setNodeRef} style={style}>
             <ClusterBudgetCard
                 cluster={cluster}
+                budgets={cluster.budgets || []}
                 onDelete={onDelete}
                 onEdit={onEdit}
+                onAddBudget={onAddBudget}
                 dragHandleProps={{
                     ...attributes,
                     ...listeners,
@@ -73,6 +77,9 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [loading, setLoading] = useState(true);
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
     const [isAddClusterModalOpen, setIsAddClusterModalOpen] = useState(false);
+    const [isAddBudgetFormOpen, setIsAddBudgetFormOpen] = useState(false);
+    const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
+    const [clusterData, setClusterData] = useState<Cluster | null>(null);
     const [isEditClusterModalOpen, setIsEditClusterModalOpen] = useState(false);
     const [editingCluster, setEditingCluster] = useState<Cluster | null>(null);
     void user; // Keep for potential future use
@@ -95,7 +102,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
             setClusters(data.clusters);
             setIsSaveDisabled(false);
         } catch (error) {
-            console.error("Failed to fetch clusters:", error);
+            console.error("[TAB BUDGET] Failed to fetch clusters:", error);
         } finally {
             setLoading(false);
         }
@@ -128,6 +135,13 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     };
     void handleAddCluster;
 
+    const handleAddBudget = (clusterId: string, cluster: Cluster) => {
+        setSelectedClusterId(clusterId);
+        setClusterData(cluster);
+        // Pass projectId explicitly to AddBudgetForm
+        setIsAddBudgetFormOpen(true);
+    };
+
     const handleEditCluster = (cluster: Cluster) => {
         setEditingCluster(cluster);
         setIsEditClusterModalOpen(true);
@@ -136,6 +150,13 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const handleEditSuccess = () => {
         setIsEditClusterModalOpen(false);
         setEditingCluster(null);
+        fetchClusters();
+    };
+
+    const handleAddBudgetSuccess = () => {
+        setIsAddBudgetFormOpen(false);
+        setSelectedClusterId(null);
+        setClusterData(null);
         fetchClusters();
     };
 
@@ -194,8 +215,8 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
             <div className="flex items-center justify-between">
                 <h2 className="text-l font-semibold">Budget items by cluster</h2>
                 <div className="flex items-center gap-2">
-                    <Button variant="outline" size="icon" onClick={() => setIsAddClusterModalOpen(true)}>
-                        <Plus className="h-4 w-4" />
+                    <Button variant="ghost" onClick={() => setIsAddClusterModalOpen(true)}>
+                        <Plus className="h-4 w-4" />cluster
                     </Button>
                     <Button
                         variant="default"
@@ -219,7 +240,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 >
                     <div className="space-y-4">
                         {clusters.map((cluster) => (
-                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} />
+                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} onAddBudget={(clusterId, c) => handleAddBudget(clusterId, c)} />
                         ))}
                         {clusters.length === 0 && (
                             <div className="text-center py-8 text-muted-foreground">
@@ -243,6 +264,18 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 onClose={() => setIsEditClusterModalOpen(false)}
                 onSuccess={handleEditSuccess}
                 cluster={editingCluster}
+            />
+            <AddBudgetForm
+                isOpen={isAddBudgetFormOpen}
+                onClose={() => {
+                    setIsAddBudgetFormOpen(false);
+                    setSelectedClusterId(null);
+                    setClusterData(null);
+                }}
+                onSuccess={handleAddBudgetSuccess}
+                clusterId={selectedClusterId || ""}
+                cluster={clusterData || {}}
+                projectId={projectId}
             />
         </div>
     );

@@ -1,5 +1,6 @@
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { Cluster } from "../../../models/cluster.js";
+import { Budget } from "../../../models/budget.js";
 import type { ProjectDoc } from "../../../models/project.js";
 
 export interface BudgetCluster {
@@ -25,6 +26,8 @@ export interface BudgetData {
 export async function getBudgetDataByProjectId(projectId: string): Promise<BudgetData | null> {
     if (!mongoose.isValidObjectId(projectId)) return null;
 
+    const projectIdObj = new Types.ObjectId(projectId);
+
     const project = await Cluster.db.model<ProjectDoc>('Project').findById(projectId, {
         _id: 1,
         code: 1,
@@ -36,7 +39,7 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
 
     const clusters = await Cluster.find({
         _id: { $in: project.arrCluster },
-        project: projectId
+        project: projectIdObj
     }).lean();
 
     // Sort clusters by project.arrCluster order
@@ -49,7 +52,34 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
         }
     }
 
-    return {
+    // Get all budget IDs from all clusters
+    const allBudgetIds = sortedClusters.flatMap(c => c.arrBudget.map((id: any) => id.toString()));
+
+    // Fetch budgets and group by cluster
+    let budgets: any[] = [];
+    if (allBudgetIds.length > 0) {
+        budgets = await Budget.find({
+            _id: { $in: allBudgetIds }
+        }).lean();
+
+        // Check if any budgets are missing
+        const fetchedIds = budgets.map(b => b._id.toString());
+        const missingIds = allBudgetIds.filter(id => !fetchedIds.includes(id));
+        if (missingIds.length > 0) {
+            console.warn("Missing budgets:", missingIds);
+        }
+    }
+
+    const budgetsByCluster: Record<string, any[]> = {};
+    for (const budget of budgets) {
+        const clusterId = budget.cluster.toString();
+        if (!budgetsByCluster[clusterId]) {
+            budgetsByCluster[clusterId] = [];
+        }
+        budgetsByCluster[clusterId].push(budget);
+    }
+
+    const result = {
         project: {
             _id: project._id.toString(),
             code: project.code,
@@ -64,6 +94,16 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
             project: c.project.toString(),
             updatedBy: c.updatedBy.toString(),
             createdAt: c.createdAt.toISOString(),
+            budgets: (budgetsByCluster[c._id.toString()] || []).map(b => ({
+                id: b._id.toString(),
+                title: b.title,
+                tags: b.tags || [],
+                type: b.type as 'income' | 'expense',
+                done: b.done || false,
+                amount: b.amount || 0,
+            })),
         })),
     };
+
+    return result;
 }

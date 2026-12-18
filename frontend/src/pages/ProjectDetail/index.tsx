@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Info, Wallet, Receipt, Edit } from "lucide-react"
-import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
+import { formatDateTime, formatDate, formatNumber, formatCurrency } from "@/utils/formatters"
 import { EditProjectForm } from "./EditProjectForm"
 import { TabBudget } from "./TabBudget"
 import type { Project } from "@/services/project"
@@ -47,14 +47,6 @@ export const ProjectDetail = () => {
             }
         }
         fetchProjectInfo()
-    }
-
-    
-    const formatCurrency = (amount: number): string => {
-        return new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-        }).format(amount)
     }
 
     if (loading) {

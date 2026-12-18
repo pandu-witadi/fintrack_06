@@ -84,7 +84,6 @@ const createClusterRoutes = (
                 const cluster = await createCluster(request.body);
                 return reply.code(201).send(cluster);
             } catch (error) {
-                console.error('[API ERROR]', error);
                 return sendWriteError(error, reply);
             }
         },
