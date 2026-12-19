@@ -101,6 +101,7 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
                 type: b.type as 'income' | 'expense',
                 done: b.done || false,
                 amount: b.amount || 0,
+                arrActual: b.arrActual.map((id: any) => id.toString()),
             })),
         })),
     };

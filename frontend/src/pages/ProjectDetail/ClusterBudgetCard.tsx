@@ -11,7 +11,8 @@ import {
     Trash2Icon,
     ChevronDown,
     ChevronUp,
-    PlusIcon
+    PlusIcon,
+    MoreHorizontal
 } from "lucide-react";
 import {
     Table,
@@ -23,8 +24,11 @@ import {
 } from "@/components/ui/table";
 import { TypeBadge } from "@/components/TypeBadge";
 import { DoneBadge } from "@/components/DoneBadge";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { type Cluster } from "@/services/cluster";
 import { useState } from "react";
+import { successToast, errorToast, confirmToast } from "@/lib/toast";
+import { clusterService } from "@/services/cluster";
 
 export interface BudgetRow {
     id: string;
@@ -33,6 +37,7 @@ export interface BudgetRow {
     type: 'income' | 'expense';
     done: boolean;
     amount: number;
+    arrActual: string[];
     selected?: boolean;
 }
 
@@ -42,13 +47,15 @@ interface ClusterBudgetCardProps {
     onDelete: (clusterId: string) => void;
     onEdit?: (cluster: Cluster) => void;
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
+    onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
     dragHandleProps?: React.ButtonHTMLAttributes<HTMLButtonElement> | null;
 }
 
 // cluster card with budgets table
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, dragHandleProps }: ClusterBudgetCardProps) => {
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onBudgetsChange, dragHandleProps }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
+    const [dropdownOpen, setDropdownOpen] = useState(false);
 
     const toggleExpanded = () => {
         setIsExpanded(!isExpanded);
@@ -74,8 +81,44 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         }
     };
 
+    const handleDeleteSelected = async () => {
+        const selectedIds = Array.from(selectedBudgets);
+        if (selectedIds.length === 0) return;
+
+        // Filter budgets with arrActual (actuals present, cannot delete)
+        const budgetsWithActuals = budgets.filter(b => selectedBudgets.has(b.id) && b.arrActual && b.arrActual.length > 0);
+        const budgetsToDelete = budgets.filter(b => selectedBudgets.has(b.id) && (!b.arrActual || b.arrActual.length === 0));
+
+        if (budgetsWithActuals.length > 0) {
+            errorToast("Cannot delete", `${budgetsWithActuals.length} budget(s) have actual entries and cannot be deleted.`);
+            return;
+        }
+
+        if (budgetsToDelete.length === 0) return;
+
+        const confirmed = await confirmToast(
+            "Delete selected budgets?",
+            `Are you sure you want to delete ${budgetsToDelete.length} budget item(s)?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await clusterService.deleteBudgets(budgetsToDelete.map(b => b.id));
+            const remainingBudgets = budgets.filter(b => !selectedBudgets.has(b.id));
+            setSelectedBudgets(new Set());
+            onBudgetsChange?.(remainingBudgets);
+            successToast("Budgets deleted", `${budgetsToDelete.length} budget(s) removed`);
+        } catch (error) {
+            errorToast("Failed to delete budgets", "Please try again");
+        } finally {
+            setDropdownOpen(false);
+        }
+    };
+
     const allSelected = budgets.length > 0 && selectedBudgets.size === budgets.length;
-    const someSelected = selectedBudgets.size > 0 && selectedBudgets.size < budgets.length;
+
+    const canShowMenu = selectedBudgets.size > 0;
 
     return (
         <Card className="mb-1 border border-border hover:border-primary transition-colors">
@@ -110,6 +153,30 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                         {cluster.title}
                     </CardTitle>
                 </div>
+
+                {/* n budget @selected */}
+                {canShowMenu && (
+                    <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+                        <DropdownMenuTrigger
+                            render={
+                                <Button variant="ghost" size="sm" className="h-8 text-muted-foreground hover:text-foreground" onClick={(e) => e.stopPropagation()}>
+                                    <MoreHorizontal className="h-4 w-4 mr-2" />
+                                    {selectedBudgets.size} selected
+                                </Button>
+                            }
+                        />
+                        <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onClick={handleDeleteSelected}
+                            >
+                                <Trash2Icon className="h-4 w-4 mr-2" />
+                                Delete
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
+
                 <div className="flex items-center gap-1">
                     {onAddBudget && (
                         <Button

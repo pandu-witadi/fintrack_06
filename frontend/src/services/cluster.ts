@@ -17,6 +17,7 @@ export interface BudgetRow {
     type: 'income' | 'expense';
     done: boolean;
     amount: number;
+    arrActual: string[];
 }
 
 export interface CreateBudgetRequest {
@@ -62,14 +63,15 @@ export const clusterService = {
         }
         const data = await response.json();
         // Trim tags for all clusters and budgets
-        data.clusters = data.clusters.map(cluster => ({
+        const trimmedClusters: Cluster[] = (data.clusters as Cluster[]).map(cluster => ({
             ...cluster,
             tags: trimTags(cluster.tags),
-            budgets: cluster.budgets?.map(budget => ({
+            budgets: cluster.budgets?.map((budget: BudgetRow) => ({
                 ...budget,
                 tags: trimTags(budget.tags) || []
             }))
         }));
+        data.clusters = trimmedClusters;
         return data;
     },
 
@@ -167,8 +169,19 @@ export const clusterService = {
             body: JSON.stringify(requestWithTrimmedTags),
         });
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
+            await response.json().catch(() => ({}));
             throw new Error('Failed to create budget');
+        }
+    },
+
+    async deleteBudgets(ids: string[]): Promise<void> {
+        const response = await fetch(import.meta.env.VITE_API_URL + '/api/budgets', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to delete budgets');
         }
     },
 };

@@ -17,7 +17,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { DragEndEvent } from "@dnd-kit/core";
-import { clusterService, type Cluster } from "@/services/cluster";
+import { clusterService, type Cluster, type BudgetRow } from "@/services/cluster";
 import { ClusterBudgetCard } from "./ClusterBudgetCard";
 import { useAuth } from "@/contexts/AuthProvider";
 import { AddClusterModal } from "./AddClusterModal";
@@ -31,9 +31,10 @@ interface SortableClusterItemProps {
     onDelete: (clusterId: string) => void;
     onEdit: (cluster: Cluster) => void;
     onAddBudget: (clusterId: string, cluster: Cluster) => void;
+    onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
 }
 
-const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget }: SortableClusterItemProps) => {
+const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onBudgetsChange }: SortableClusterItemProps) => {
     const {
         attributes,
         listeners,
@@ -55,6 +56,7 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget }: Sor
                 onDelete={onDelete}
                 onEdit={onEdit}
                 onAddBudget={onAddBudget}
+                onBudgetsChange={onBudgetsChange}
                 dragHandleProps={{
                     ...attributes,
                     ...listeners,
@@ -240,7 +242,9 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 >
                     <div className="space-y-4">
                         {clusters.map((cluster) => (
-                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} onAddBudget={(clusterId, c) => handleAddBudget(clusterId, c)} />
+                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} onAddBudget={(clusterId, c) => handleAddBudget(clusterId, c)} onBudgetsChange={(updatedBudgets) => {
+                                    setClusters(clusters.map(c => c._id === cluster._id ? { ...c, budgets: updatedBudgets } : c));
+                                }} />
                         ))}
                         {clusters.length === 0 && (
                             <div className="text-center py-8 text-muted-foreground">
