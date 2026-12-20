@@ -21,6 +21,7 @@ const deleteBudgetsSchema = {
     response: {
         200: { type: "object", properties: { deleted: { type: "boolean" } } },
         400: { type: "object", properties: { error: { type: "string" } } },
+        404: { type: "object", properties: { error: { type: "string" } } },
     },
 };
 

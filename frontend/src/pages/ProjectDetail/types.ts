@@ -25,6 +25,5 @@ export interface Project {
     }
     arrCluster: string[]
     updatedBy: string
-    updatedByUsername?: string
     lastAccess: string
 }

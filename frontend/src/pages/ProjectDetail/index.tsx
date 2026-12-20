@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Info, Wallet, Receipt, Edit } from "lucide-react"
-import { formatDateTime, formatDate, formatNumber, formatCurrency } from "@/utils/formatters"
+import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
 import { EditProjectForm } from "./EditProjectForm"
 import { TabBudget } from "./TabBudget"
 import type { Project } from "@/services/project"
@@ -202,7 +202,7 @@ export const ProjectDetail = () => {
                                     <div className="pt-2 border-t">
                                         <div className="text-xs text-muted-foreground space-y-1">
                                             <div>Last access {formatDateTime(project.lastAccess)}</div>
-                                            <div>{project.updatedBy && `Last updated by ${project.updatedByUsername || project.updatedBy}`}</div>
+                                            <div>Updated by {project.updatedBy}</div>
                                         </div>
                                         <div className="mt-3 border-t p-2">
                                             <Button

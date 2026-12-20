@@ -51,7 +51,6 @@ const projectInfoResponseSchema = {
         endDate: { type: "string", format: "date-time" },
         finance: financeSchema,
         updatedBy: { type: "string" },
-        updatedByUsername: { type: "string" },
         lastAccess: { type: "string", format: "date-time" },
     },
 };

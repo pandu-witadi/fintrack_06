@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input"
 import { clusterService, type Cluster } from "@/services/cluster"
 import { useAuth } from "@/contexts/AuthProvider"
 import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { successToast, errorToast } from "@/lib/toast"
 
 interface EditClusterModalProps {
@@ -23,9 +22,9 @@ interface EditClusterModalProps {
 
 export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditClusterModalProps) => {
     const { user } = useAuth()
-    const [title, setTitle] = useState(cluster?.title || "")
-    const [type, setType] = useState<"income" | "expense">(cluster?.type || "expense")
-    const [tagsInput, setTagsInput] = useState(cluster?.tags?.join(", ") || "")
+    const [title, setTitle] = useState("")
+    const [type, setType] = useState<"income" | "expense">("expense")
+    const [tagsInput, setTagsInput] = useState("")
     const [loading, setLoading] = useState(false)
 
     // Reset form state when cluster changes
@@ -86,38 +85,62 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                     <DialogTitle>Edit Cluster</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="title">Cluster Title</Label>
+                    {/* Type Segmented Control */}
+                    <div>
+                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Cluster Type</Label>
+                        <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
+                            <button
+                                type="button"
+                                onClick={() => setType("expense")}
+                                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
+                                    !type || type === "expense"
+                                        ? 'bg-background text-red-600 shadow-sm'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                Expense
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setType("income")}
+                                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
+                                    type === "income"
+                                        ? 'bg-background text-green-600 shadow-sm'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                Income
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Title */}
+                    <div>
+                        <Label htmlFor="title" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                            Title
+                        </Label>
                         <Input
                             id="title"
+                            type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Enter cluster title"
+                            placeholder="e.g., Monthly Groceries"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
-                    <div className="space-y-2">
-                        <Label>Cluster Type</Label>
-                        <RadioGroup
-                            value={type}
-                            onValueChange={(value) => setType(value as "income" | "expense")}
-                        >
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="income" id="income" />
-                                <Label htmlFor="income">Income</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="expense" id="expense" />
-                                <Label htmlFor="expense">Expense</Label>
-                            </div>
-                        </RadioGroup>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="tags">Tags (comma-separated)</Label>
+
+                    {/* Tags */}
+                    <div>
+                        <Label htmlFor="tags" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                            Tags
+                        </Label>
                         <Input
                             id="tags"
+                            type="text"
                             value={tagsInput}
                             onChange={(e) => setTagsInput(e.target.value)}
                             placeholder="tag1, tag2, tag3"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
                 </div>

@@ -8,7 +8,7 @@ export interface BudgetDoc extends Document {
     type: 'income' | 'expense';
     amount: number;
     project: Schema.Types.ObjectId;
-    Cluster: Schema.Types.ObjectId;
+    cluster: Schema.Types.ObjectId;
     arrActual: Schema.Types.ObjectId[];
     updatedAt: Date;
     updatedBy: Schema.Types.ObjectId;
@@ -66,6 +66,10 @@ const budgetSchema = new Schema<BudgetDoc>({
         type: Schema.Types.ObjectId,
         ref: 'User',
         required: true
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
     }
 });
 

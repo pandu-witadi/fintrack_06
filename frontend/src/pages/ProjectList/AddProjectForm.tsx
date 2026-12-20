@@ -29,7 +29,6 @@ export const AddProjectForm = ({ isOpen, onClose, onSuccess }: AddProjectFormPro
         done: false,
         typ: "project",
         stDate: new Date().toISOString().split("T")[0],
-        arrHeader: [],
         arrBudget: [],
         arrActual: [],
         arrTransaction: [],

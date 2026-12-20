@@ -38,7 +38,6 @@ export interface BudgetRow {
     done: boolean;
     amount: number;
     arrActual: string[];
-    selected?: boolean;
 }
 
 interface ClusterBudgetCardProps {
@@ -47,12 +46,13 @@ interface ClusterBudgetCardProps {
     onDelete: (clusterId: string) => void;
     onEdit?: (cluster: Cluster) => void;
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
+    onEditBudget?: (budget: BudgetRow) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
     dragHandleProps?: React.ButtonHTMLAttributes<HTMLButtonElement> | null;
 }
 
 // cluster card with budgets table
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onBudgetsChange, dragHandleProps }: ClusterBudgetCardProps) => {
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange, dragHandleProps }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -233,7 +233,14 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                                                 />
                                             </TableCell>
                                             <TableCell>
-                                                <div className="font-medium truncate" title={budget.title}>
+                                                <div
+                                                    className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
+                                                    title={budget.title}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        onEditBudget?.(budget);
+                                                    }}
+                                                >
                                                     {budget.title}
                                                 </div>
                                             </TableCell>

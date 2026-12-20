@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/AuthProvider";
 import { AddClusterModal } from "./AddClusterModal";
 import { AddBudgetForm } from "./AddBudgetForm";
 import { EditClusterModal } from "./EditClusterModal";
+import { EditBudgetForm } from "./EditBudgetForm";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
 
 interface SortableClusterItemProps {
@@ -31,10 +32,11 @@ interface SortableClusterItemProps {
     onDelete: (clusterId: string) => void;
     onEdit: (cluster: Cluster) => void;
     onAddBudget: (clusterId: string, cluster: Cluster) => void;
+    onEditBudget: (budget: { id: string; title: string; tags: string[]; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
 }
 
-const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onBudgetsChange }: SortableClusterItemProps) => {
+const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange }: SortableClusterItemProps) => {
     const {
         attributes,
         listeners,
@@ -56,6 +58,7 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onBud
                 onDelete={onDelete}
                 onEdit={onEdit}
                 onAddBudget={onAddBudget}
+                onEditBudget={onEditBudget}
                 onBudgetsChange={onBudgetsChange}
                 dragHandleProps={{
                     ...attributes,
@@ -84,6 +87,8 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [clusterData, setClusterData] = useState<Cluster | null>(null);
     const [isEditClusterModalOpen, setIsEditClusterModalOpen] = useState(false);
     const [editingCluster, setEditingCluster] = useState<Cluster | null>(null);
+    const [isEditBudgetFormOpen, setIsEditBudgetFormOpen] = useState(false);
+    const [editingBudget, setEditingBudget] = useState<{ id: string; title: string; tags: string[]; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] } | null>(null);
     void user; // Keep for potential future use
 
     const sensors = useSensors(
@@ -149,9 +154,20 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         setIsEditClusterModalOpen(true);
     };
 
+    const handleEditBudget = (budget: { id: string; title: string; tags: string[]; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => {
+        setEditingBudget(budget);
+        setIsEditBudgetFormOpen(true);
+    };
+
     const handleEditSuccess = () => {
         setIsEditClusterModalOpen(false);
         setEditingCluster(null);
+        fetchClusters();
+    };
+
+    const handleEditBudgetSuccess = () => {
+        setIsEditBudgetFormOpen(false);
+        setEditingBudget(null);
         fetchClusters();
     };
 
@@ -242,7 +258,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 >
                     <div className="space-y-4">
                         {clusters.map((cluster) => (
-                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} onAddBudget={(clusterId, c) => handleAddBudget(clusterId, c)} onBudgetsChange={(updatedBudgets) => {
+                            <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} onAddBudget={(clusterId, c) => handleAddBudget(clusterId, c)} onEditBudget={handleEditBudget} onBudgetsChange={(updatedBudgets) => {
                                     setClusters(clusters.map(c => c._id === cluster._id ? { ...c, budgets: updatedBudgets } : c));
                                 }} />
                         ))}
@@ -268,6 +284,17 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 onClose={() => setIsEditClusterModalOpen(false)}
                 onSuccess={handleEditSuccess}
                 cluster={editingCluster}
+            />
+            <EditBudgetForm
+                isOpen={isEditBudgetFormOpen}
+                onClose={() => {
+                    setIsEditBudgetFormOpen(false);
+                    setEditingBudget(null);
+                }}
+                onSuccess={handleEditBudgetSuccess}
+                budget={editingBudget}
+                clusterId={selectedClusterId || ""}
+                projectId={projectId}
             />
             <AddBudgetForm
                 isOpen={isAddBudgetFormOpen}

@@ -9,11 +9,9 @@ export interface Project {
     tags: string[]
     stDate: string
     endDate?: string
-    arrHeader: string[]
     arrBudget: string[]
     arrActual: string[]
     arrTransaction: string[]
-    arrPicture?: string[]
     finance?: {
         budget: {
             income: number

@@ -30,6 +30,16 @@ export interface CreateBudgetRequest {
     updatedBy: string;
 }
 
+export interface UpdateBudgetRequest {
+    title?: string;
+    note?: string;
+    type?: 'income' | 'expense';
+    amount?: number;
+    done?: boolean;
+    tags?: string[];
+    updatedBy: string;
+}
+
 export interface CreateClusterRequest {
     title: string;
     type: 'income' | 'expense';
@@ -182,6 +192,21 @@ export const clusterService = {
         });
         if (!response.ok) {
             throw new Error('Failed to delete budgets');
+        }
+    },
+
+    async updateBudget(id: string, request: UpdateBudgetRequest): Promise<void> {
+        const requestWithTrimmedTags = {
+            ...request,
+            tags: trimTags(request.tags)
+        };
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/budgets/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestWithTrimmedTags),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to update budget');
         }
     },
 };

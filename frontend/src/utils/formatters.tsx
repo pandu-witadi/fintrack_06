@@ -6,13 +6,6 @@ export function formatNumber(value: number): string {
     return num < 0 ? `-${formatted}` : formatted;
 }
 
-export function formatCurrency(amount: number): string {
-    return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-    }).format(amount);
-}
-
 export function getTypeLabel(type: 'income' | 'expense'): string {
     return type === 'income' ? 'i' : 'e';
 }

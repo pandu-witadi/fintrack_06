@@ -7,7 +7,7 @@ export async function deleteBudgetsByIds(ids: string[]) {
     const validIds = ids.filter(id => mongoose.isValidObjectId(id));
     if (validIds.length === 0) return false;
 
-    const budgets = await Budget.find({ _id: { $in: validIds } });
+    const budgets = await Budget.find({ _id: { $in: validIds } }).lean();
     if (budgets.length === 0) return false;
 
     // Check if any budget has arrActual items - if so, cannot delete
@@ -17,7 +17,7 @@ export async function deleteBudgetsByIds(ids: string[]) {
         }
     }
 
-    const clusterIds = budgets.map(b => b.cluster).filter((id, idx, arr) => arr.indexOf(id) === idx);
+    const clusterIds = budgets.map(b => (b as any).cluster).filter((id, idx, arr) => arr.indexOf(id) === idx);
     
     for (const clusterId of clusterIds) {
         await Cluster.findByIdAndUpdate(
@@ -26,7 +26,7 @@ export async function deleteBudgetsByIds(ids: string[]) {
         );
     }
 
-    const projectIds = budgets.map(b => b.project).filter((id, idx, arr) => arr.indexOf(id) === idx);
+    const projectIds = budgets.map(b => (b as any).project).filter((id, idx, arr) => arr.indexOf(id) === idx);
     for (const projectId of projectIds) {
         await Project.findByIdAndUpdate(
             projectId,

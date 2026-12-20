@@ -28,7 +28,6 @@ export type ProjectInfo = {
         };
     };
     updatedBy: string;
-    updatedByUsername: string;
     lastAccess: string;
 };
 
@@ -65,7 +64,6 @@ export async function getProjectInfoById(id: string): Promise<ProjectInfo | null
         endDate: formatDate(project.endDate),
         finance: project.finance,
         updatedBy: project.updatedBy,
-        updatedByUsername: updatedByUser?.username || "Unknown",
         lastAccess: formatDate(project.lastAccess) || "",
     };
 }

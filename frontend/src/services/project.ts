@@ -9,11 +9,9 @@ export interface Project {
     tags: string[]
     stDate: string
     endDate?: string
-    arrHeader: string[]
     arrBudget: string[]
     arrActual: string[]
     arrTransaction: string[]
-    arrPicture?: string[]
     arrCluster: string[]
     finance?: {
         budget: {
@@ -44,11 +42,10 @@ export interface CreateProjectRequest {
     tags?: string[]
     stDate?: string
     endDate?: string
-    arrHeader?: string[]
     arrBudget?: string[]
     arrActual?: string[]
     arrTransaction?: string[]
-    arrPicture?: string[]
+    arrCluster?: string[]
     finance?: {
         budget: {
             income: number
