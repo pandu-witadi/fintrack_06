@@ -32,15 +32,15 @@ interface SortableClusterItemProps {
     onDelete: (clusterId: string) => void;
     onEdit: (cluster: Cluster) => void;
     onAddBudget: (clusterId: string, cluster: Cluster) => void;
-    onEditBudget: (budget: { id: string; title: string; tags: string[]; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => void;
+    onEditBudget: (budget: { id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
 }
 
 const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange }: SortableClusterItemProps) => {
     const {
+        setNodeRef,
         attributes,
         listeners,
-        setNodeRef,
         transform,
         transition,
     } = useSortable({ id });
@@ -60,12 +60,8 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEdi
                 onAddBudget={onAddBudget}
                 onEditBudget={onEditBudget}
                 onBudgetsChange={onBudgetsChange}
-                dragHandleProps={{
-                    ...attributes,
-                    ...listeners,
-                    'aria-label': 'Drag to reorder',
-                    className: 'cursor-grab active:cursor-grabbing h-6 w-6',
-                }}
+                setNodeRef={setNodeRef}
+                dragAttributes={{ attributes, listeners }}
             />
         </div>
     );
@@ -81,6 +77,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [project, setProject] = useState<{ _id: string; code: string; title: string; arrCluster: string[] } | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
+    const [changedBudgets, setChangedBudgets] = useState<Map<string, BudgetRow[]>>(new Map());
     const [isAddClusterModalOpen, setIsAddClusterModalOpen] = useState(false);
     const [isAddBudgetFormOpen, setIsAddBudgetFormOpen] = useState(false);
     const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
@@ -88,7 +85,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [isEditClusterModalOpen, setIsEditClusterModalOpen] = useState(false);
     const [editingCluster, setEditingCluster] = useState<Cluster | null>(null);
     const [isEditBudgetFormOpen, setIsEditBudgetFormOpen] = useState(false);
-    const [editingBudget, setEditingBudget] = useState<{ id: string; title: string; tags: string[]; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] } | null>(null);
+    const [editingBudget, setEditingBudget] = useState<{ id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] } | null>(null);
     void user; // Keep for potential future use
 
     const sensors = useSensors(
@@ -154,7 +151,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         setIsEditClusterModalOpen(true);
     };
 
-    const handleEditBudget = (budget: { id: string; title: string; tags: string[]; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => {
+    const handleEditBudget = (budget: { id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => {
         setEditingBudget(budget);
         setIsEditBudgetFormOpen(true);
     };
@@ -214,8 +211,21 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         try {
             const clusterIds = clusters.map((c) => c._id);
             await clusterService.reorderClusters(projectId, clusterIds);
+
+            // Save budget orders for any clusters with changed budget order
+            for (const [clusterId, budgets] of changedBudgets.entries()) {
+                const budgetIds = budgets.map(b => b.id);
+                try {
+                    await clusterService.updateCluster(clusterId, { arrBudget: budgetIds });
+                    console.log(`[TAB BUDGET] Saved budget order for cluster ${clusterId}:`, budgetIds);
+                } catch (err) {
+                    console.error(`[TAB BUDGET] Failed to save budget order for cluster ${clusterId}:`, err);
+                }
+            }
+
+            setChangedBudgets(new Map());
             await fetchClusters();
-            successToast("Order saved", "Cluster positions have been updated");
+            successToast("Order saved", "Cluster positions and budget orders have been updated");
             setIsSaveDisabled(true);
         } catch (error) {
             errorToast("Failed to save order", "Please try again");
@@ -260,6 +270,8 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                         {clusters.map((cluster) => (
                             <SortableClusterItem key={cluster._id} id={cluster._id} cluster={cluster} onDelete={handleDeleteCluster} onEdit={handleEditCluster} onAddBudget={(clusterId, c) => handleAddBudget(clusterId, c)} onEditBudget={handleEditBudget} onBudgetsChange={(updatedBudgets) => {
                                     setClusters(clusters.map(c => c._id === cluster._id ? { ...c, budgets: updatedBudgets } : c));
+                                    setChangedBudgets(prev => new Map(prev).set(cluster._id, updatedBudgets));
+                                    setIsSaveDisabled(false);
                                 }} />
                         ))}
                         {clusters.length === 0 && (

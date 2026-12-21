@@ -14,6 +14,7 @@ export interface BudgetRow {
     id: string;
     title: string;
     tags: string[];
+    note: string;
     type: 'income' | 'expense';
     done: boolean;
     amount: number;

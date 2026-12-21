@@ -94,15 +94,20 @@ export async function getBudgetDataByProjectId(projectId: string): Promise<Budge
             project: c.project.toString(),
             updatedBy: c.updatedBy.toString(),
             createdAt: c.createdAt.toISOString(),
-            budgets: (budgetsByCluster[c._id.toString()] || []).map(b => ({
-                id: b._id.toString(),
-                title: b.title,
-                tags: b.tags || [],
-                type: b.type as 'income' | 'expense',
-                done: b.done || false,
-                amount: b.amount || 0,
-                arrActual: b.arrActual.map((id: any) => id.toString()),
-            })),
+            budgets: c.arrBudget.map((budgetId: any) => {
+                const budget = budgets.find(b => b._id.toString() === budgetId.toString());
+                if (!budget) return null;
+                return {
+                    id: budget._id.toString(),
+                    title: budget.title,
+                    note: budget.note || "",
+                    tags: budget.tags || [],
+                    type: budget.type as 'income' | 'expense',
+                    done: budget.done || false,
+                    amount: budget.amount || 0,
+                    arrActual: budget.arrActual.map((id: any) => id.toString()),
+                };
+            }).filter((b: any) => b !== null),
         })),
     };
 

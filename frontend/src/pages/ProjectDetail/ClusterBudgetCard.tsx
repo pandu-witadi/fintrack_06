@@ -15,30 +15,34 @@ import {
     MoreHorizontal
 } from "lucide-react";
 import {
+    DndContext,
+    useSensor,
+    useSensors,
+    PointerSensor,
+} from "@dnd-kit/core";
+import type { DragEndEvent } from "@dnd-kit/core";
+import {
+    SortableContext,
+    arrayMove,
+    verticalListSortingStrategy,
+    useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
     Table,
     TableHeader,
     TableBody,
     TableRow,
     TableHead,
-    TableCell
 } from "@/components/ui/table";
 import { TypeBadge } from "@/components/TypeBadge";
 import { DoneBadge } from "@/components/DoneBadge";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { type Cluster } from "@/services/cluster";
-import { useState } from "react";
+import { type Cluster, type BudgetRow } from "@/services/cluster";
+import { useState, useEffect } from "react";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
 import { clusterService } from "@/services/cluster";
-
-export interface BudgetRow {
-    id: string;
-    title: string;
-    tags: string[];
-    type: 'income' | 'expense';
-    done: boolean;
-    amount: number;
-    arrActual: string[];
-}
+import { cn } from "cn";
 
 interface ClusterBudgetCardProps {
     cluster: Cluster;
@@ -48,20 +52,119 @@ interface ClusterBudgetCardProps {
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
     onEditBudget?: (budget: BudgetRow) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
-    dragHandleProps?: React.ButtonHTMLAttributes<HTMLButtonElement> | null;
+    // Drag handle props from SortableClusterItem
+    setNodeRef?: (element: HTMLElement | null) => void;
+    dragAttributes?: {
+        attributes: Record<string, any>;
+        listeners: Record<string, any>;
+    };
 }
 
-// cluster card with budgets table
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange, dragHandleProps }: ClusterBudgetCardProps) => {
+const SortableBudgetRow = ({ budget, isSelected, onSelect, onCheckboxChange }: {
+    budget: BudgetRow;
+    isSelected?: boolean;
+    onSelect?: (budget: BudgetRow) => void;
+    onCheckboxChange?: (budgetId: string, checked: boolean) => void;
+}) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+    } = useSortable({ id: budget.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <tr
+            ref={setNodeRef}
+            style={style}
+            data-slot="table-row"
+            data-selected={isSelected}
+            className={cn(
+                "border-b transition-colors hover:bg-muted data-[selected=true]:bg-muted cursor-default",
+            )}
+        >
+            <td className="p-1 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                <div
+                    className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
+                    {...attributes}
+                    {...listeners}
+                ></div>
+            </td>
+            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                <input
+                    type="checkbox"
+                    checked={isSelected || false}
+                    onChange={(e) => {
+                        e.stopPropagation();
+                        onCheckboxChange?.(budget.id, e.target.checked);
+                    }}
+                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                />
+            </td>
+            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                <div
+                    className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
+                    title={budget.title}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onSelect?.(budget);
+                    }}
+                >
+                    {budget.title}
+                </div>
+            </td>
+            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                <div className="flex flex-col gap-0.5">
+                    {budget.tags.map((tag, idx) => (
+                        <span key={idx} className="text-muted-foreground truncate text-xs" title={tag}>
+                            {tag}
+                        </span>
+                    ))}
+                </div>
+            </td>
+            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                <div className="flex gap-1">
+                    <TypeBadge type={budget.type} />
+                    <DoneBadge done={budget.done} />
+                </div>
+            </td>
+            <td className="text-right font-medium p-2 align-middle">
+                {formatNumber(budget.amount)}
+            </td>
+        </tr>
+    );
+};
+
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange, setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [budgetsLocal, setBudgetsLocal] = useState<BudgetRow[]>(budgets);
+
+    // Use drag props if provided (cluster-level drag)
+    const clusterDragHandlers = dragAttributes || { attributes: {}, listeners: {} };
+
+    const sensors = useSensors(
+        useSensor(PointerSensor)
+    );
+
+    useEffect(() => {
+        setBudgetsLocal(budgets);
+    }, [budgets]);
 
     const toggleExpanded = () => {
         setIsExpanded(!isExpanded);
     };
 
-    const isDraggable = !isExpanded;
+    const handleBudgetSelect = (budget: BudgetRow) => {
+        onEditBudget?.(budget);
+    };
 
     const handleCheckboxChange = (budgetId: string, checked: boolean) => {
         const newSelected = new Set(selectedBudgets);
@@ -85,7 +188,6 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         const selectedIds = Array.from(selectedBudgets);
         if (selectedIds.length === 0) return;
 
-        // Filter budgets with arrActual (actuals present, cannot delete)
         const budgetsWithActuals = budgets.filter(b => selectedBudgets.has(b.id) && b.arrActual && b.arrActual.length > 0);
         const budgetsToDelete = budgets.filter(b => selectedBudgets.has(b.id) && (!b.arrActual || b.arrActual.length === 0));
 
@@ -116,23 +218,41 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         }
     };
 
-    const allSelected = budgets.length > 0 && selectedBudgets.size === budgets.length;
+    const allSelected = budgetsLocal.length > 0 && selectedBudgets.size === budgetsLocal.length;
 
     const canShowMenu = selectedBudgets.size > 0;
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!over) return;
+        if (active.id !== over.id) {
+            const oldIndex = budgetsLocal.findIndex((b) => b.id === active.id);
+            const newIndex = budgetsLocal.findIndex((b) => b.id === over.id);
+            const newBudgets = arrayMove(budgetsLocal, oldIndex, newIndex);
+            setBudgetsLocal(newBudgets);
+            onBudgetsChange?.(newBudgets);
+        }
+    };
 
     return (
         <Card className="mb-1 border border-border hover:border-primary transition-colors">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 py-2">
                 <div className="flex items-center gap-1 text-xs font-medium">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className={`text-muted-foreground hover:text-foreground ${isDraggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed opacity-50'}`}
-                        {...(dragHandleProps || {})}
-                        disabled={!isDraggable}
-                    >
-                        <GripVertical className="h-4 w-4" />
-                    </Button>
+                    {!isExpanded && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-muted-foreground hover:text-foreground h-6 w-6 cursor-grab active:cursor-grabbing"
+                            title="Drag to reorder cluster"
+                            {...clusterDragHandlers.attributes}
+                            {...clusterDragHandlers.listeners}
+                        >
+                            <GripVertical className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {isExpanded && (
+                        <div className="h-6 w-6" />
+                    )}
                     <Button
                         variant="ghost"
                         size="icon"
@@ -154,7 +274,6 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                     </CardTitle>
                 </div>
 
-                {/* n budget @selected */}
                 {canShowMenu && (
                     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
                         <DropdownMenuTrigger
@@ -204,68 +323,40 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                         </div>
                     ) : (
                         <div className="space-y-1">
-                            <Table>
-                                <TableHeader className="bg-emerald-50">
-                                    <TableRow>
-                                        <TableHead className="w-[50px] hover:bg-muted">
-                                            <input
-                                                type="checkbox"
-                                                checked={allSelected}
-                                                onChange={(e) => handleHeaderCheckboxChange(e.target.checked)}
-                                                className="rounded border-gray-300 text-primary focus:ring-primary"
-                                            />
-                                        </TableHead>
-                                        <TableHead className="w-[250px] hover:bg-muted">title</TableHead>
-                                        <TableHead className="w-[150px] hover:bg-muted">tags</TableHead>
-                                        <TableHead className="w-[120px] hover:bg-muted">stat</TableHead>
-                                        <TableHead className="w-[120px] text-right hover:bg-muted">amount</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {budgets.map((budget) => (
-                                        <TableRow key={budget.id}>
-                                            <TableCell>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedBudgets.has(budget.id)}
-                                                    onChange={(e) => handleCheckboxChange(budget.id, e.target.checked)}
-                                                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                            <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+                                <SortableContext items={budgetsLocal.map((b) => b.id)} strategy={verticalListSortingStrategy}>
+                                    <Table>
+                                        <TableHeader className="bg-emerald-50">
+                                            <TableRow>
+                                                <TableHead className="w-[30px] hover:bg-muted"></TableHead>
+                                                <TableHead className="w-[50px] hover:bg-muted">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={allSelected}
+                                                        onChange={(e) => handleHeaderCheckboxChange(e.target.checked)}
+                                                        className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                    />
+                                                </TableHead>
+                                                <TableHead className="w-[250px] hover:bg-muted">title</TableHead>
+                                                <TableHead className="w-[150px] hover:bg-muted">tags</TableHead>
+                                                <TableHead className="w-[120px] hover:bg-muted">stat</TableHead>
+                                                <TableHead className="w-[120px] text-right hover:bg-muted">amount</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {budgetsLocal.map((budget) => (
+                                                <SortableBudgetRow
+                                                    key={budget.id}
+                                                    budget={budget}
+                                                    isSelected={selectedBudgets.has(budget.id)}
+                                                    onSelect={handleBudgetSelect}
+                                                    onCheckboxChange={handleCheckboxChange}
                                                 />
-                                            </TableCell>
-                                            <TableCell>
-                                                <div
-                                                    className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
-                                                    title={budget.title}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        onEditBudget?.(budget);
-                                                    }}
-                                                >
-                                                    {budget.title}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>
-                                                <div className="flex flex-col gap-0.5">
-                                                    {budget.tags.map((tag, idx) => (
-                                                        <span key={idx} className="text-muted-foreground truncate text-xs" title={tag}>
-                                                            {tag}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>
-                                                <div className="flex gap-1">
-                                                    <TypeBadge type={budget.type} />
-                                                    <DoneBadge done={budget.done} />
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-right font-medium">
-                                                {formatNumber(budget.amount)}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </SortableContext>
+                            </DndContext>
                         </div>
                     )}
                 </CardContent>
