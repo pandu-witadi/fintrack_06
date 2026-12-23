@@ -60,11 +60,13 @@ export const AddClusterModal = ({ isOpen, onClose, onSuccess, projectId }: AddCl
         }
     }
 
-    const handleClose = () => {
-        setTitle("")
-        setType("expense")
-        setTagsInput("")
-        onClose()
+    const handleClose = (open: boolean) => {
+        if (!open) {
+            setTitle("")
+            setType("expense")
+            setTagsInput("")
+            onClose()
+        }
     }
 
     return (

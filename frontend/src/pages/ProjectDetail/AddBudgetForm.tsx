@@ -74,12 +74,14 @@ export const AddBudgetForm = ({ isOpen, onClose, onSuccess, clusterId, cluster, 
         }
     }
 
-    const handleClose = () => {
-        setTitle("")
-        setType("expense")
-        setAmount("")
-        setTagsInput("")
-        onClose()
+    const handleClose = (open: boolean) => {
+        if (!open) {
+            setTitle("")
+            setType("expense")
+            setAmount("")
+            setTagsInput("")
+            onClose()
+        }
     }
 
     return (

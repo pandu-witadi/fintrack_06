@@ -71,11 +71,13 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
         }
     }
 
-    const handleClose = () => {
-        setTitle("")
-        setType("expense")
-        setTagsInput("")
-        onClose()
+    const handleClose = (open: boolean) => {
+        if (!open) {
+            setTitle("")
+            setType("expense")
+            setTagsInput("")
+            onClose()
+        }
     }
 
     return (

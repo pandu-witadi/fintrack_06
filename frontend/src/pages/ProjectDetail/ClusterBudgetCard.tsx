@@ -5,7 +5,7 @@ import {
     CardTitle
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { getTypeCircle, formatNumber } from "@/utils/formatters";
+import { getTypeCircle, formatNumber, formatDate } from "@/utils/formatters";
 import {
     GripVertical,
     Trash2Icon,
@@ -51,6 +51,7 @@ interface ClusterBudgetCardProps {
     onEdit?: (cluster: Cluster) => void;
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
     onEditBudget?: (budget: BudgetRow) => void;
+    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
     // Drag handle props from SortableClusterItem
     setNodeRef?: (element: HTMLElement | null) => void;
@@ -60,11 +61,16 @@ interface ClusterBudgetCardProps {
     };
 }
 
-const SortableBudgetRow = ({ budget, isSelected, onSelect, onCheckboxChange }: {
+const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxChange, actual, actualIndex, actualsLength, onEditActual }: {
     budget: BudgetRow;
+    cluster: { id: string; _id: string; project: string; title: string; type: "income" | "expense" };
     isSelected?: boolean;
     onSelect?: (budget: BudgetRow) => void;
     onCheckboxChange?: (budgetId: string, checked: boolean) => void;
+    actual?: { id: string; title: string; amount: number; exDate: string };
+    actualIndex: number;
+    actualsLength: number;
+    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => void;
 }) => {
     const {
         attributes,
@@ -72,7 +78,7 @@ const SortableBudgetRow = ({ budget, isSelected, onSelect, onCheckboxChange }: {
         setNodeRef,
         transform,
         transition,
-    } = useSortable({ id: budget.id });
+    } = useSortable({ id: actual && actualIndex === 0 ? budget.id : (actual?.id || budget.id) });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -80,68 +86,166 @@ const SortableBudgetRow = ({ budget, isSelected, onSelect, onCheckboxChange }: {
     };
 
     return (
-        <tr
-            ref={setNodeRef}
-            style={style}
-            data-slot="table-row"
-            data-selected={isSelected}
-            className={cn(
-                "border-b transition-colors hover:bg-muted data-[selected=true]:bg-muted cursor-default",
-            )}
-        >
-            <td className="p-1 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
-                <div
-                    className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
-                    {...attributes}
-                    {...listeners}
-                ></div>
-            </td>
-            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
-                <input
-                    type="checkbox"
-                    checked={isSelected || false}
-                    onChange={(e) => {
-                        e.stopPropagation();
-                        onCheckboxChange?.(budget.id, e.target.checked);
-                    }}
-                    className="rounded border-gray-300 text-primary focus:ring-primary"
-                />
-            </td>
-            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
-                <div
-                    className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
-                    title={budget.title}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect?.(budget);
-                    }}
+        <>
+            {actual ? (
+                // Render actual row
+                <tr
+                    ref={setNodeRef}
+                    style={style}
+                    data-slot="table-row"
+                    data-selected={isSelected}
+                    className={cn(
+                        "border-b transition-colors hover:bg-muted data-[selected=true]:bg-muted cursor-default",
+                        actualIndex === 0 ? "" : "bg-muted/30"
+                    )}
                 >
-                    {budget.title}
-                </div>
-            </td>
-            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
-                <div className="flex flex-col gap-0.5">
-                    {budget.tags.map((tag, idx) => (
-                        <span key={idx} className="text-muted-foreground truncate text-xs" title={tag}>
-                            {tag}
-                        </span>
-                    ))}
-                </div>
-            </td>
-            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
-                <div className="flex gap-1">
-                    <TypeBadge type={budget.type} />
-                    <DoneBadge done={budget.done} />
-                </div>
-            </td>
-            <td className="text-right font-medium p-2 align-middle">
-                {formatNumber(budget.amount)}
-            </td>
-        </tr>
+                    {actualIndex === 0 && (
+                        <>
+                            <td className="p-1 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                                <div
+                                    className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
+                                    {...attributes}
+                                    {...listeners}
+                                ></div>
+                            </td>
+                            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                                <input
+                                    type="checkbox"
+                                    checked={isSelected || false}
+                                    onChange={(e) => {
+                                        e.stopPropagation();
+                                        onCheckboxChange?.(budget.id, e.target.checked);
+                                    }}
+                                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                                />
+                            </td>
+                            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5" rowSpan={actualsLength}>
+                                <div
+                                    className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
+                                    title={budget.title}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onSelect?.(budget);
+                                    }}
+                                >
+                                    {budget.title}
+                                </div>
+                            </td>
+                            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5" rowSpan={actualsLength}>
+                                <div className="flex flex-col gap-0.5">
+                                    {budget.tags.map((tag, idx) => (
+                                        <span key={idx} className="text-muted-foreground truncate text-xs" title={tag}>
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            </td>
+                            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5" rowSpan={actualsLength}>
+                                <div className="flex gap-1">
+                                    <TypeBadge type={budget.type} />
+                                    <DoneBadge done={budget.done} />
+                                </div>
+                            </td>
+                            <td className="text-right font-medium p-2 align-middle" rowSpan={actualsLength}>
+                                {formatNumber(budget.amount)}
+                            </td>
+                        </>
+                    )}
+                    <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5 pl-4 border-l-2 border-border">
+                        <div
+                            className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
+                            title={actual.title}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (onEditActual && actual && cluster) {
+                                    onEditActual({
+                                        id: actual.id,
+                                        title: actual.title,
+                                        amount: actual.amount,
+                                        exDate: actual.exDate,
+                                        budget: budget.id,
+                                        cluster: cluster.id,
+                                        project: cluster.project
+                                    });
+                                }
+                            }}
+                        >
+                            {actual.title}
+                        </div>
+                    </td>
+                    <td className="text-right p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        {formatNumber(actual.amount)}
+                    </td>
+                    <td className="text-right p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        <span className="text-xs text-muted-foreground">{formatDate(actual.exDate)}</span>
+                    </td>
+                </tr>
+            ) : (
+                // Render budget-only row
+                <tr
+                    ref={setNodeRef}
+                    style={style}
+                    data-slot="table-row"
+                    data-selected={isSelected}
+                    className={cn(
+                        "border-b transition-colors hover:bg-muted data-[selected=true]:bg-muted cursor-default",
+                    )}
+                >
+                    <td className="p-1 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        <div
+                            className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
+                            {...attributes}
+                            {...listeners}
+                        ></div>
+                    </td>
+                    <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        <input
+                            type="checkbox"
+                            checked={isSelected || false}
+                            onChange={(e) => {
+                                e.stopPropagation();
+                                onCheckboxChange?.(budget.id, e.target.checked);
+                            }}
+                            className="rounded border-gray-300 text-primary focus:ring-primary"
+                        />
+                    </td>
+                    <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        <div
+                            className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
+                            title={budget.title}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onSelect?.(budget);
+                            }}
+                        >
+                            {budget.title}
+                        </div>
+                    </td>
+                    <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        <div className="flex flex-col gap-0.5">
+                            {budget.tags.map((tag, idx) => (
+                                <span key={idx} className="text-muted-foreground truncate text-xs" title={tag}>
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                    </td>
+                    <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                        <div className="flex gap-1">
+                            <TypeBadge type={budget.type} />
+                            <DoneBadge done={budget.done} />
+                        </div>
+                    </td>
+                    <td className="text-right font-medium p-2 align-middle">
+                        {formatNumber(budget.amount)}
+                    </td>
+                </tr>
+            )}
+        </>
     );
 };
 
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange, setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange, setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -218,7 +322,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         }
     };
 
-    const allSelected = budgetsLocal.length > 0 && selectedBudgets.size === budgetsLocal.length;
+    const allSelected = budgetsLocal.length > 0 && selectedBudgets.size === budgetsLocal.filter((b, i, arr) => arr.findIndex(x => x.id === b.id) === i).length;
 
     const canShowMenu = selectedBudgets.size > 0;
 
@@ -341,18 +445,48 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                                                 <TableHead className="w-[150px] hover:bg-muted">tags</TableHead>
                                                 <TableHead className="w-[120px] hover:bg-muted">stat</TableHead>
                                                 <TableHead className="w-[120px] text-right hover:bg-muted">amount</TableHead>
+                                                <TableHead className="w-[200px] text-left hover:bg-muted">actTitle</TableHead>
+                                                <TableHead className="w-[100px] text-right hover:bg-muted">actAmount</TableHead>
+                                                <TableHead className="w-[100px] text-right hover:bg-muted">actDate</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {budgetsLocal.map((budget) => (
-                                                <SortableBudgetRow
-                                                    key={budget.id}
-                                                    budget={budget}
-                                                    isSelected={selectedBudgets.has(budget.id)}
-                                                    onSelect={handleBudgetSelect}
-                                                    onCheckboxChange={handleCheckboxChange}
-                                                />
-                                            ))}
+                                            {budgetsLocal.flatMap((budget) => {
+                                                const actuals = budget.actuals || [];
+                                                const hasActuals = actuals.length > 0;
+
+                                                if (!hasActuals) {
+                                                    return (
+                                                        <SortableBudgetRow
+                                                            key={budget.id}
+                                                            budget={budget}
+                                                            cluster={cluster}
+                                                            isSelected={selectedBudgets.has(budget.id)}
+                                                            onSelect={handleBudgetSelect}
+                                                            onCheckboxChange={handleCheckboxChange}
+                                                            actual={undefined}
+                                                            actualIndex={-1}
+                                                            actualsLength={0}
+                                                            onEditActual={onEditActual}
+                                                        />
+                                                    );
+                                                }
+
+                                                return actuals.map((actual, index) => (
+                                                    <SortableBudgetRow
+                                                        key={index === 0 ? budget.id : actual.id}
+                                                        budget={budget}
+                                                        cluster={cluster}
+                                                        isSelected={selectedBudgets.has(budget.id)}
+                                                        onSelect={handleBudgetSelect}
+                                                        onCheckboxChange={handleCheckboxChange}
+                                                        actual={actual}
+                                                        actualIndex={index}
+                                                        actualsLength={actuals.length}
+                                                        onEditActual={onEditActual}
+                                                    />
+                                                ));
+                                            })}
                                         </TableBody>
                                     </Table>
                                 </SortableContext>

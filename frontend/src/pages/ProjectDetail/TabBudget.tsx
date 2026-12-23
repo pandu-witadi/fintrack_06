@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/AuthProvider";
 import { AddClusterModal } from "./AddClusterModal";
 import { AddBudgetForm } from "./AddBudgetForm";
 import { EditClusterModal } from "./EditClusterModal";
+import { EditActualForm } from "./EditActualForm";
 import { EditBudgetForm } from "./EditBudgetForm";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
 
@@ -34,9 +35,10 @@ interface SortableClusterItemProps {
     onAddBudget: (clusterId: string, cluster: Cluster) => void;
     onEditBudget: (budget: { id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
+    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => void;
 }
 
-const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange }: SortableClusterItemProps) => {
+const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange }: SortableClusterItemProps) => {
     const {
         setNodeRef,
         attributes,
@@ -60,6 +62,7 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEdi
                 onAddBudget={onAddBudget}
                 onEditBudget={onEditBudget}
                 onBudgetsChange={onBudgetsChange}
+                onEditActual={onEditActual}
                 setNodeRef={setNodeRef}
                 dragAttributes={{ attributes, listeners }}
             />
@@ -86,6 +89,8 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [editingCluster, setEditingCluster] = useState<Cluster | null>(null);
     const [isEditBudgetFormOpen, setIsEditBudgetFormOpen] = useState(false);
     const [editingBudget, setEditingBudget] = useState<{ id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] } | null>(null);
+    const [isEditActualFormOpen, setIsEditActualFormOpen] = useState(false);
+    const [editingActual, setEditingActual] = useState<{ _id: string; title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget: string; cluster: string; project: string } | null>(null);
     void user; // Keep for potential future use
 
     const sensors = useSensors(
@@ -156,6 +161,24 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         setIsEditBudgetFormOpen(true);
     };
 
+    const handleEditActual = (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => {
+        const actualData = {
+            _id: actual.id,
+            title: actual.title,
+            note: "",
+            tags: [],
+            done: false,
+            type: "expense",
+            amount: actual.amount,
+            exDate: actual.exDate,
+            budget: actual.budget,
+            cluster: actual.cluster,
+            project: actual.project
+        };
+        setEditingActual(actualData);
+        setIsEditActualFormOpen(true);
+    };
+
     const handleEditSuccess = () => {
         setIsEditClusterModalOpen(false);
         setEditingCluster(null);
@@ -165,6 +188,12 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const handleEditBudgetSuccess = () => {
         setIsEditBudgetFormOpen(false);
         setEditingBudget(null);
+        fetchClusters();
+    };
+
+    const handleEditActualSuccess = () => {
+        setIsEditActualFormOpen(false);
+        setEditingActual(null);
         fetchClusters();
     };
 
@@ -272,7 +301,9 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                                     setClusters(clusters.map(c => c._id === cluster._id ? { ...c, budgets: updatedBudgets } : c));
                                     setChangedBudgets(prev => new Map(prev).set(cluster._id, updatedBudgets));
                                     setIsSaveDisabled(false);
-                                }} />
+                                }}
+                                onEditActual={handleEditActual}
+                            />
                         ))}
                         {clusters.length === 0 && (
                             <div className="text-center py-8 text-muted-foreground">
@@ -307,6 +338,15 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                 budget={editingBudget}
                 clusterId={selectedClusterId || ""}
                 projectId={projectId}
+            />
+            <EditActualForm
+                isOpen={isEditActualFormOpen}
+                onClose={() => {
+                    setIsEditActualFormOpen(false);
+                    setEditingActual(null);
+                }}
+                onSuccess={handleEditActualSuccess}
+                actual={editingActual}
             />
             <AddBudgetForm
                 isOpen={isAddBudgetFormOpen}

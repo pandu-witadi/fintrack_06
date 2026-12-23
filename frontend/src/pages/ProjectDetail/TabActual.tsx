@@ -1,0 +1,471 @@
+import { useState, useEffect, cloneElement } from "react";
+import * as React from "react";
+import { Link } from "react-router-dom";
+import { DndContext } from "@dnd-kit/core";
+import type { DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from "@dnd-kit/sortable";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "@/lib/toast";
+import { Input } from "@/components/ui/input";
+import { ArrowDownAZ, ArrowUpZA } from "lucide-react";
+import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from "@/components/ui/table";
+import { formatNumber, formatDate } from "@/utils/formatters";
+import { TypeBadge } from "@/components/TypeBadge";
+import { DoneBadge } from "@/components/DoneBadge";
+import { actualService, type ActualItem } from "@/services/actual";
+import { EditActualForm } from "./EditActualForm";
+
+// Grab handle component for DnD
+function GrabHandle() {
+    return (
+        <TableCell className="w-8 px-2 py-3 text-left hover:bg-muted">
+            <div
+                className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
+            ></div>
+        </TableCell>
+    );
+}
+
+// Sortable row component for DnD
+function ActualSortableRow({ id, children, disabled }: { id: string; children: React.ReactNode; disabled?: boolean }) {
+    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id, disabled });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    const grabHandleCell = React.Children.map(children, (child) => {
+        if (React.isValidElement(child) && child.type === GrabHandle) {
+            return cloneElement(child, { attributes, listeners });
+        }
+        return child;
+    });
+
+    return (
+        <tr ref={setNodeRef} style={style} className={disabled ? '' : 'cursor-move border-b border-border'}>
+            {grabHandleCell}
+        </tr>
+    );
+}
+
+interface TabActualProps {
+    projectId: string;
+}
+
+export function TabActual({ projectId }: TabActualProps) {
+    const [actuals, setActuals] = useState<ActualItem[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [editingActual, setEditingActual] = useState<ActualItem | null>(null);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+    // Selected items state
+    const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>());
+
+    // Filter state
+    const [searchNameTerm, setSearchNameTerm] = useState("");
+    const [searchTagTerm, setSearchTagTerm] = useState("");
+    const [dateFilter, setDateFilter] = useState<string>("");
+    const [sortDirection, setSortDirection] = useState<"none" | "asc" | "desc">("desc");
+
+    // Load actual data
+    const loadData = async () => {
+        try {
+            const actualsWithInfo = await actualService.fetchActualsWithBudget(projectId);
+            setActuals(actualsWithInfo);
+        } catch (error: any) {
+            console.error("Failed to load actuals:", error);
+            setActuals([]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (projectId) {
+            loadData();
+        }
+    }, [projectId]);
+
+    // Toggle single actual selection
+    const toggleSelectActual = (actualId: string) => {
+        const newSet = new Set(selectedActualIds);
+        newSet.has(actualId) ? newSet.delete(actualId) : newSet.add(actualId);
+        setSelectedActualIds(newSet);
+    };
+
+    // Toggle select all filtered actuals
+    const toggleSelectAll = () => {
+        if (selectedActualIds.size === filteredActuals.length) {
+            setSelectedActualIds(new Set<string>());
+        } else {
+            setSelectedActualIds(new Set(filteredActuals.map(a => a._id)));
+        }
+    };
+
+    // Delete a single actual
+    const handleDeleteActual = async (actualId: string) => {
+        const actual = actuals.find(a => a._id === actualId);
+        if (actual && actual.transaction) {
+            toast({
+                title: "Cannot delete",
+                description: "Cannot delete actual: a transaction is connected to it. Remove the transaction connection first.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        if (!window.confirm("Delete this actual item?")) {
+            return;
+        }
+
+        try {
+            await actualService.deleteActual(actualId);
+            toast({
+                title: "Success",
+                description: "Actual deleted successfully",
+            });
+            loadData();
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.error || "Failed to delete actual";
+            toast({
+                title: "Error",
+                description: errorMessage,
+                variant: "destructive",
+            });
+        }
+    };
+
+    // Delete selected actuals
+    const handleDeleteSelected = async () => {
+        if (selectedActualIds.size === 0) {
+            toast({
+                title: "Error",
+                description: "No actuals selected",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        // Check if any selected actuals have transactions connected
+        const actualsToDelete = Array.from(selectedActualIds).map(id =>
+            actuals.find(a => a._id === id)
+        ).filter(Boolean) as ActualItem[];
+
+        const actualsWithTransaction = actualsToDelete.filter(a =>
+            a.transaction !== undefined && a.transaction !== null
+        );
+
+        if (actualsWithTransaction.length > 0) {
+            toast({
+                title: "Cannot delete",
+                description: `Cannot delete ${actualsWithTransaction.length} actual(s) because they have transactions connected. Remove the transaction connection first.`,
+                variant: "destructive",
+            });
+            return;
+        }
+
+        if (!window.confirm(`Delete ${selectedActualIds.size} selected actual item(s)?`)) {
+            return;
+        }
+
+        try {
+            await Promise.all(Array.from(selectedActualIds).map(id => actualService.deleteActual(id)));
+            toast({
+                title: "Success",
+                description: `${selectedActualIds.size} actual(s) deleted successfully`,
+            });
+            setSelectedActualIds(new Set<string>());
+            loadData();
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.error || "Failed to delete actuals";
+            toast({
+                title: "Error",
+                description: errorMessage,
+                variant: "destructive",
+            });
+        }
+    };
+
+    // Edit actual
+    const handleEditActual = (actual: ActualItem) => {
+        setEditingActual(actual);
+        setIsEditModalOpen(true);
+    };
+
+    const handleEditActualSuccess = () => {
+        setIsEditModalOpen(false);
+        setEditingActual(null);
+        loadData();
+    };
+
+    // Apply filters
+    const filteredActuals = actuals
+        .filter((a) => {
+            // Search by name
+            if (searchNameTerm && !a.title.toLowerCase().includes(searchNameTerm.toLowerCase())) {
+                return false;
+            }
+            // Search by tags
+            if (searchTagTerm) {
+                const tagSearch = searchTagTerm.toLowerCase();
+                const hasMatch = a.tags.some(tag => tag.toLowerCase().includes(tagSearch));
+                if (!hasMatch) return false;
+            }
+            // Filter by exDate
+            if (dateFilter) {
+                const actualDate = new Date(a.exDate);
+                const filterDate = new Date(dateFilter);
+                const actualDateString = actualDate.toISOString().split("T")[0];
+                const filterDateString = filterDate.toISOString().split("T")[0];
+                if (actualDateString !== filterDateString) {
+                    return false;
+                }
+            }
+            return true;
+        })
+        .sort((a, b) => {
+            if (sortDirection === "asc") {
+                return new Date(a.exDate).getTime() - new Date(b.exDate).getTime();
+            }
+            if (sortDirection === "desc") {
+                return new Date(b.exDate).getTime() - new Date(a.exDate).getTime();
+            }
+            return 0;
+        });
+
+    // Drag and drop handlers
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!over || active.id === over.id) return;
+
+        const activeIndex = actuals.findIndex((a) => a._id === active.id);
+        const overIndex = actuals.findIndex((a) => a._id === over.id);
+
+        if (activeIndex === -1 || overIndex === -1) return;
+
+        const newActuals = [...actuals];
+        const [removed] = newActuals.splice(activeIndex, 1);
+        newActuals.splice(overIndex, 0, removed);
+        setActuals(newActuals);
+
+        // Save order to project
+        actualService.updateActualOrder(projectId, newActuals.map(a => a._id));
+    };
+
+    // Calculate totals from selected actuals
+    const selectedActuals = actuals.filter(a => selectedActualIds.has(a._id));
+    const incomeTotal = selectedActuals
+        .filter(a => a.type === "income")
+        .reduce((sum, a) => sum + a.amount, 0);
+
+    const expenseTotal = selectedActuals
+        .filter(a => a.type === "expense")
+        .reduce((sum, a) => sum + a.amount, 0);
+
+    const netTotal = incomeTotal - expenseTotal;
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-4">
+            <Card>
+                <CardHeader>
+                    <div className="flex items-center justify-between">
+                        {selectedActualIds.size > 0 && (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger
+                                    render={
+                                        <button className="inline-flex items-center justify-center rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground h-8">
+                                            {selectedActualIds.size} selected
+                                        </button>
+                                    }
+                                />
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={handleDeleteSelected}>
+                                        Delete Selected
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Input
+                                placeholder="Name"
+                                value={searchNameTerm}
+                                onChange={(e) => setSearchNameTerm(e.target.value)}
+                                className="h-8 w-32"
+                            />
+                            <Input
+                                placeholder="Tags"
+                                value={searchTagTerm}
+                                onChange={(e) => setSearchTagTerm(e.target.value)}
+                                className="h-8 w-32"
+                            />
+                            <div className="flex items-center gap-1">
+                                <Input
+                                    type="date"
+                                    value={dateFilter}
+                                    onChange={(e) => setDateFilter(e.target.value)}
+                                    className="h-8 w-32"
+                                />
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setSortDirection(sortDirection === "asc" ? "none" : "asc")}
+                                    className="h-8 w-9 p-0"
+                                >
+                                    <ArrowDownAZ className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setSortDirection(sortDirection === "desc" ? "none" : "desc")}
+                                    className="h-8 w-9 p-0"
+                                >
+                                    <ArrowUpZA className="h-4 w-4" />
+                                </Button>
+                            </div>
+                            <div className="ml-auto flex items-center gap-4 text-sm">
+                                <div className="text-green-600">
+                                    Income: {formatNumber(incomeTotal)}
+                                </div>
+                                <div className="text-red-600">
+                                    Expense: {formatNumber(expenseTotal)}
+                                </div>
+                                <div className="font-medium">
+                                    Net: {formatNumber(netTotal)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <DndContext onDragEnd={handleDragEnd}>
+                        <SortableContext items={filteredActuals.map(a => a._id)} strategy={verticalListSortingStrategy}>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted">
+                                            <input
+                                                type="checkbox"
+                                                className="h-4 w-4 accent-primary"
+                                                checked={selectedActualIds.size > 0 && selectedActualIds.size === filteredActuals.length}
+                                                onChange={toggleSelectAll}
+                                            />
+                                        </TableHead>
+                                        <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted"></TableHead>
+                                        <TableHead className="w-[25%] bg-cyan-50 hover:bg-muted">Name</TableHead>
+                                        <TableHead className="w-[15%] text-center bg-cyan-50 hover:bg-muted">Stat</TableHead>
+                                        <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Amount</TableHead>
+                                        <TableHead className="w-[12%] text-right bg-cyan-50 hover:bg-muted">exDate</TableHead>
+                                        <TableHead className="w-[15%] border-l-2 border-border bg-cyan-50 hover:bg-muted">Transaction</TableHead>
+                                        <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Type</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {filteredActuals.length === 0 ? (
+                                        <TableRow>
+                                            <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                                                No actual items found
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        filteredActuals.map((actual) => (
+                                            <ActualSortableRow key={actual._id} id={actual._id} disabled={false}>
+                                                <TableCell className="w-8 px-2 py-3 text-left hover:bg-muted">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="h-4 w-4 accent-primary"
+                                                        checked={selectedActualIds.has(actual._id)}
+                                                        onChange={() => toggleSelectActual(actual._id)}
+                                                        onPointerDown={(e) => {
+                                                            e.stopPropagation();
+                                                        }}
+                                                    />
+                                                </TableCell>
+                                                <GrabHandle />
+                                                <TableCell className="w-[25%] py-3 hover:bg-muted">
+                                                    <span
+                                                        className="font-medium cursor-pointer hover:text-primary transition-colors"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleEditActual(actual);
+                                                        }}
+                                                        title="Click to edit"
+                                                    >
+                                                        {actual.title}
+                                                    </span>
+                                                </TableCell>
+                                                <TableCell className="text-center py-3 hover:bg-muted">
+                                                    <div className="flex items-center justify-center gap-1">
+                                                        <TypeBadge type={actual.type} />
+                                                        <DoneBadge done={actual.done} />
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-right py-3 hover:bg-muted">
+                                                    <span className="font-medium">{formatNumber(actual.amount)}</span>
+                                                </TableCell>
+                                                <TableCell className="text-right py-3 hover:bg-muted">
+                                                    <span className="text-sm">{formatDate(actual.exDate)}</span>
+                                                </TableCell>
+                                                <TableCell className="border-l-2 border-border py-3 hover:bg-muted text-sm">
+                                                    {actual.transaction ? (
+                                                        <Link
+                                                            to={`/transactions/${actual.transaction}`}
+                                                            className="text-primary hover:underline"
+                                                        >
+                                                            View
+                                                        </Link>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">—</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-right py-3 hover:bg-muted">
+                                                    {actual.type ? (
+                                                        <span className={`text-xs font-medium ${
+                                                            actual.type === "income" ? "text-green-600" : "text-red-600"
+                                                        }`}>
+                                                            {actual.type}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">—</span>
+                                                    )}
+                                                </TableCell>
+                                            </ActualSortableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </SortableContext>
+                    </DndContext>
+                </CardContent>
+            </Card>
+            <EditActualForm
+                isOpen={isEditModalOpen}
+                onClose={() => {
+                    setIsEditModalOpen(false);
+                    setEditingActual(null);
+                }}
+                onSuccess={handleEditActualSuccess}
+                actual={editingActual}
+            />
+        </div>
+    );
+}
+
+export default TabActual;

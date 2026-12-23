@@ -19,6 +19,7 @@ export interface BudgetRow {
     done: boolean;
     amount: number;
     arrActual: string[];
+    actuals?: { id: string; title: string; amount: number; exDate: string }[];
 }
 
 export interface CreateBudgetRequest {
@@ -68,22 +69,69 @@ const trimTags = (tags: string[] | undefined): string[] | undefined => {
 
 export const clusterService = {
     async fetchBudgetData(projectId: string): Promise<{ project: { _id: string; code: string; title: string; arrCluster: string[] }; clusters: Cluster[] }> {
-        const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/budget-data`);
-        if (!response.ok) {
+        const [budgetData, actualsData] = await Promise.all([
+            fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/budget-data`),
+            fetch(import.meta.env.VITE_API_URL + `/api/actuals`)
+        ]);
+        
+        if (!budgetData.ok) {
             throw new Error('Failed to fetch budget data');
         }
-        const data = await response.json();
-        // Trim tags for all clusters and budgets
-        const trimmedClusters: Cluster[] = (data.clusters as Cluster[]).map(cluster => ({
+        if (!actualsData.ok) {
+            throw new Error('Failed to fetch actuals');
+        }
+        
+        const budgetResult = await budgetData.json();
+        const actuals = await actualsData.json();
+        
+        // Group actuals by budget ID
+        const actualsByBudget: { [budgetId: string]: { id: string; title: string; amount: number; exDate: string }[] } = {};
+        (actuals as { _id: string; title: string; amount: number; exDate: string; project: string; budget: string }[])
+            .filter(a => a.project === projectId && a.budget)
+            .forEach(a => {
+                if (!actualsByBudget[a.budget]) {
+                    actualsByBudget[a.budget] = [];
+                }
+                actualsByBudget[a.budget].push({
+                    id: a._id,
+                    title: a.title,
+                    amount: a.amount,
+                    exDate: a.exDate
+                });
+            });
+        
+        // Trim tags and add actuals to budgets
+        const trimmedClusters: Cluster[] = (budgetResult.clusters as Cluster[]).map(cluster => ({
             ...cluster,
             tags: trimTags(cluster.tags),
             budgets: cluster.budgets?.map((budget: BudgetRow) => ({
                 ...budget,
-                tags: trimTags(budget.tags) || []
+                tags: trimTags(budget.tags) || [],
+                actuals: actualsByBudget[budget.id] || []
             }))
         }));
-        data.clusters = trimmedClusters;
-        return data;
+        
+        budgetResult.clusters = trimmedClusters;
+        return budgetResult;
+    },
+
+    async fetchActualsByProject(projectId: string): Promise<{ id: string; title: string; amount: number; exDate: string; budget: string }[]> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals`);
+        if (!response.ok) {
+            throw new Error('Failed to fetch actuals');
+        }
+        const data = await response.json();
+        // Filter actuals by project on client side
+        const actuals = (data as { _id: string; title: string; amount: number; exDate: string; project: string; budget: string }[])
+            .filter(a => a.project === projectId && a.budget)
+            .map(a => ({
+                id: a._id,
+                title: a.title,
+                amount: a.amount,
+                exDate: a.exDate,
+                budget: a.budget
+            }));
+        return actuals;
     },
 
     async fetchClustersByProject(projectId: string): Promise<Cluster[]> {
@@ -208,6 +256,17 @@ export const clusterService = {
         });
         if (!response.ok) {
             throw new Error('Failed to update budget');
+        }
+    },
+
+    async cloneBudgetsToActual(budgetIds: string[], projectId: string, updatedBy: string): Promise<void> {
+        const response = await fetch(import.meta.env.VITE_API_URL + '/api/actuals/batch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ budgetIds, project: projectId, updatedBy }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to clone budgets to actual');
         }
     },
 };

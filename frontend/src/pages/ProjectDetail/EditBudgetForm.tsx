@@ -118,22 +118,25 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
             })
             successToast("Budget updated", "Your changes have been saved")
             onSuccess()
-        } catch (err) {
-            errorToast("Failed to update budget", "Please try again")
+        } catch (err: any) {
+            const errorMessage = err?.response?.data?.error || "Failed to update budget"
+            errorToast("Failed to update budget", errorMessage)
         } finally {
             setLoading(false)
         }
     }
 
-    const handleClose = () => {
-        setTitle("")
-        setNote("")
-        setTagsInput("")
-        setDone(false)
-        setType("expense")
-        setAmount("")
-        setFormattedAmount("")
-        onClose()
+    const handleClose = (open: boolean) => {
+        if (!open) {
+            setTitle("")
+            setNote("")
+            setTagsInput("")
+            setDone(false)
+            setType("expense")
+            setAmount("")
+            setFormattedAmount("")
+            onClose()
+        }
     }
 
     return (

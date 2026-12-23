@@ -7,6 +7,7 @@ import { ArrowLeft, Info, Wallet, Receipt, Edit } from "lucide-react"
 import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
 import { EditProjectForm } from "./EditProjectForm"
 import { TabBudget } from "./TabBudget"
+import { TabActual } from "./TabActual"
 import type { Project } from "@/services/project"
 
 export const ProjectDetail = () => {
@@ -313,51 +314,13 @@ export const ProjectDetail = () => {
                         )}
 
                         {activeTab === "actual" && (
-                            <div>
-                                <h2 className="text-lg font-semibold mb-4">Actual items</h2>
-                                {project.arrActual.length === 0 ? (
-                                    <div className="text-center py-8 text-muted-foreground">
-                                        No actual items yet
-                                    </div>
-                                ) : (
-                                    <div className="overflow-x-auto rounded-lg border">
-                                        <table className="w-full text-left">
-                                            <thead className="bg-muted/50">
-                                                <tr>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Date</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Category</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Description</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Flow</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground text-right">Actual amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y">
-                                                {project.arrActual.map((item, index) => (
-                                                    <tr key={index} className="hover:bg-muted/30">
-                                                        <td className="px-4 py-3 text-sm">{formatDate(item)}</td>
-                                                        <td className="px-4 py-3 text-sm">{item}</td>
-                                                        <td className="px-4 py-3 text-sm text-muted-foreground">{item}</td>
-                                                        <td className="px-4 py-3">
-                                                            <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">
-                                                                Income
-                                                            </Badge>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-sm font-mono text-right text-green-600">
-                                                            $112,500.00
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
+                            <TabActual projectId={id || ""} />
                         )}
 
                         {activeTab === "transaction" && (
                             <div>
                                 <h2 className="text-lg font-semibold mb-4">Transactions</h2>
-                                {project.arrTransaction.length === 0 ? (
+                                {(project.arrTransaction?.length || 0) === 0 ? (
                                     <div className="text-center py-8 text-muted-foreground">
                                         No transactions yet
                                     </div>
@@ -374,7 +337,7 @@ export const ProjectDetail = () => {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y">
-                                                {project.arrTransaction.map((item, index) => (
+                                                {project.arrTransaction?.map((item, index) => (
                                                     <tr key={index} className="hover:bg-muted/30">
                                                         <td className="px-4 py-3 text-sm font-mono">{item}</td>
                                                         <td className="px-4 py-3 text-sm">{formatDate(item)}</td>

@@ -1,0 +1,153 @@
+export interface TransactionInfo {
+    id: string;
+    name: string;
+    amount: number;
+    project: string;
+}
+
+export interface ActualItem {
+    _id: string;
+    title: string;
+    note?: string;
+    amount: number;
+    exDate: string;
+    budget: string;
+    cluster: string;
+    project: string;
+    done: boolean;
+    type: 'income' | 'expense';
+    tags: string[];
+    budgetTitle?: string;
+    transaction?: string | null;
+    transactionInfo?: TransactionInfo;
+}
+
+export const actualService = {
+    async updateActual(actualId: string, data: any): Promise<void> {
+        try {
+            const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/${actualId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            });
+            if (!response.ok) {
+                throw new Error('Failed to update actual');
+            }
+        } catch (error) {
+            console.error('Failed to update actual:', error);
+            throw error;
+        }
+    },
+
+    async deleteActual(actualId: string): Promise<void> {
+        try {
+            const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/${actualId}`, {
+                method: 'DELETE',
+            });
+            if (!response.ok) {
+                throw new Error('Failed to delete actual');
+            }
+        } catch (error) {
+            console.error('Failed to delete actual:', error);
+            throw error;
+        }
+    },
+
+    async fetchActualsByProject(projectId: string): Promise<ActualItem[]> {
+        try {
+            const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch actuals');
+            }
+            const allActuals = await response.json();
+
+            // Filter by project
+            const projectActuals = (allActuals as any[])
+                .filter(a => a.project === projectId)
+                .map(a => ({
+                    ...a,
+                    title: a.title,
+                    note: a.note,
+                    amount: a.amount,
+                    exDate: a.exDate,
+                    budget: a.budget,
+                    cluster: a.cluster,
+                    project: a.project,
+                    done: a.done,
+                    type: a.type,
+                    tags: a.tags || [],
+                }));
+
+            return projectActuals;
+        } catch (error) {
+            console.error('Failed to fetch actuals:', error);
+            return [];
+        }
+    },
+
+    async fetchActualsWithBudget(projectId: string): Promise<ActualItem[]> {
+        try {
+            const [actualsRes, clustersRes] = await Promise.all([
+                fetch(import.meta.env.VITE_API_URL + `/api/actuals`),
+                fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/clusters`)
+            ]);
+
+            if (!actualsRes.ok || !clustersRes.ok) {
+                throw new Error('Failed to fetch data');
+            }
+
+            const allActuals = await actualsRes.json();
+            const clusters = await clustersRes.json();
+
+            // Build budget lookup map
+            const budgetMap = new Map();
+
+            clusters.forEach((cluster: any) => {
+                if (cluster.budgets) {
+                    cluster.budgets.forEach((budget: any) => {
+                        budgetMap.set(budget.id, budget.title);
+                    });
+                }
+            });
+
+            // Map actuals with budget titles only
+            const projectActuals = (allActuals as any[])
+                .filter((a: any) => a.project === projectId)
+                .map((actual: any) => ({
+                    ...actual,
+                    title: actual.title,
+                    note: actual.note,
+                    amount: actual.amount,
+                    exDate: actual.exDate,
+                    budget: actual.budget,
+                    cluster: actual.cluster,
+                    project: actual.project,
+                    done: actual.done,
+                    type: actual.type,
+                    tags: actual.tags || [],
+                    budgetTitle: budgetMap.get(actual.budget) || '',
+                    transaction: actual.transaction || null,
+                }));
+
+            return projectActuals;
+        } catch (error) {
+            console.error('Failed to fetch actuals with budget:', error);
+            return [];
+        }
+    },
+
+    async updateActualOrder(projectId: string, order: string[]): Promise<void> {
+        try {
+            const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ arrActual: order }),
+            });
+            if (!response.ok) {
+                throw new Error('Failed to update order');
+            }
+        } catch (error) {
+            console.error('Failed to save order:', error);
+        }
+    }
+};
