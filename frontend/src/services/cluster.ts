@@ -19,7 +19,7 @@ export interface BudgetRow {
     done: boolean;
     amount: number;
     arrActual: string[];
-    actuals?: { id: string; title: string; amount: number; exDate: string }[];
+    actuals?: { id: string; title: string; amount: number; exDate: string; assignedTo?: string | null }[];
 }
 
 export interface CreateBudgetRequest {
@@ -85,8 +85,8 @@ export const clusterService = {
         const actuals = await actualsData.json();
         
         // Group actuals by budget ID
-        const actualsByBudget: { [budgetId: string]: { id: string; title: string; amount: number; exDate: string }[] } = {};
-        (actuals as { _id: string; title: string; amount: number; exDate: string; project: string; budget: string }[])
+        const actualsByBudget: { [budgetId: string]: { id: string; title: string; amount: number; exDate: string; assignedTo?: string | null }[] } = {};
+        (actuals as { _id: string; title: string; amount: number; exDate: string; project: string; budget: string; assignedTo?: string | null }[])
             .filter(a => a.project === projectId && a.budget)
             .forEach(a => {
                 if (!actualsByBudget[a.budget]) {
@@ -96,7 +96,8 @@ export const clusterService = {
                     id: a._id,
                     title: a.title,
                     amount: a.amount,
-                    exDate: a.exDate
+                    exDate: a.exDate,
+                    assignedTo: a.assignedTo || null
                 });
             });
         

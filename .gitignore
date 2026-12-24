@@ -6,6 +6,8 @@ frontend/dist/
 backend/node_modules/
 backend/upload/
 frontend/node_modules/
+frontend/src/examples/
+
 
 # Logs
 logs/

@@ -17,6 +17,7 @@ export interface ActualItem {
     done: boolean;
     type: 'income' | 'expense';
     tags: string[];
+    assignedTo?: string | null;
     budgetTitle?: string;
     transaction?: string | null;
     transactionInfo?: TransactionInfo;
@@ -76,6 +77,7 @@ export const actualService = {
                     done: a.done,
                     type: a.type,
                     tags: a.tags || [],
+                    assignedTo: a.assignedTo || null,
                 }));
 
             return projectActuals;
@@ -125,6 +127,7 @@ export const actualService = {
                     done: actual.done,
                     type: actual.type,
                     tags: actual.tags || [],
+                    assignedTo: actual.assignedTo || null,
                     budgetTitle: budgetMap.get(actual.budget) || '',
                     transaction: actual.transaction || null,
                 }));

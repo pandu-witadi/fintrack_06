@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { successToast, errorToast } from "@/lib/toast"
 import { formatNumber } from "@/utils/formatters"
+import { userService, type User } from "@/services/user"
+import { Search, X } from "lucide-react"
 
 interface ActualItem {
     _id: string
@@ -28,6 +30,7 @@ interface ActualItem {
     cluster: string
     project: string
     transaction?: string | null
+    assignedTo?: string | null
 }
 
 interface EditActualFormProps {
@@ -50,6 +53,100 @@ const parseNumberFromPoints = (formatted: string): string => {
     return formatted.replace(/\./g, "")
 }
 
+// User search dropdown component
+const UserSearchDropdown = ({ 
+    assignedTo, 
+    users, 
+    searchTerm, 
+    onSearchChange, 
+    onSelectUser, 
+    onRemoveUser,
+    isOpen,
+    setIsOpen
+}: { 
+    assignedTo: string | null
+    users: User[]
+    searchTerm: string
+    onSearchChange: (term: string) => void
+    onSelectUser: (userId: string) => void
+    onRemoveUser: () => void
+    isOpen: boolean
+    setIsOpen: (open: boolean) => void
+}) => {
+    const filteredUsers = users.filter(user => 
+        user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (user.fullname && user.fullname.toLowerCase().includes(searchTerm.toLowerCase()))
+    )
+
+    const selectedUser = users.find(u => u._id === assignedTo)
+
+    return (
+        <div className="relative" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-2">
+                {selectedUser ? (
+                    <div className="flex items-center gap-2 w-full">
+                        <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium truncate">{selectedUser.username}</div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                onRemoveUser()
+                            }}
+                            className="p-1 hover:bg-muted rounded-full transition-colors"
+                        >
+                            <X className="h-4 w-4 text-muted-foreground" />
+                        </button>
+                    </div>
+                ) : (
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="text"
+                            value={searchTerm}
+                            onChange={(e) => {
+                                onSearchChange(e.target.value)
+                                setIsOpen(true)
+                            }}
+                            onFocus={() => setIsOpen(true)}
+                            placeholder="Select assignee..."
+                            className="pl-9 w-full"
+                        />
+                    </div>
+                )}
+            </div>
+            
+            {isOpen && (
+                <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-xl shadow-lg max-h-64 overflow-auto py-1">
+                    {filteredUsers.length === 0 ? (
+                        <div className="px-4 py-3 text-center text-sm text-muted-foreground">
+                            No users found
+                        </div>
+                    ) : (
+                        filteredUsers.map(user => (
+                            <button
+                                key={user._id}
+                                type="button"
+                                onClick={() => {
+                                    onSelectUser(user._id)
+                                    setIsOpen(false)
+                                    onSearchChange("")
+                                }}
+                                className="w-full flex items-center gap-3 px-4 py-2 hover:bg-accent hover:text-accent-foreground transition-colors"
+                            >
+                                <div className="flex-1 min-w-0 text-left">
+                                    <div className="text-sm font-medium truncate">{user.username}</div>
+                                </div>
+                            </button>
+                        ))
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}
+
 export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActualFormProps) => {
     const { user } = useAuth()
     const [title, setTitle] = useState("")
@@ -61,6 +158,44 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
     const [formattedAmount, setFormattedAmount] = useState("")
     const [exDate, setExDate] = useState("")
     const [loading, setLoading] = useState(false)
+    const [users, setUsers] = useState<User[]>([])
+    const [searchUserTerm, setSearchUserTerm] = useState("")
+    const [assignedTo, setAssignedTo] = useState<string | null>(null)
+    const [showUserDropdown, setShowUserDropdown] = useState(false)
+
+    // Fetch users when modal opens
+    useEffect(() => {
+        if (isOpen) {
+            const fetchUsers = async () => {
+                try {
+                    const usersData = await userService.fetchUsers()
+                    setUsers(Array.isArray(usersData) ? usersData : (usersData.data || []))
+                } catch (error) {
+                    console.error("Failed to fetch users:", error)
+                    setUsers([])
+                }
+            }
+            fetchUsers()
+        }
+    }, [isOpen])
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as HTMLElement
+            if (!target.closest('.user-search-container')) {
+                setShowUserDropdown(false)
+            }
+        }
+        
+        if (showUserDropdown) {
+            document.addEventListener('mousedown', handleClickOutside)
+        }
+        
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside)
+        }
+    }, [showUserDropdown])
 
     // Reset form state when actual changes
     useEffect(() => {
@@ -73,6 +208,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
             setAmount(actual.amount.toString())
             setFormattedAmount(formatNumberWithPoints(actual.amount.toString()))
             setExDate(actual.exDate.split("T")[0])
+            setAssignedTo(actual.assignedTo || null)
         } else {
             setTitle("")
             setNote("")
@@ -82,6 +218,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
             setAmount("")
             setFormattedAmount("")
             setExDate("")
+            setAssignedTo(null)
         }
     }, [actual])
 
@@ -124,6 +261,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                 type,
                 amount: amountNum,
                 exDate: exDateIso,
+                assignedTo,
                 updatedBy: user._id,
             })
             successToast("Actual updated", "Your changes have been saved")
@@ -145,6 +283,9 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
             setAmount("")
             setFormattedAmount("")
             setExDate("")
+            setAssignedTo(null)
+            setSearchUserTerm("")
+            setShowUserDropdown(false)
             onClose()
         }
     }
@@ -282,6 +423,23 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                                 className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${done ? 'translate-x-5' : 'translate-x-0'}`}
                             />
                         </button>
+                    </div>
+
+                    {/* Assigned To */}
+                    <div className="user-search-container">
+                        <Label htmlFor="assignedTo" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                            Assign to
+                        </Label>
+                        <UserSearchDropdown
+                            assignedTo={assignedTo}
+                            users={users}
+                            searchTerm={searchUserTerm}
+                            onSearchChange={setSearchUserTerm}
+                            onSelectUser={setAssignedTo}
+                            onRemoveUser={() => setAssignedTo(null)}
+                            isOpen={showUserDropdown}
+                            setIsOpen={setShowUserDropdown}
+                        />
                     </div>
                 </div>
                 <DialogFooter>

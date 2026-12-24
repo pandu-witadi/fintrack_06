@@ -23,6 +23,7 @@ import { TypeBadge } from "@/components/TypeBadge";
 import { DoneBadge } from "@/components/DoneBadge";
 import { actualService, type ActualItem } from "@/services/actual";
 import { EditActualForm } from "./EditActualForm";
+import { userService, type User } from "@/services/user";
 
 // Grab handle component for DnD
 function GrabHandle() {
@@ -77,11 +78,20 @@ export function TabActual({ projectId }: TabActualProps) {
     const [dateFilter, setDateFilter] = useState<string>("");
     const [sortDirection, setSortDirection] = useState<"none" | "asc" | "desc">("desc");
 
+    // Users for assignedTo display
+    const [users, setUsers] = useState<User[]>([]);
+    const [usersLoaded, setUsersLoaded] = useState(false);
+
     // Load actual data
     const loadData = async () => {
         try {
             const actualsWithInfo = await actualService.fetchActualsWithBudget(projectId);
             setActuals(actualsWithInfo);
+            if (!usersLoaded) {
+                const usersData = await userService.fetchUsers();
+                setUsers(Array.isArray(usersData) ? usersData : (usersData.data || []));
+                setUsersLoaded(true);
+            }
         } catch (error: any) {
             console.error("Failed to load actuals:", error);
             setActuals([]);
@@ -95,6 +105,13 @@ export function TabActual({ projectId }: TabActualProps) {
             loadData();
         }
     }, [projectId]);
+
+    // Helper to get assigned user's username
+    const getAssignedUsername = (assignedTo: string | null): string => {
+        if (!assignedTo) return "—";
+        const user = users.find(u => u._id === assignedTo);
+        return user ? user.username : "—";
+    };
 
     // Toggle single actual selection
     const toggleSelectActual = (actualId: string) => {
@@ -342,13 +359,13 @@ export function TabActual({ projectId }: TabActualProps) {
                             </div>
                             <div className="ml-auto flex items-center gap-4 text-sm">
                                 <div className="text-green-600">
-                                    Income: {formatNumber(incomeTotal)}
+                                    in: {formatNumber(incomeTotal)}
                                 </div>
                                 <div className="text-red-600">
-                                    Expense: {formatNumber(expenseTotal)}
+                                    ex: {formatNumber(expenseTotal)}
                                 </div>
                                 <div className="font-medium">
-                                    Net: {formatNumber(netTotal)}
+                                    net: {formatNumber(netTotal)}
                                 </div>
                             </div>
                         </div>
@@ -373,6 +390,7 @@ export function TabActual({ projectId }: TabActualProps) {
                                         <TableHead className="w-[15%] text-center bg-cyan-50 hover:bg-muted">Stat</TableHead>
                                         <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Amount</TableHead>
                                         <TableHead className="w-[12%] text-right bg-cyan-50 hover:bg-muted">exDate</TableHead>
+                                        <TableHead className="w-[10%] bg-cyan-50 hover:bg-muted">AsgTo</TableHead>
                                         <TableHead className="w-[15%] border-l-2 border-border bg-cyan-50 hover:bg-muted">Transaction</TableHead>
                                         <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Type</TableHead>
                                     </TableRow>
@@ -380,7 +398,7 @@ export function TabActual({ projectId }: TabActualProps) {
                                 <TableBody>
                                     {filteredActuals.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                                            <TableCell colSpan={9} className="py-8 text-center text-muted-foreground">
                                                 No actual items found
                                             </TableCell>
                                         </TableRow>
@@ -422,6 +440,15 @@ export function TabActual({ projectId }: TabActualProps) {
                                                 </TableCell>
                                                 <TableCell className="text-right py-3 hover:bg-muted">
                                                     <span className="text-sm">{formatDate(actual.exDate)}</span>
+                                                </TableCell>
+                                                <TableCell className="py-3 hover:bg-muted text-sm">
+                                                    {actual.assignedTo ? (
+                                                        <span className="font-medium text-muted-foreground">
+                                                            {getAssignedUsername(actual.assignedTo)}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">—</span>
+                                                    )}
                                                 </TableCell>
                                                 <TableCell className="border-l-2 border-border py-3 hover:bg-muted text-sm">
                                                     {actual.transaction ? (

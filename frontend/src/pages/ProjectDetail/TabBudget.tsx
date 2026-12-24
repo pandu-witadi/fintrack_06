@@ -35,7 +35,7 @@ interface SortableClusterItemProps {
     onAddBudget: (clusterId: string, cluster: Cluster) => void;
     onEditBudget: (budget: { id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
-    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => void;
+    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
 }
 
 const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange }: SortableClusterItemProps) => {
@@ -90,7 +90,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [isEditBudgetFormOpen, setIsEditBudgetFormOpen] = useState(false);
     const [editingBudget, setEditingBudget] = useState<{ id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] } | null>(null);
     const [isEditActualFormOpen, setIsEditActualFormOpen] = useState(false);
-    const [editingActual, setEditingActual] = useState<{ _id: string; title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget: string; cluster: string; project: string } | null>(null);
+    const [editingActual, setEditingActual] = useState<{ _id: string; title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null } | null>(null);
     void user; // Keep for potential future use
 
     const sensors = useSensors(
@@ -161,7 +161,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         setIsEditBudgetFormOpen(true);
     };
 
-    const handleEditActual = (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => {
+    const handleEditActual = (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => {
         const actualData = {
             _id: actual.id,
             title: actual.title,
@@ -173,7 +173,8 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
             exDate: actual.exDate,
             budget: actual.budget,
             cluster: actual.cluster,
-            project: actual.project
+            project: actual.project,
+            assignedTo: actual.assignedTo || null
         };
         setEditingActual(actualData);
         setIsEditActualFormOpen(true);

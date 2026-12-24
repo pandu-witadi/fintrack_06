@@ -1,0 +1,61 @@
+import { FastifyInstance, FastifyPluginOptions, FastifyReply } from "fastify";
+
+import { listAllActuals } from "../modules/list-by-project.js";
+
+const errorResponseSchema = {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+        error: { type: "string" },
+    },
+};
+
+const listResponseSchema = {
+    type: "array",
+    items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+            _id: { type: "string" },
+            title: { type: "string" },
+            type: { type: "string", enum: ["income", "expense"] },
+            amount: { type: "number" },
+            exDate: { type: "string", format: "date-time" },
+            budget: { type: "string" },
+            cluster: { type: "string" },
+            project: { type: "string" },
+            done: { type: "boolean" },
+            transaction: { type: ["string", "null"] },
+            assignedTo: { type: ["string", "null"] },
+        },
+    },
+};
+
+const listActualsRoutes = (
+    fastify: FastifyInstance,
+    _options: FastifyPluginOptions,
+    done: () => void,
+) => {
+    fastify.get(
+        "/api/actuals",
+        {
+            schema: {
+                response: {
+                    200: listResponseSchema,
+                    400: errorResponseSchema,
+                },
+            },
+        },
+        async (request, reply) => {
+            try {
+                const actuals = await listAllActuals();
+                return reply.code(200).send(actuals);
+            } catch (error) {
+                return reply.code(400).send({ error: (error as Error).message });
+            }
+        },
+    );
+    done();
+};
+
+export default listActualsRoutes;

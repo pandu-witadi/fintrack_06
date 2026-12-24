@@ -1,0 +1,14 @@
+import createActualRoutes from "./create.js";
+import createBatchActualRoutes from "./create-multiple.js";
+import deleteActualRoutes from "./delete.js";
+import listActualsRoutes from "./list.js";
+import updateActualRoutes from "./update.js";
+
+export default (fastify: any, options: any, done: any) => {
+    createActualRoutes(fastify, options, done);
+    createBatchActualRoutes(fastify, options, done);
+    deleteActualRoutes(fastify, options, done);
+    listActualsRoutes(fastify, options, done);
+    updateActualRoutes(fastify, options, done);
+    done();
+};

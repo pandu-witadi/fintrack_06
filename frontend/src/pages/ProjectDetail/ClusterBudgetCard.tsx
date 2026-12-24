@@ -43,6 +43,7 @@ import { useState, useEffect } from "react";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
 import { clusterService } from "@/services/cluster";
 import { cn } from "cn";
+import { userService, type User } from "@/services/user";
 
 interface ClusterBudgetCardProps {
     cluster: Cluster;
@@ -51,7 +52,7 @@ interface ClusterBudgetCardProps {
     onEdit?: (cluster: Cluster) => void;
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
     onEditBudget?: (budget: BudgetRow) => void;
-    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => void;
+    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
     // Drag handle props from SortableClusterItem
     setNodeRef?: (element: HTMLElement | null) => void;
@@ -61,17 +62,23 @@ interface ClusterBudgetCardProps {
     };
 }
 
-const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxChange, actual, actualIndex, actualsLength, onEditActual }: {
+const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxChange, actual, actualIndex, actualsLength, onEditActual, users }: {
     budget: BudgetRow;
     cluster: { id: string; _id: string; project: string; title: string; type: "income" | "expense" };
     isSelected?: boolean;
     onSelect?: (budget: BudgetRow) => void;
     onCheckboxChange?: (budgetId: string, checked: boolean) => void;
-    actual?: { id: string; title: string; amount: number; exDate: string };
+    actual?: { id: string; title: string; amount: number; exDate: string; assignedTo?: string | null };
     actualIndex: number;
     actualsLength: number;
-    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string }) => void;
+    onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
+    users: User[];
 }) => {
+    const getAssignedUsername = (assignedTo: string | null): string => {
+        if (!assignedTo) return "";
+        const user = users.find(u => u._id === assignedTo);
+        return user ? user.username : "";
+    };
     const {
         attributes,
         listeners,
@@ -165,13 +172,19 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
                                         exDate: actual.exDate,
                                         budget: budget.id,
                                         cluster: cluster.id,
-                                        project: cluster.project
+                                        project: cluster.project,
+                                        assignedTo: actual.assignedTo || null
                                     });
                                 }
                             }}
                         >
                             {actual.title}
                         </div>
+                        {actual.assignedTo && (
+                            <div className="mt-1 text-xs italic text-muted-foreground">
+                                {getAssignedUsername(actual.assignedTo)}
+                            </div>
+                        )}
                     </td>
                     <td className="text-right p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
                         {formatNumber(actual.amount)}
@@ -250,6 +263,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [budgetsLocal, setBudgetsLocal] = useState<BudgetRow[]>(budgets);
+    const [users, setUsers] = useState<User[]>([]);
 
     // Use drag props if provided (cluster-level drag)
     const clusterDragHandlers = dragAttributes || { attributes: {}, listeners: {} };
@@ -261,6 +275,18 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
     useEffect(() => {
         setBudgetsLocal(budgets);
     }, [budgets]);
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const usersData = await userService.fetchUsers();
+                setUsers(Array.isArray(usersData) ? usersData : (usersData.data || []));
+            } catch (error) {
+                console.error("Failed to fetch users:", error);
+            }
+        };
+        fetchUsers();
+    }, []);
 
     const toggleExpanded = () => {
         setIsExpanded(!isExpanded);
@@ -468,6 +494,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                                                             actualIndex={-1}
                                                             actualsLength={0}
                                                             onEditActual={onEditActual}
+                                                            users={users}
                                                         />
                                                     );
                                                 }
@@ -484,6 +511,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                                                         actualIndex={index}
                                                         actualsLength={actuals.length}
                                                         onEditActual={onEditActual}
+                                                        users={users}
                                                     />
                                                 ));
                                             })}
