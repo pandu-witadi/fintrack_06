@@ -304,6 +304,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                                     setIsSaveDisabled(false);
                                 }}
                                 onEditActual={handleEditActual}
+                                projectId={projectId}
                             />
                         ))}
                         {clusters.length === 0 && (

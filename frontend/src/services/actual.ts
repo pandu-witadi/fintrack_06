@@ -152,5 +152,16 @@ export const actualService = {
         } catch (error) {
             console.error('Failed to save order:', error);
         }
+    },
+
+    async cloneBudgetsToActual(budgetIds: string[], projectId: string, updatedBy: string): Promise<void> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ budgetIds, project: projectId, updatedBy }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to clone budgets to actual');
+        }
     }
 };

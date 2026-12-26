@@ -12,7 +12,8 @@ import {
     ChevronDown,
     ChevronUp,
     PlusIcon,
-    MoreHorizontal
+    MoreHorizontal,
+    Save
 } from "lucide-react";
 import {
     DndContext,
@@ -42,8 +43,10 @@ import { type Cluster, type BudgetRow } from "@/services/cluster";
 import { useState, useEffect } from "react";
 import { successToast, errorToast, confirmToast } from "@/lib/toast";
 import { clusterService } from "@/services/cluster";
+import { actualService } from "@/services/actual";
 import { cn } from "cn";
 import { userService, type User } from "@/services/user";
+import { useAuth } from "@/contexts/AuthProvider";
 
 interface ClusterBudgetCardProps {
     cluster: Cluster;
@@ -106,16 +109,17 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
                         actualIndex === 0 ? "" : "bg-muted/30"
                     )}
                 >
+                    {/* Shared budget cells that span across all actual rows */}
                     {actualIndex === 0 && (
                         <>
-                            <td className="p-1 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                            <td className="p-1 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5" rowSpan={actualsLength}>
                                 <div
                                     className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
                                     {...attributes}
                                     {...listeners}
                                 ></div>
                             </td>
-                            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5">
+                            <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5" rowSpan={actualsLength}>
                                 <input
                                     type="checkbox"
                                     checked={isSelected || false}
@@ -158,6 +162,7 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
                             </td>
                         </>
                     )}
+                    {/* Actual row cells - rendered for all actual rows */}
                     <td className="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5 pl-4 border-l-2 border-border">
                         <div
                             className="font-medium truncate cursor-pointer hover:text-primary transition-colors"
@@ -194,7 +199,7 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
                     </td>
                 </tr>
             ) : (
-                // Render budget-only row
+                // Render budget-only row (no actuals)
                 <tr
                     ref={setNodeRef}
                     style={style}
@@ -264,6 +269,16 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [budgetsLocal, setBudgetsLocal] = useState<BudgetRow[]>(budgets);
     const [users, setUsers] = useState<User[]>([]);
+    const { user } = useAuth();
+
+    const fetchClusters = async () => {
+        try {
+            const data = await clusterService.fetchBudgetData(cluster.project);
+            onBudgetsChange?.(data.clusters.find(c => c._id === cluster._id)?.budgets || []);
+        } catch (error) {
+            console.error("[TAB BUDGET] Failed to fetch clusters:", error);
+        }
+    };
 
     // Use drag props if provided (cluster-level drag)
     const clusterDragHandlers = dragAttributes || { attributes: {}, listeners: {} };
@@ -314,37 +329,62 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         }
     };
 
-    const handleDeleteSelected = async () => {
+    const handleBudgetSelected = async (action: 'delete' | 'clone') => {
         const selectedIds = Array.from(selectedBudgets);
         if (selectedIds.length === 0) return;
 
-        const budgetsWithActuals = budgets.filter(b => selectedBudgets.has(b.id) && b.arrActual && b.arrActual.length > 0);
-        const budgetsToDelete = budgets.filter(b => selectedBudgets.has(b.id) && (!b.arrActual || b.arrActual.length === 0));
+        if (action === 'delete') {
+            const budgetsWithActuals = budgets.filter(b => selectedBudgets.has(b.id) && b.arrActual && b.arrActual.length > 0);
+            const budgetsToDelete = budgets.filter(b => selectedBudgets.has(b.id) && (!b.arrActual || b.arrActual.length === 0));
 
-        if (budgetsWithActuals.length > 0) {
-            errorToast("Cannot delete", `${budgetsWithActuals.length} budget(s) have actual entries and cannot be deleted.`);
-            return;
-        }
+            if (budgetsWithActuals.length > 0) {
+                errorToast("Cannot delete", `${budgetsWithActuals.length} budget(s) have actual entries and cannot be deleted.`);
+                return;
+            }
 
-        if (budgetsToDelete.length === 0) return;
+            if (budgetsToDelete.length === 0) return;
 
-        const confirmed = await confirmToast(
-            "Delete selected budgets?",
-            `Are you sure you want to delete ${budgetsToDelete.length} budget item(s)?`
-        );
+            const confirmed = await confirmToast(
+                "Delete selected budgets?",
+                `Are you sure you want to delete ${budgetsToDelete.length} budget item(s)?`
+            );
 
-        if (!confirmed) return;
+            if (!confirmed) return;
 
-        try {
-            await clusterService.deleteBudgets(budgetsToDelete.map(b => b.id));
-            const remainingBudgets = budgets.filter(b => !selectedBudgets.has(b.id));
-            setSelectedBudgets(new Set());
-            onBudgetsChange?.(remainingBudgets);
-            successToast("Budgets deleted", `${budgetsToDelete.length} budget(s) removed`);
-        } catch (error) {
-            errorToast("Failed to delete budgets", "Please try again");
-        } finally {
-            setDropdownOpen(false);
+            try {
+                await clusterService.deleteBudgets(budgetsToDelete.map(b => b.id));
+                const remainingBudgets = budgets.filter(b => !selectedBudgets.has(b.id));
+                setSelectedBudgets(new Set());
+                onBudgetsChange?.(remainingBudgets);
+                successToast("Budgets deleted", `${budgetsToDelete.length} budget(s) removed`);
+            } catch (error) {
+                errorToast("Failed to delete budgets", "Please try again");
+            } finally {
+                setDropdownOpen(false);
+            }
+        } else if (action === 'clone') {
+            if (!user) {
+                errorToast("Clone failed", "User not authenticated");
+                return;
+            }
+
+            const confirmed = await confirmToast(
+                "Clone to actual?",
+                `Clone ${selectedIds.length} budget(s) to actual? This will create actual entries for each selected budget.`
+            );
+
+            if (!confirmed) return;
+
+            try {
+                await actualService.cloneBudgetsToActual(selectedIds, cluster.project, user._id);
+                await fetchClusters();
+                setSelectedBudgets(new Set());
+                successToast("Cloned to actual", `${selectedIds.length} budget(s) cloned to actual`);
+            } catch (error) {
+                errorToast("Failed to clone", "Please try again");
+            } finally {
+                setDropdownOpen(false);
+            }
         }
     };
 
@@ -414,14 +454,21 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                                 </Button>
                             }
                         />
-                        <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuItem
+                                onClick={() => handleBudgetSelected('clone')}
+                            >
+                                <Save className="h-4 w-4 mr-2" />
+                                Clone to actual
+                            </DropdownMenuItem>
                             <DropdownMenuItem
                                 className="text-destructive focus:text-destructive"
-                                onClick={handleDeleteSelected}
+                                onClick={() => handleBudgetSelected('delete')}
                             >
                                 <Trash2Icon className="h-4 w-4 mr-2" />
                                 Delete
                             </DropdownMenuItem>
+
                         </DropdownMenuContent>
                     </DropdownMenu>
                 )}
