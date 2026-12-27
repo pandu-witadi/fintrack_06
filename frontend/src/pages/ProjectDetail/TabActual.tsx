@@ -7,6 +7,7 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
 import { Button } from "@/components/ui/button";
+import { Save } from "lucide-react";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import {
     DropdownMenu,
@@ -14,9 +15,9 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "@/lib/toast";
+import { toast, successToast, errorToast } from "@/lib/toast";
 import { Input } from "@/components/ui/input";
-import { ArrowDownAZ, ArrowUpZA } from "lucide-react";
+
 import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from "@/components/ui/table";
 import { formatNumber, formatDate } from "@/utils/formatters";
 import { TypeBadge } from "@/components/TypeBadge";
@@ -24,13 +25,16 @@ import { DoneBadge } from "@/components/DoneBadge";
 import { actualService, type ActualItem } from "@/services/actual";
 import { EditActualForm } from "./EditActualForm";
 import { userService, type User } from "@/services/user";
+import { projectService, type Project } from "@/services/project";
 
 // Grab handle component for DnD: Renders a draggable handle icon for row reordering.
-function GrabHandle() {
+function GrabHandle({ attributes, listeners }: { attributes: any; listeners: any }) {
     return (
         <TableCell className="w-8 px-2 py-3 text-left hover:bg-muted">
             <div
                 className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
+                {...attributes}
+                {...listeners}
             ></div>
         </TableCell>
     );
@@ -72,30 +76,50 @@ export function TabActual({ projectId }: TabActualProps) {
 
     // Selected items state
     const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>());
+    
+    // Project data for arrActual ordering
+    const [project, setProject] = useState<Project | null>(null);
+    
+    // Save position state
+    const [isSaveDisabled, setIsSaveDisabled] = useState(true);
 
     // Filter state
     const [searchNameTerm, setSearchNameTerm] = useState("");
     const [searchTagTerm, setSearchTagTerm] = useState("");
     const [dateFilter, setDateFilter] = useState<string>("");
-    const [sortDirection, setSortDirection] = useState<"none" | "asc" | "desc">("desc");
 
     // Users for assignedTo display
     const [users, setUsers] = useState<User[]>([]);
     const [usersLoaded, setUsersLoaded] = useState(false);
 
-    // Load actual data: Fetches actual items and users, sets loading state on error.
+    // Load actual data: Fetches actual items, project data, and users. Sets loading state on error.
     const loadData = async () => {
         try {
-            const actualsWithInfo = await actualService.fetchActualsWithBudget(projectId);
-            setActuals(actualsWithInfo);
+            const [actualsWithInfo, projectData] = await Promise.all([
+                actualService.fetchActualsWithBudget(projectId),
+                projectService.fetchProjectById(projectId)
+            ]);
+            setProject(projectData);
+            // Sort actuals by project.arrActual order, keeping unassigned ones at the end
+            const actualsSorted = actualsWithInfo.sort((a, b) => {
+                const indexA = projectData.arrActual.indexOf(a._id);
+                const indexB = projectData.arrActual.indexOf(b._id);
+                if (indexA === -1 && indexB === -1) return 0;
+                if (indexA === -1) return 1;
+                if (indexB === -1) return -1;
+                return indexA - indexB;
+            });
+            setActuals(actualsSorted);
             if (!usersLoaded) {
                 const usersData = await userService.fetchUsers();
                 setUsers(Array.isArray(usersData) ? usersData : ((usersData as any).data || []));
                 setUsersLoaded(true);
             }
+            setIsSaveDisabled(true);
         } catch (error: any) {
             console.error("Failed to load actuals:", error);
             setActuals([]);
+            setProject(null);
         } finally {
             setIsLoading(false);
         }
@@ -195,8 +219,20 @@ export function TabActual({ projectId }: TabActualProps) {
         setEditingActual(null);
         loadData();
     };
+    
+    // Save position: Updates project.arrActual with current actual order.
+    const handleSavePosition = async () => {
+        try {
+            await projectService.updateProject(projectId, { arrActual: actuals.map(a => a._id) });
+            successToast("Position saved", "Actual order has been saved");
+            setIsSaveDisabled(true);
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.error || "Failed to save position";
+            errorToast("Failed to save", errorMessage);
+        }
+    };
 
-    // Apply filters: Filters actuals by name, tags, date, then sorts by exDate in specified direction.
+    // Apply filters: Filters actuals by name, tags, date. Does NOT sort - uses project.arrActual order.
     const filteredActuals = actuals
         .filter((a) => {
             // Search by name
@@ -220,18 +256,9 @@ export function TabActual({ projectId }: TabActualProps) {
                 }
             }
             return true;
-        })
-        .sort((a, b) => {
-            if (sortDirection === "asc") {
-                return new Date(a.exDate).getTime() - new Date(b.exDate).getTime();
-            }
-            if (sortDirection === "desc") {
-                return new Date(b.exDate).getTime() - new Date(a.exDate).getTime();
-            }
-            return 0;
         });
 
-    // Drag and drop handlers: Reorders actuals in state and saves the new order to the project.
+    // Drag and drop handlers: Reorders actuals in state only. Save on explicit "Save Position" click.
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
         if (!over || active.id === over.id) return;
@@ -245,9 +272,9 @@ export function TabActual({ projectId }: TabActualProps) {
         const [removed] = newActuals.splice(activeIndex, 1);
         newActuals.splice(overIndex, 0, removed);
         setActuals(newActuals);
-
-        // Save order to project
-        actualService.updateActualOrder(projectId, newActuals.map(a => a._id));
+        
+        // Mark that changes need to be saved
+        setIsSaveDisabled(false);
     };
 
     // Calculate totals from selected actuals: Computes income, expense, and net totals for selected items.
@@ -291,6 +318,15 @@ export function TabActual({ projectId }: TabActualProps) {
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         )}
+                        <Button
+                            variant="default"
+                            size="sm"
+                            disabled={isSaveDisabled}
+                            onClick={handleSavePosition}
+                            className="ml-2"
+                        >
+                            <Save className="h-4 w-4" /> Save Position
+                        </Button>
                         <div className="flex flex-wrap items-center gap-3">
                             <Input
                                 placeholder="Name"
@@ -311,22 +347,6 @@ export function TabActual({ projectId }: TabActualProps) {
                                     onChange={(e) => setDateFilter(e.target.value)}
                                     className="h-8 w-32"
                                 />
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setSortDirection(sortDirection === "asc" ? "none" : "asc")}
-                                    className="h-8 w-9 p-0"
-                                >
-                                    <ArrowDownAZ className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setSortDirection(sortDirection === "desc" ? "none" : "desc")}
-                                    className="h-8 w-9 p-0"
-                                >
-                                    <ArrowUpZA className="h-4 w-4" />
-                                </Button>
                             </div>
                             <div className="ml-auto flex items-center gap-4 text-sm">
                                 <div className="text-green-600">
