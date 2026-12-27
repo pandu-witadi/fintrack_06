@@ -4,6 +4,7 @@ import deleteActualRoutes from "./delete.js";
 import listActualsRoutes from "./list.js";
 import updateActualRoutes from "./update.js";
 
+/** Registers all actual API routes (create, create-batch, delete, list, update). Called by app.ts to add actual endpoints. */
 export default (fastify: any, options: any, done: any) => {
     createActualRoutes(fastify, options, done);
     createBatchActualRoutes(fastify, options, done);

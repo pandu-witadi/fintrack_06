@@ -77,6 +77,7 @@ const errorResponseSchema = {
     },
 };
 
+/** GET /api/users/:id - Retrieves a user by ID including bankInfo and deposit arrays. Serializes ObjectIds and Dates for response. Returns 200 with user data or 404 if not found. */
 const getUserByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

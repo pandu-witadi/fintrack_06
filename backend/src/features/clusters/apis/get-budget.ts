@@ -71,6 +71,7 @@ const errorResponseSchema = {
     },
 };
 
+/** GET /api/projects/:id/budget-data - Fetches budget data for a project including all clusters and their budgets. Returns 200 with budget data or 404 if project not found. */
 const getBudgetDataRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

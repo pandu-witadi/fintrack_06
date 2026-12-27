@@ -17,6 +17,7 @@ export interface ListProjectsQuery {
     sortOrder?: SortOrder;
 }
 
+/** Lists projects with filtering, pagination, and sorting. Filters by active, done, typ, code/title, year, tags. Returns data array and total count. */
 export async function listAllProjects(query: ListProjectsQuery = {}) {
     const filter: Record<string, unknown> = {};
     if (query.active !== undefined) filter.active = query.active;

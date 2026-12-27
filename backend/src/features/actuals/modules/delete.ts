@@ -7,6 +7,7 @@ export interface DeleteActualInput {
     actualId: string;
 }
 
+/** Deletes an actual entry by ID. Removes actual ID from budget.arrActual and project.arrActual, then hard deletes the actual document. Throws error for invalid ID or non-existent actual. */
 export async function deleteActual(input: DeleteActualInput) {
     const { actualId } = input;
 

@@ -69,6 +69,10 @@ export const AddClusterModal = ({ isOpen, onClose, onSuccess, projectId }: AddCl
         }
     }
 
+    const handleCancel = () => {
+        handleClose(false)
+    }
+
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
             <DialogContent className="max-w-md">
@@ -112,7 +116,7 @@ export const AddClusterModal = ({ isOpen, onClose, onSuccess, projectId }: AddCl
                     </div>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={handleClose}>
+                    <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
                     <Button onClick={handleAddCluster} disabled={loading || !title}>

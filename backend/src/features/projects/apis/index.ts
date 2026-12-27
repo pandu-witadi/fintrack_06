@@ -7,6 +7,7 @@ import createProjectRoutes from "./create.js";
 import updateProjectByIdRoutes from "./update.js";
 import deleteProjectByIdRoutes from "./delete.js";
 
+/** Registers all project API routes (list, get, get-info, create, update, delete). Called by app.ts to add project endpoints. */
 const apisRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

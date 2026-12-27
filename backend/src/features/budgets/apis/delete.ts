@@ -25,6 +25,7 @@ const deleteBudgetsSchema = {
     },
 };
 
+/** DELETE /api/budgets - Deletes budgets by IDs. Validates no budgets have actuals linked. Returns 200 with deleted status or 404 if no budgets found. */
 const deleteBudgetsRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

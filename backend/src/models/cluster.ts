@@ -1,12 +1,12 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
 
 export interface ClusterDoc extends Document {
     title: string;
     tags: string[];
     type: 'income' | 'expense';
-    project: Schema.Types.ObjectId;
-    arrBudget: Schema.Types.ObjectId[];
-    updatedBy: Schema.Types.ObjectId;
+    project: Types.ObjectId;
+    arrBudget: Types.ObjectId[];
+    updatedBy: Types.ObjectId;
     createdAt: Date;
 }
 

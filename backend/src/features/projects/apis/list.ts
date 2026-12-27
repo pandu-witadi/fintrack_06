@@ -88,6 +88,7 @@ const listResponseSchema = {
     },
 };
 
+/** GET /api/projects - Lists projects with filtering, pagination, and sorting. Supports filtering by active, done, typ, code, title, year, tags. Returns paginated response. */
 const listProjectsRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

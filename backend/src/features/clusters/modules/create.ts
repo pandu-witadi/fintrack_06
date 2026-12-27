@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { Cluster } from "../../../models/cluster.js";
 import { Project } from "../../../models/project.js";
 
@@ -11,6 +11,7 @@ export interface CreateClusterInput {
     updatedBy: string;
 }
 
+/** Creates a new cluster within a project. Saves cluster and adds its ID to project.arrCluster array. */
 export async function createCluster(input: CreateClusterInput) {
     // First, find the project to see its current arrCluster
     const projectBefore = await Project.findById(input.project);

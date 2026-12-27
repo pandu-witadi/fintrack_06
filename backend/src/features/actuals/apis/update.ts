@@ -18,6 +18,7 @@ const updateResponseSchema = {
     },
 };
 
+/** PATCH /api/actuals/:id - Updates an actual entry by ID with partial data. Returns 200 with {updated: true} or 400 on error. */
 const updateActualRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

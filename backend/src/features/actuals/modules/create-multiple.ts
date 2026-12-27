@@ -9,6 +9,7 @@ export interface CloneBudgetsToActualsInput {
     updatedBy: string;
 }
 
+/** Clones multiple budgets to actuals in a single project. Validates all budgets exist and belong to project, creates actuals, then updates each budget.arrActual with its corresponding actual ID, and project.arrActual with all actual IDs. */
 export async function cloneBudgetsToActuals(input: CloneBudgetsToActualsInput) {
     const { budgetIds, project, updatedBy } = input;
 
@@ -30,7 +31,7 @@ export async function cloneBudgetsToActuals(input: CloneBudgetsToActualsInput) {
 
     // Create actuals and collect IDs
     const actualIds: string[] = [];
-    const budgetIdsToUpdate: string[] = [];
+    const budgetActualPairs: { budgetId: string; actualId: string }[] = [];
 
     for (const budget of budgets) {
         const actual = new Actual({
@@ -50,17 +51,21 @@ export async function cloneBudgetsToActuals(input: CloneBudgetsToActualsInput) {
             updatedBy: updatedBy,
         });
         await actual.save();
-        actualIds.push(String(actual._id));
-        budgetIdsToUpdate.push(String(budget._id));
+        const actualId = String(actual._id);
+        actualIds.push(actualId);
+        budgetActualPairs.push({ budgetId: String(budget._id), actualId });
     }
 
-    // Update all budget.arrActual arrays
-    await Budget.updateMany(
-        { _id: { $in: budgetIdsToUpdate } },
-        { $push: { arrActual: { $each: actualIds } } }
-    );
+    // Update each budget.arrActual with its corresponding actual ID
+    const budgetUpdates = budgetActualPairs.map(pair => ({
+        updateOne: {
+            filter: { _id: pair.budgetId },
+            update: { $push: { arrActual: pair.actualId } }
+        }
+    }));
+    await Budget.bulkWrite(budgetUpdates);
 
-    // Update project.arrActual once
+    // Update project.arrActual once with all actual IDs
     await Project.findByIdAndUpdate(project, {
         $push: { arrActual: { $each: actualIds } },
     });

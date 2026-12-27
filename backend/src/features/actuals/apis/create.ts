@@ -28,6 +28,7 @@ const errorResponseSchema = {
     },
 };
 
+/** Validates if error is a Mongoose ValidationError. Returns true if error has name "ValidationError". */
 function isValidationError(error: unknown): boolean {
     return (
         typeof error === "object" &&
@@ -37,6 +38,7 @@ function isValidationError(error: unknown): boolean {
     );
 }
 
+/** Sends write error response. Handles ValidationError (400) and generic errors (rethrows). */
 function sendWriteError(error: unknown, reply: FastifyReply) {
     if (isValidationError(error)) {
         const message =
@@ -46,6 +48,7 @@ function sendWriteError(error: unknown, reply: FastifyReply) {
     throw error;
 }
 
+/** POST /api/actuals - Clones a budget to an actual entry. Creates actual document, updates budget.arrActual and project.arrActual. Returns 201 with actual data or 400 on error. */
 const createActualRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

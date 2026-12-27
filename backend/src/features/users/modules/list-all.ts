@@ -13,6 +13,7 @@ export interface ListUsersQuery {
     sortOrder?: SortOrder;
 }
 
+/** Lists users with optional filtering by role/type/username and pagination/sorting. Excludes password field. Returns data array and total count. */
 export async function listAllUsers(query: ListUsersQuery = {}) {
     const filter: Record<string, unknown> = {};
     if (query.role) filter.role = query.role;

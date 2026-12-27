@@ -112,6 +112,7 @@ const errorResponseSchema = {
     },
 };
 
+/** Sends write error response. Handles duplicate key error (409), ValidationError (400), and generic errors (rethrows). */
 function sendWriteError(error: unknown, reply: FastifyReply) {
     const hasErrorCode = (
         typeof error === "object" &&
@@ -135,6 +136,7 @@ function sendWriteError(error: unknown, reply: FastifyReply) {
     throw error;
 }
 
+/** Calculates deposit total by summing positive entries and subtracting negative entries. */
 function calculateDepositTotal(detail: any[]): number {
     let total = 0;
     if (detail) {
@@ -150,6 +152,7 @@ function calculateDepositTotal(detail: any[]): number {
     return total;
 }
 
+/** Serializes user response with calculated deposit total and formatted deposit details. */
 function mapUserResponse(user: any) {
     return {
         _id: user._id,

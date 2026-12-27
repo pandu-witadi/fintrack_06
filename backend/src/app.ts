@@ -16,6 +16,7 @@ import clustersRoutes from './features/clusters/apis/index.js';
 import budgetsRoutes from './features/budgets/apis/index.js';
 import actualsRoutes from './features/actuals/apis/index.js';
 
+/** Connects to MongoDB with 10-second timeout. Called on app initialization. */
 const connectDatabase = async (): Promise<void> => {
     await mongoose.connect(config.MONGODB_URI, {
         serverSelectionTimeoutMS: 10000,
@@ -23,6 +24,7 @@ const connectDatabase = async (): Promise<void> => {
 };
 
 
+/** Main Fastify app setup. Registers CORS, all API routes, static file serving for uploads and client dist. Configures 404 handler for client-side routing. */
 const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => {
     await connectDatabase();
 

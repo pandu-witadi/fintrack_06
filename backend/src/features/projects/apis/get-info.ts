@@ -72,6 +72,7 @@ const errorResponseSchema = {
     },
 };
 
+/** GET /api/projects/:id/info - Retrieves simplified project info (excludes arr arrays). Formats dates to YYYY-MM-DD. Returns 200 with project data or 404 if not found. */
 const getProjectInfoByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

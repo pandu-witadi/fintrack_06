@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
 
 export interface ActualDoc extends Document {
     title: string;
@@ -7,14 +7,14 @@ export interface ActualDoc extends Document {
     active: boolean;
     type: 'income' | 'expense';
     amount: number;
-    project: Schema.Types.ObjectId;
-    cluster: Schema.Types.ObjectId;
-    budget: Schema.Types.ObjectId;
-    transaction: Schema.Types.ObjectId | null;
+    project: Types.ObjectId;
+    cluster: Types.ObjectId;
+    budget: Types.ObjectId;
+    transaction: Types.ObjectId | null;
     exDate: Date;
-    assignedTo: Schema.Types.ObjectId | null;
+    assignedTo: Types.ObjectId | null;
     updatedAt: Date;
-    updatedBy: Schema.Types.ObjectId;
+    updatedBy: Types.ObjectId;
     createdAt: Date;
     done?: boolean;
 }

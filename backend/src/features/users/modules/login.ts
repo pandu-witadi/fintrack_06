@@ -19,6 +19,7 @@ export interface LoginOutput {
     };
 }
 
+/** Authenticates user credentials and returns a JWT token. Validates email/password against database, updates lastAccess, and returns user object without password. Returns null for invalid credentials. */
 export async function loginUser(input: LoginInput): Promise<LoginOutput | null> {
     const user = await User.findOne({ email: input.email.trim().toLowerCase() })
         .select("+password username role _id");

@@ -13,6 +13,7 @@ export interface UpdateActualInput {
     updatedBy?: string;
 }
 
+/** Updates an actual entry by ID with partial data. Only includes defined fields in the update. Throws error if actual not found. */
 export async function updateActual(input: { actualId: string; data: UpdateActualInput }) {
     const { actualId, data } = input;
 

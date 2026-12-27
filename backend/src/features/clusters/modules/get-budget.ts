@@ -23,6 +23,7 @@ export interface BudgetData {
     clusters: BudgetCluster[];
 }
 
+/** Fetches budget data for a project including all clusters, budgets, and their associated actuals. Returns project info and clusters with budgets array populated. Returns null for invalid project ID. */
 export async function getBudgetDataByProjectId(projectId: string): Promise<BudgetData | null> {
     if (!mongoose.isValidObjectId(projectId)) return null;
 

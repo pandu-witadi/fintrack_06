@@ -19,6 +19,7 @@ export interface CreateProjectInput {
     updatedBy: string;
 }
 
+/** Creates a new project document with all project properties including finance, tags, dates, and arrays. Saves to database and returns saved project. */
 export async function createProject(input: CreateProjectInput) {
     const project = new Project(input);
     await project.save();

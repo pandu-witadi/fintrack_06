@@ -90,6 +90,7 @@ const errorResponseSchema = {
     },
 };
 
+/** Checks if error is a Mongoose duplicate key error (code 11000). */
 function hasErrorCode(error: unknown, code: number): boolean {
     return (
         typeof error === "object" &&
@@ -99,6 +100,7 @@ function hasErrorCode(error: unknown, code: number): boolean {
     );
 }
 
+/** Validates if error is a Mongoose ValidationError. Returns true if error has name "ValidationError". */
 function isValidationError(error: unknown): boolean {
     return (
         typeof error === "object" &&
@@ -108,6 +110,7 @@ function isValidationError(error: unknown): boolean {
     );
 }
 
+/** Sends write error response. Handles duplicate key error (409), ValidationError (400), and generic errors (rethrows). */
 function sendWriteError(error: unknown, reply: FastifyReply) {
     if (hasErrorCode(error, 11000)) {
         return reply.code(409).send({ error: "Project code already exists" });
@@ -120,6 +123,7 @@ function sendWriteError(error: unknown, reply: FastifyReply) {
     throw error;
 }
 
+/** POST /api/projects - Creates a new project with finance info, tags, dates. Returns 201 with project data or 409/400 on error. */
 const createProjectRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
 
 export interface BudgetDoc extends Document {
     title: string;
@@ -7,11 +7,11 @@ export interface BudgetDoc extends Document {
     done: boolean;
     type: 'income' | 'expense';
     amount: number;
-    project: Schema.Types.ObjectId;
-    cluster: Schema.Types.ObjectId;
-    arrActual: Schema.Types.ObjectId[];
+    project: Types.ObjectId;
+    cluster: Types.ObjectId;
+    arrActual: Types.ObjectId[];
     updatedAt: Date;
-    updatedBy: Schema.Types.ObjectId;
+    updatedBy: Types.ObjectId;
     createdAt: Date;
 }
 

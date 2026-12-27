@@ -80,6 +80,10 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
         }
     }
 
+    const handleCancel = () => {
+        handleClose(false)
+    }
+
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
             <DialogContent className="max-w-md">
@@ -147,7 +151,7 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                     </div>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={handleClose}>
+                    <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
                     <Button onClick={handleEditCluster} disabled={loading || !title}>

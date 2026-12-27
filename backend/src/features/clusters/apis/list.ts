@@ -41,6 +41,7 @@ const errorResponseSchema = {
     },
 };
 
+/** GET /api/projects/:id/clusters - Lists all clusters for a project sorted by project.arrCluster order. Returns 200 with array of clusters. */
 const listClustersByProjectRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

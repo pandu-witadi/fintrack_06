@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
 
 export interface ProjectDoc extends Document {
     code: string;
@@ -10,12 +10,12 @@ export interface ProjectDoc extends Document {
     tags: string[];
     stDate: Date;
     endDate: Date;
-    arrHeader: Schema.Types.ObjectId[];
-    arrBudget: Schema.Types.ObjectId[];
-    arrActual: Schema.Types.ObjectId[];
-    arrTransaction: Schema.Types.ObjectId[];
+    arrHeader: Types.ObjectId[];
+    arrBudget: Types.ObjectId[];
+    arrActual: Types.ObjectId[];
+    arrTransaction: Types.ObjectId[];
     arrPicture?: string[];
-    arrCluster: Schema.Types.ObjectId[];
+    arrCluster: Types.ObjectId[];
     finance?: {
         budget: {
             income: number;
@@ -30,7 +30,7 @@ export interface ProjectDoc extends Document {
             expense: number;
         };
     };
-    updatedBy: Schema.Types.ObjectId;
+    updatedBy: Types.ObjectId;
     lastAccess?: Date;
 }
 

@@ -65,9 +65,10 @@ interface ClusterBudgetCardProps {
     };
 }
 
+// SortableBudgetRow: Renders a budget or actual row with drag-handle support, handles budget headers spanning multiple actual rows.
 const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxChange, actual, actualIndex, actualsLength, onEditActual, users }: {
     budget: BudgetRow;
-    cluster: { id: string; _id: string; project: string; title: string; type: "income" | "expense" };
+    cluster: Cluster;
     isSelected?: boolean;
     onSelect?: (budget: BudgetRow) => void;
     onCheckboxChange?: (budgetId: string, checked: boolean) => void;
@@ -77,6 +78,7 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
     onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
     users: User[];
 }) => {
+    // Get assigned username: Returns the username for a given user ID, or empty string if not found.
     const getAssignedUsername = (assignedTo: string | null): string => {
         if (!assignedTo) return "";
         const user = users.find(u => u._id === assignedTo);
@@ -176,7 +178,7 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
                                         amount: actual.amount,
                                         exDate: actual.exDate,
                                         budget: budget.id,
-                                        cluster: cluster.id,
+                                        cluster: cluster._id,
                                         project: cluster.project,
                                         assignedTo: actual.assignedTo || null
                                     });
@@ -263,7 +265,8 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
     );
 };
 
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange, setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
+// ClusterBudgetCard: Displays a cluster with its budgets and actuals, handles budget sorting, selection, clone/delete actions.
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange, setNodeRef: _setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -271,6 +274,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
     const [users, setUsers] = useState<User[]>([]);
     const { user } = useAuth();
 
+    // Fetch clusters: Reloads budget data from API and notifies parent of budget changes via callback.
     const fetchClusters = async () => {
         try {
             const data = await clusterService.fetchBudgetData(cluster.project);
@@ -295,7 +299,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         const fetchUsers = async () => {
             try {
                 const usersData = await userService.fetchUsers();
-                setUsers(Array.isArray(usersData) ? usersData : (usersData.data || []));
+                setUsers(Array.isArray(usersData) ? usersData : (usersData && (usersData as any).data) || []);
             } catch (error) {
                 console.error("Failed to fetch users:", error);
             }
@@ -303,14 +307,17 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         fetchUsers();
     }, []);
 
+    // Toggle expanded state: Expands or collapses the cluster card to show/hide budget rows.
     const toggleExpanded = () => {
         setIsExpanded(!isExpanded);
     };
 
+    // Handle budget selection: Triggers parent callback for editing a selected budget.
     const handleBudgetSelect = (budget: BudgetRow) => {
         onEditBudget?.(budget);
     };
 
+    // Handle checkbox change: Updates the set of selected budget IDs.
     const handleCheckboxChange = (budgetId: string, checked: boolean) => {
         const newSelected = new Set(selectedBudgets);
         if (checked) {
@@ -321,6 +328,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         setSelectedBudgets(newSelected);
     };
 
+    // Handle header checkbox change: Selects or clears all budgets in the cluster.
     const handleHeaderCheckboxChange = (checked: boolean) => {
         if (checked) {
             setSelectedBudgets(new Set(budgets.map(b => b.id)));
@@ -329,6 +337,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
         }
     };
 
+    // Handle budget selected action (delete/clone): Validates no actuals attached for delete, clones selected budgets to actual entries.
     const handleBudgetSelected = async (action: 'delete' | 'clone') => {
         const selectedIds = Array.from(selectedBudgets);
         if (selectedIds.length === 0) return;
@@ -392,6 +401,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
 
     const canShowMenu = selectedBudgets.size > 0;
 
+    // Budgets dragged and dropped: Reorders budgets locally and notifies parent of changes.
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
         if (!over) return;

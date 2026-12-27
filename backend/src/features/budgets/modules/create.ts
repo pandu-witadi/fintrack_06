@@ -1,9 +1,10 @@
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { Budget } from "../../../models/budget.js";
 import { Cluster } from "../../../models/cluster.js";
 import { Project } from "../../../models/project.js";
 import type { BudgetDoc } from "../../../models/budget.js";
 
+/** Creates a new budget for a cluster within a project. Validates cluster ownership, then saves budget and updates cluster.arrBudget and project.arrBudget with the new budget ID. Throws errors for invalid IDs or cluster-project mismatch. */
 export async function createBudget(data: {
     title: string;
     type: "income" | "expense";
@@ -38,38 +39,37 @@ export async function createBudget(data: {
         throw new Error("Cluster does not belong to project");
     }
 
+    const clusterId = new Types.ObjectId(cluster);
+    const projectId = new Types.ObjectId(project);
+    const updatedById = new Types.ObjectId(updatedBy);
+
     // Create budget
-    const budgetData: Omit<BudgetDoc, "_id" | "updatedAt" | "createdAt"> & {
-        project: mongoose.Types.ObjectId;
-        updatedBy: mongoose.Types.ObjectId;
-    } = {
+    const budgetData: Partial<BudgetDoc> = {
         title,
         note: "",
         tags: tags || [],
         done: false,
         type,
         amount,
-        project: new mongoose.Types.ObjectId(project),
+        project: projectId,
+        cluster: clusterId,
         arrActual: [],
-        updatedBy: new mongoose.Types.ObjectId(updatedBy),
+        updatedBy: updatedById,
     };
 
     // Use mongoose directly create and get returned document
-    const budget = new Budget({
-        ...budgetData,
-        cluster: new mongoose.Types.ObjectId(cluster),
-    });
+    const budget = new Budget(budgetData);
     await budget.save();
 
     // Add budget ID to cluster.arrBudget
     await Cluster.findByIdAndUpdate(cluster, {
-        $push: { arrBudget: budget._id },
+        $push: { arrBudget: (budget._id as Types.ObjectId).toString() },
     });
 
     // Add budget ID to project.arrBudget (if exists in project model)
     await Project.findByIdAndUpdate(project, {
-        $push: { arrBudget: budget._id },
+        $push: { arrBudget: (budget._id as Types.ObjectId).toString() },
     });
 
-    return { id: budget._id.toString() };
+    return { id: (budget._id as Types.ObjectId).toString() };
 }

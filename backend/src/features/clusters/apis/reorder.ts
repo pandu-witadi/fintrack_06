@@ -46,6 +46,7 @@ const errorResponseSchema = {
     },
 };
 
+/** PATCH /api/projects/:id/clusters/order - Reorders clusters within a project. Validates all clusters belong to project. Returns 200 with updated project or 400/404 on error. */
 const reorderClustersRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

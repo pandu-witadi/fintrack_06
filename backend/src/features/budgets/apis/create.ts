@@ -34,6 +34,7 @@ const errorResponseSchema = {
     },
 };
 
+/** POST /api/budgets - Creates a new budget by calling createBudget module. Returns 201 on success or 400 with error message. */
 const createBudgetRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

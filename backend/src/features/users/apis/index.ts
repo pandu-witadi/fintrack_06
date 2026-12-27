@@ -9,6 +9,7 @@ import loginUserRoutes from "./login.js";
 import depositRoutes from "./deposit.js";
 import bankEntryRoutes from "./bank-entry.js";
 
+/** Registers all user API routes (list, get, create, update, delete, login, deposit, bank-entry). Called by app.ts to add user endpoints. */
 const apisRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

@@ -3,6 +3,7 @@ import { Budget } from "../../../models/budget.js";
 import { Cluster } from "../../../models/cluster.js";
 import { Project } from "../../../models/project.js";
 
+/** Deletes budgets by IDs after verifying none have actuals linked. Updates cluster.arrBudget and project.arrBudget to remove budget references. Returns false for invalid IDs or non-empty budgets. */
 export async function deleteBudgetsByIds(ids: string[]) {
     const validIds = ids.filter(id => mongoose.isValidObjectId(id));
     if (validIds.length === 0) return false;

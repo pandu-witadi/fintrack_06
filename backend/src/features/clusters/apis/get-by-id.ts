@@ -25,6 +25,7 @@ const clusterResponseSchema = {
     },
 };
 
+/** GET /api/clusters/:id - Retrieves a cluster by ID. Returns 200 with cluster data or 404 if not found. */
 const getClusterByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,
@@ -49,7 +50,8 @@ const getClusterByIdRoutes = (
         },
         async (request, reply) => {
             try {
-                const cluster = await getClusterById(request.params.id);
+                const params = request.params as { id: string };
+                const cluster = await getClusterById(params.id);
                 return reply.code(200).send(cluster);
             } catch (error: any) {
                 return reply.code(404).send({ error: error.message });

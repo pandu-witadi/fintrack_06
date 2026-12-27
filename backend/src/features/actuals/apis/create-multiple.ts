@@ -19,6 +19,7 @@ const batchResponseSchema = {
     },
 };
 
+/** POST /api/actuals/batch - Clones multiple budgets to actuals in one project. Updates all budget.arrActual and project.arrActual arrays at once. Returns 201 with created count and IDs. */
 const createBatchActualRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

@@ -3,7 +3,7 @@ import * as React from "react";
 import { Link } from "react-router-dom";
 import { DndContext } from "@dnd-kit/core";
 import type { DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import { actualService, type ActualItem } from "@/services/actual";
 import { EditActualForm } from "./EditActualForm";
 import { userService, type User } from "@/services/user";
 
-// Grab handle component for DnD
+// Grab handle component for DnD: Renders a draggable handle icon for row reordering.
 function GrabHandle() {
     return (
         <TableCell className="w-8 px-2 py-3 text-left hover:bg-muted">
@@ -36,7 +36,7 @@ function GrabHandle() {
     );
 }
 
-// Sortable row component for DnD
+// Sortable row component for DnD: Wraps a table row with drag-and-drop functionality using dnd-kit.
 function ActualSortableRow({ id, children, disabled }: { id: string; children: React.ReactNode; disabled?: boolean }) {
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id, disabled });
 
@@ -47,7 +47,7 @@ function ActualSortableRow({ id, children, disabled }: { id: string; children: R
 
     const grabHandleCell = React.Children.map(children, (child) => {
         if (React.isValidElement(child) && child.type === GrabHandle) {
-            return cloneElement(child, { attributes, listeners });
+            return cloneElement(child as React.ReactElement<any>, { attributes, listeners } as any);
         }
         return child;
     });
@@ -63,6 +63,7 @@ interface TabActualProps {
     projectId: string;
 }
 
+// TabActual component: Displays and manages actual budget items with sorting, filtering, selection, and CRUD operations.
 export function TabActual({ projectId }: TabActualProps) {
     const [actuals, setActuals] = useState<ActualItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -82,14 +83,14 @@ export function TabActual({ projectId }: TabActualProps) {
     const [users, setUsers] = useState<User[]>([]);
     const [usersLoaded, setUsersLoaded] = useState(false);
 
-    // Load actual data
+    // Load actual data: Fetches actual items and users, sets loading state on error.
     const loadData = async () => {
         try {
             const actualsWithInfo = await actualService.fetchActualsWithBudget(projectId);
             setActuals(actualsWithInfo);
             if (!usersLoaded) {
                 const usersData = await userService.fetchUsers();
-                setUsers(Array.isArray(usersData) ? usersData : (usersData.data || []));
+                setUsers(Array.isArray(usersData) ? usersData : ((usersData as any).data || []));
                 setUsersLoaded(true);
             }
         } catch (error: any) {
@@ -106,21 +107,21 @@ export function TabActual({ projectId }: TabActualProps) {
         }
     }, [projectId]);
 
-    // Helper to get assigned user's username
+    // Helper to get assigned user's username: Returns the username for a given user ID, or "—" if not found.
     const getAssignedUsername = (assignedTo: string | null): string => {
         if (!assignedTo) return "—";
         const user = users.find(u => u._id === assignedTo);
         return user ? user.username : "—";
     };
 
-    // Toggle single actual selection
+    // Toggle single actual selection: Adds or removes an actual ID from the selected set.
     const toggleSelectActual = (actualId: string) => {
         const newSet = new Set(selectedActualIds);
         newSet.has(actualId) ? newSet.delete(actualId) : newSet.add(actualId);
         setSelectedActualIds(newSet);
     };
 
-    // Toggle select all filtered actuals
+    // Toggle select all filtered actuals: Selects all filtered items or clears selection if all are already selected.
     const toggleSelectAll = () => {
         if (selectedActualIds.size === filteredActuals.length) {
             setSelectedActualIds(new Set<string>());
@@ -129,46 +130,15 @@ export function TabActual({ projectId }: TabActualProps) {
         }
     };
 
-    // Delete a single actual
-    const handleDeleteActual = async (actualId: string) => {
-        const actual = actuals.find(a => a._id === actualId);
-        if (actual && actual.transaction) {
-            toast({
-                title: "Cannot delete",
-                description: "Cannot delete actual: a transaction is connected to it. Remove the transaction connection first.",
-                variant: "destructive",
-            });
-            return;
-        }
+    
 
-        if (!window.confirm("Delete this actual item?")) {
-            return;
-        }
-
-        try {
-            await actualService.deleteActual(actualId);
-            toast({
-                title: "Success",
-                description: "Actual deleted successfully",
-            });
-            loadData();
-        } catch (error: any) {
-            const errorMessage = error?.response?.data?.error || "Failed to delete actual";
-            toast({
-                title: "Error",
-                description: errorMessage,
-                variant: "destructive",
-            });
-        }
-    };
-
-    // Delete selected actuals
+    // Delete selected actuals: Validates no transactions are connected, confirms deletion, then removes all selected items.
     const handleDeleteSelected = async () => {
         if (selectedActualIds.size === 0) {
             toast({
                 title: "Error",
                 description: "No actuals selected",
-                variant: "destructive",
+                type: "error",
             });
             return;
         }
@@ -186,7 +156,7 @@ export function TabActual({ projectId }: TabActualProps) {
             toast({
                 title: "Cannot delete",
                 description: `Cannot delete ${actualsWithTransaction.length} actual(s) because they have transactions connected. Remove the transaction connection first.`,
-                variant: "destructive",
+                type: "error",
             });
             return;
         }
@@ -208,24 +178,25 @@ export function TabActual({ projectId }: TabActualProps) {
             toast({
                 title: "Error",
                 description: errorMessage,
-                variant: "destructive",
+                type: "error",
             });
         }
     };
 
-    // Edit actual
+    // Edit actual: Opens the edit modal for a specific actual item.
     const handleEditActual = (actual: ActualItem) => {
         setEditingActual(actual);
         setIsEditModalOpen(true);
     };
 
+    // Edit actual success handler: Closes modal, clears editing state, and reloads data.
     const handleEditActualSuccess = () => {
         setIsEditModalOpen(false);
         setEditingActual(null);
         loadData();
     };
 
-    // Apply filters
+    // Apply filters: Filters actuals by name, tags, date, then sorts by exDate in specified direction.
     const filteredActuals = actuals
         .filter((a) => {
             // Search by name
@@ -260,7 +231,7 @@ export function TabActual({ projectId }: TabActualProps) {
             return 0;
         });
 
-    // Drag and drop handlers
+    // Drag and drop handlers: Reorders actuals in state and saves the new order to the project.
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
         if (!over || active.id === over.id) return;
@@ -279,7 +250,7 @@ export function TabActual({ projectId }: TabActualProps) {
         actualService.updateActualOrder(projectId, newActuals.map(a => a._id));
     };
 
-    // Calculate totals from selected actuals
+    // Calculate totals from selected actuals: Computes income, expense, and net totals for selected items.
     const selectedActuals = actuals.filter(a => selectedActualIds.has(a._id));
     const incomeTotal = selectedActuals
         .filter(a => a.type === "income")
@@ -387,6 +358,7 @@ export function TabActual({ projectId }: TabActualProps) {
                                         </TableHead>
                                         <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted"></TableHead>
                                         <TableHead className="w-[25%] bg-cyan-50 hover:bg-muted">Name</TableHead>
+                                        <TableHead className="w-[15%] bg-cyan-50 hover:bg-muted">Tags</TableHead>
                                         <TableHead className="w-[15%] text-center bg-cyan-50 hover:bg-muted">Stat</TableHead>
                                         <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Amount</TableHead>
                                         <TableHead className="w-[12%] text-right bg-cyan-50 hover:bg-muted">exDate</TableHead>
@@ -398,7 +370,7 @@ export function TabActual({ projectId }: TabActualProps) {
                                 <TableBody>
                                     {filteredActuals.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={9} className="py-8 text-center text-muted-foreground">
+                                            <TableCell colSpan={10} className="py-8 text-center text-muted-foreground">
                                                 No actual items found
                                             </TableCell>
                                         </TableRow>
@@ -428,6 +400,19 @@ export function TabActual({ projectId }: TabActualProps) {
                                                     >
                                                         {actual.title}
                                                     </span>
+                                                </TableCell>
+                                                <TableCell className="py-3 hover:bg-muted">
+                                                    <div className="flex flex-col gap-0.5">
+                                                        {actual.tags && actual.tags.length > 0 ? (
+                                                            actual.tags.map((tag, idx) => (
+                                                                <span key={idx} className="text-muted-foreground truncate text-xs" title={tag}>
+                                                                    {tag}
+                                                                </span>
+                                                            ))
+                                                        ) : (
+                                                            <span className="text-muted-foreground">—</span>
+                                                        )}
+                                                    </div>
                                                 </TableCell>
                                                 <TableCell className="text-center py-3 hover:bg-muted">
                                                     <div className="flex items-center justify-center gap-1">

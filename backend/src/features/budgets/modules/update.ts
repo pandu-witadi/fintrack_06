@@ -1,7 +1,8 @@
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { Budget } from "../../../models/budget.js";
 import type { BudgetDoc } from "../../../models/budget.js";
 
+/** Updates an existing budget by ID with partial data. Validates IDs and applies non-null updates. Throws error if budget not found. */
 export async function updateBudget(id: string, data: {
     title?: string;
     note?: string;
@@ -42,13 +43,13 @@ export async function updateBudget(id: string, data: {
     }
 
     updateData.updatedAt = new Date();
-    updateData.updatedBy = new mongoose.Types.ObjectId(updatedBy);
+    updateData.updatedBy = new Types.ObjectId(updatedBy);
 
-    const updatedBudget = await Budget.findByIdAndUpdate(id, updateData, { new: true });
+    const updatedBudget = await Budget.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }) as BudgetDoc | null;
 
     if (!updatedBudget) {
         throw new Error("Budget not found");
     }
 
-    return { id: updatedBudget._id.toString() };
+    return { id: (updatedBudget._id as Types.ObjectId).toString() };
 }

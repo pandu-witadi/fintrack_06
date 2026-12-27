@@ -18,6 +18,7 @@ const deleteResponseSchema = {
     },
 };
 
+/** DELETE /api/actuals/:id - Deletes an actual entry by ID. Removes actual ID from budget.arrActual and project.arrActual. Returns 200 with {deleted: true} or 400 on error. */
 const deleteActualRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

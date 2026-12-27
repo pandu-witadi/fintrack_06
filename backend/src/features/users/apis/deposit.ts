@@ -113,6 +113,7 @@ const errorResponseSchema = {
     },
 };
 
+/** Sends write error response. Handles duplicate key error (409), ValidationError (400), and generic errors (rethrows). */
 function sendWriteError(error: unknown, reply: FastifyReply) {
     const hasErrorCode = (
         typeof error === "object" &&
@@ -136,6 +137,7 @@ function sendWriteError(error: unknown, reply: FastifyReply) {
     throw error;
 }
 
+/** Calculates deposit total by summing positive entries and subtracting negative entries. */
 function calculateDepositTotal(detail: any[]): number {
     let total = 0;
     if (detail) {
@@ -151,6 +153,7 @@ function calculateDepositTotal(detail: any[]): number {
     return total;
 }
 
+/** POST /api/users/:id/deposit - Adds a deposit entry to user. Updates deposit.total based on sign (+/-). Returns 200 with updated user. */
 const depositRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,
@@ -229,6 +232,7 @@ const depositRoutes = (
         },
     );
 
+    /** PUT /api/users/:id/deposit/:depositId - Updates a deposit entry by ID. Recalculates deposit.total. Returns 200 with updated user. */
     fastify.put<{ Params: { id: string; depositId: string }; Body: DepositBody }>(
         "/api/users/:id/deposit/:depositId",
         {
@@ -346,6 +350,7 @@ const depositRoutes = (
         },
     );
 
+    /** DELETE /api/users/:id/deposit/:depositId - Removes a deposit entry by ID. Recalculates deposit.total. Returns 200 with updated user. */
     fastify.delete<{ Params: { id: string; depositId: string } }>(
         "/api/users/:id/deposit/:depositId",
         {

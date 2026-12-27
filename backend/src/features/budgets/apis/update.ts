@@ -34,6 +34,7 @@ const errorResponseSchema = {
     },
 };
 
+/** PATCH /api/budgets/:id - Updates a budget by ID with partial data. Returns 200 with result or 400 with error message. */
 const updateBudgetRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

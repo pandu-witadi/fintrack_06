@@ -13,6 +13,7 @@ export interface BudgetCluster {
     createdAt: string;
 }
 
+/** Lists clusters for a project by project ID, sorted by project.arrCluster order. Returns cluster data with budget IDs. Returns empty array for invalid ID or no clusters. */
 export async function listClustersByProject(projectId: string): Promise<BudgetCluster[]> {
     if (!mongoose.isValidObjectId(projectId)) return [];
 

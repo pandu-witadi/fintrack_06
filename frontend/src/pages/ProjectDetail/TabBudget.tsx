@@ -38,6 +38,7 @@ interface SortableClusterItemProps {
     onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
 }
 
+// SortableClusterItem: Renders a single cluster card wrapped with DnD sortable functionality.
 const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange }: SortableClusterItemProps) => {
     const {
         setNodeRef,
@@ -64,7 +65,7 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEdi
                 onBudgetsChange={onBudgetsChange}
                 onEditActual={onEditActual}
                 setNodeRef={setNodeRef}
-                dragAttributes={{ attributes, listeners }}
+                dragAttributes={{ attributes, listeners: listeners as Record<string, any> }}
             />
         </div>
     );
@@ -74,6 +75,7 @@ interface TabBudgetProps {
     projectId: string;
 }
 
+// TabBudget component: Manages budget clusters with drag-and-drop reordering, CRUD operations for clusters and budgets.
 export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const { user } = useAuth();
     const [clusters, setClusters] = useState<Cluster[]>([]);
@@ -104,6 +106,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         fetchClusters();
     }, [projectId]);
 
+    // Fetch clusters and project data: Loads budget data from API, handles errors, updates loading state.
     const fetchClusters = async () => {
         try {
             const data = await clusterService.fetchBudgetData(projectId);
@@ -117,14 +120,17 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         }
     };
 
+    // Drag start handler: Reserved for future enhancements, currently no-op.
     const handleDragStart = () => {
         // Track active drag item if needed for future enhancements
     };
 
+    // Drag over handler: No-op as dnd-kit handles visual dragging automatically.
     const handleDragOver = () => {
         // No-op, dnd-kit handles the visual dragging
     };
 
+    // Handle cluster reordering on drag end: Updates cluster order in state and marks changes as unsaved.
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
@@ -139,11 +145,13 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         }
     };
 
+    // Handle add cluster: Opens the add cluster modal.
     const handleAddCluster = () => {
         setIsAddClusterModalOpen(true);
     };
     void handleAddCluster;
 
+    // Handle add budget: Opens the add budget form with the specified cluster context.
     const handleAddBudget = (clusterId: string, cluster: Cluster) => {
         setSelectedClusterId(clusterId);
         setClusterData(cluster);
@@ -151,24 +159,40 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         setIsAddBudgetFormOpen(true);
     };
 
+    // Handle edit cluster: Opens edit modal with the specified cluster data.
     const handleEditCluster = (cluster: Cluster) => {
         setEditingCluster(cluster);
         setIsEditClusterModalOpen(true);
     };
 
+    // Handle edit budget: Opens edit form with the specified budget data.
     const handleEditBudget = (budget: { id: string; title: string; tags: string[]; note: string; type: "income" | "expense"; done: boolean; amount: number; arrActual: string[] }) => {
         setEditingBudget(budget);
         setIsEditBudgetFormOpen(true);
     };
 
+    // Handle edit actual: Converts and opens edit form for an actual item linked to a budget.
     const handleEditActual = (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => {
-        const actualData = {
+        const actualData: {
+            _id: string;
+            title: string;
+            note?: string;
+            tags: string[];
+            done: boolean;
+            type: "income" | "expense";
+            amount: number;
+            exDate: string;
+            budget: string;
+            cluster: string;
+            project: string;
+            assignedTo?: string | null;
+        } = {
             _id: actual.id,
             title: actual.title,
             note: "",
             tags: [],
             done: false,
-            type: "expense",
+            type: "expense" as "income" | "expense",
             amount: actual.amount,
             exDate: actual.exDate,
             budget: actual.budget,
@@ -180,24 +204,28 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         setIsEditActualFormOpen(true);
     };
 
+    // Edit success handlers: Close modals and reload cluster data after successful operations.
     const handleEditSuccess = () => {
         setIsEditClusterModalOpen(false);
         setEditingCluster(null);
         fetchClusters();
     };
 
+    // Edit budget success handler: Closes edit budget modal, clears editing state, and reloads data.
     const handleEditBudgetSuccess = () => {
         setIsEditBudgetFormOpen(false);
         setEditingBudget(null);
         fetchClusters();
     };
 
+    // Edit actual success handler: Closes edit actual modal, clears editing state, and reloads data.
     const handleEditActualSuccess = () => {
         setIsEditActualFormOpen(false);
         setEditingActual(null);
         fetchClusters();
     };
 
+    // Add budget success handler: Closes add budget form, clears selection state, and reloads data.
     const handleAddBudgetSuccess = () => {
         setIsAddBudgetFormOpen(false);
         setSelectedClusterId(null);
@@ -205,6 +233,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         fetchClusters();
     };
 
+    // Delete cluster: Validates cluster has no budgets, confirms deletion, removes from project and reloads data.
     const handleDeleteCluster = async (clusterId: string) => {
         const cluster = clusters.find(c => c._id === clusterId);
         if (!cluster) return;
@@ -237,6 +266,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         }
     };
 
+    // Save order: Updates cluster and budget orders on the server, clears change tracking, and marks save as disabled.
     const handleSaveOrder = async () => {
         try {
             const clusterIds = clusters.map((c) => c._id);
@@ -304,7 +334,6 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                                     setIsSaveDisabled(false);
                                 }}
                                 onEditActual={handleEditActual}
-                                projectId={projectId}
                             />
                         ))}
                         {clusters.length === 0 && (

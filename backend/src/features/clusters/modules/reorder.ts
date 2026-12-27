@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { Project } from "../../../models/project.js";
 import { Cluster } from "../../../models/cluster.js";
 
+/** Reorders clusters within a project by updating project.arrCluster with the new order. Validates all cluster IDs exist and belong to the project. Throws error if any cluster doesn't belong to project. */
 export async function reorderClusters(projectId: string, clusterIds: string[]) {
     if (!mongoose.isValidObjectId(projectId)) return null;
 

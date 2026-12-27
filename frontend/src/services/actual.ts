@@ -24,6 +24,7 @@ export interface ActualItem {
 }
 
 export const actualService = {
+    // Update actual: Sends PATCH request to update an existing actual item with provided data.
     async updateActual(actualId: string, data: any): Promise<void> {
         try {
             const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/${actualId}`, {
@@ -40,6 +41,7 @@ export const actualService = {
         }
     },
 
+    // Delete actual: Sends DELETE request to remove an actual item by ID.
     async deleteActual(actualId: string): Promise<void> {
         try {
             const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/${actualId}`, {
@@ -54,6 +56,7 @@ export const actualService = {
         }
     },
 
+    // Fetch actuals by project: Retrieves all actuals from API and filters to return only those belonging to the specified project.
     async fetchActualsByProject(projectId: string): Promise<ActualItem[]> {
         try {
             const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals`);
@@ -87,6 +90,7 @@ export const actualService = {
         }
     },
 
+    // Fetch actuals with budget titles: Parallel-fetches actuals and clusters, builds budget title lookup map, returns actuals enriched with budget titles.
     async fetchActualsWithBudget(projectId: string): Promise<ActualItem[]> {
         try {
             const [actualsRes, clustersRes] = await Promise.all([
@@ -139,6 +143,7 @@ export const actualService = {
         }
     },
 
+    // Update actual order: Sends PATCH request to update the project's arrActual order.
     async updateActualOrder(projectId: string, order: string[]): Promise<void> {
         try {
             const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}`, {
@@ -154,6 +159,7 @@ export const actualService = {
         }
     },
 
+    // Clone budgets to actual: Sends POST request to batch-create actual items from selected budgets.
     async cloneBudgetsToActual(budgetIds: string[], projectId: string, updatedBy: string): Promise<void> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/batch`, {
             method: 'POST',

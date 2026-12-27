@@ -45,6 +45,7 @@ const errorResponseSchema = {
     },
 };
 
+/** Validates if error is a Mongoose ValidationError. Returns true if error has name "ValidationError". */
 function isValidationError(error: unknown): boolean {
     return (
         typeof error === "object" &&
@@ -54,6 +55,7 @@ function isValidationError(error: unknown): boolean {
     );
 }
 
+/** Sends write error response. Handles ValidationError (400) and generic errors (rethrows). */
 function sendWriteError(error: unknown, reply: FastifyReply) {
     if (isValidationError(error)) {
         const message =
@@ -63,6 +65,7 @@ function sendWriteError(error: unknown, reply: FastifyReply) {
     throw error;
 }
 
+/** POST /api/clusters - Creates a new cluster in a project. Adds cluster ID to project.arrCluster. Returns 201 with cluster data or 400 on error. */
 const createClusterRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

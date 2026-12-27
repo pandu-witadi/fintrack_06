@@ -32,6 +32,7 @@ const errorResponseSchema = {
     },
 };
 
+/** DELETE /api/projects/:id - Deletes a project by ID. Returns 200 with deleted status and project ID or 404 if not found. */
 const deleteProjectByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

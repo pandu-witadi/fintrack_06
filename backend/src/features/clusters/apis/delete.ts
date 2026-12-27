@@ -23,6 +23,7 @@ const errorResponseSchema = {
     },
 };
 
+/** DELETE /api/clusters/:id - Deletes a cluster by ID if it has no budgets. Removes cluster from project.arrCluster. Returns 200 with deleted status or 404 if not found. */
 const deleteClusterByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

@@ -4,6 +4,7 @@ import type { CreateClusterInput } from "./create.js";
 
 export type UpdateClusterInput = Partial<CreateClusterInput>;
 
+/** Updates a cluster by ID with partial data. Converts arrBudget string IDs to ObjectIds. Returns updated cluster as lean document or null for invalid ID. */
 export async function updateClusterById(id: string, input: UpdateClusterInput) {
     if (!mongoose.isValidObjectId(id)) return null;
     

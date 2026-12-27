@@ -12,6 +12,7 @@ export interface CreateUserInput {
     deposit?: UserDoc["deposit"];
 }
 
+/** Creates a new user document with optional password hashing and deposit/bank info. Hashes password if provided, then saves user to database. */
 export async function createUser(input: CreateUserInput) {
     const { password, ...rest } = input;
     const user = new User({

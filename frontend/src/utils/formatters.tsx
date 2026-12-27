@@ -1,3 +1,4 @@
+// Format number: Formats a number with periods as thousand separators for display.
 export function formatNumber(value: number): string {
     const num = Number(value);
     if (isNaN(num)) return "0";
@@ -6,14 +7,17 @@ export function formatNumber(value: number): string {
     return num < 0 ? `-${formatted}` : formatted;
 }
 
+// Get type label: Returns single-letter label 'i' or 'e' for income or expense types.
 export function getTypeLabel(type: 'income' | 'expense'): string {
     return type === 'income' ? 'i' : 'e';
 }
 
+// Format type badge: Returns Tailwind CSS classes for income/expense badge styling.
 export function formatTypeBadge(type: 'income' | 'expense'): string {
     return type === 'income' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
 }
 
+// Get type circle: Renders a colored circular badge with 'i' or 'e' for the type.
 export function getTypeCircle(type: 'income' | 'expense'): React.ReactNode {
     const isIncome = type === 'income';
     return (
@@ -27,6 +31,7 @@ export function getTypeCircle(type: 'income' | 'expense'): React.ReactNode {
     );
 }
 
+// Parse tags: Splits a comma-separated tag string into an array of trimmed non-empty tags.
 export function parseTags(tags: string): string[] {
     return tags
         .split(/\s*,\s*/)
@@ -34,6 +39,7 @@ export function parseTags(tags: string): string[] {
         .filter(t => t.length > 0);
 }
 
+// Format date: Returns ISO date string (YYYY-MM-DD) or "N/A" for invalid dates.
 export function formatDate(dateString: string): string {
     if (!dateString) return "N/A";
     const date = new Date(dateString);
@@ -41,6 +47,7 @@ export function formatDate(dateString: string): string {
     return date.toISOString().split('T')[0];
 }
 
+// Format date time: Returns full datetime string (YYYY-MM-DD HH:MM:SS) or "N/A" for invalid dates.
 export function formatDateTime(dateString: string | null | undefined): string {
     if (!dateString) return "N/A";
     const date = new Date(dateString);

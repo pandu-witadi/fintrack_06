@@ -9,6 +9,7 @@ export interface CloneBudgetToActualInput {
     updatedBy: string;
 }
 
+/** Clones a budget item to an actual entry. Validates budget exists and belongs to project. Creates actual, then adds actual ID to budget.arrActual and project.arrActual. */
 export async function cloneBudgetToActual(input: CloneBudgetToActualInput) {
     const { budgetId, project, updatedBy } = input;
 

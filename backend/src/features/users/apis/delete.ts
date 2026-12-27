@@ -32,6 +32,7 @@ const errorResponseSchema = {
     },
 };
 
+/** DELETE /api/users/:id - Deletes a user by ID. Returns 200 with deleted status and user ID or 404 if not found. */
 const deleteUserByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

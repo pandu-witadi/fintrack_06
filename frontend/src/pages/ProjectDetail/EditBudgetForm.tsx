@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthProvider"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { successToast, errorToast } from "@/lib/toast"
+import { formatNumber } from "@/utils/formatters"
 
 interface Budget {
     id: string
@@ -34,20 +35,10 @@ interface EditBudgetFormProps {
     projectId: string
 }
 
-// Format number with point as thousand separator (European style)
-const formatNumberWithPoints = (num: string): string => {
-    if (!num) return ""
-    const parts = num.split(".")
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".")
-    return parts.join(".")
-}
 
-// Parse formatted number back to plain number string
-const parseNumberFromPoints = (formatted: string): string => {
-    return formatted.replace(/\./g, "")
-}
 
-export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, projectId }: EditBudgetFormProps) => {
+// EditBudgetForm: Modal dialog for editing budget items with validation and user authentication.
+export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: _clusterId, projectId: _projectId }: EditBudgetFormProps) => {
     const { user } = useAuth()
     const [title, setTitle] = useState("")
     const [note, setNote] = useState("")
@@ -58,6 +49,7 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
     const [formattedAmount, setFormattedAmount] = useState("")
     const [loading, setLoading] = useState(false)
 
+    // Reset form state when budget changes: Loads existing budget data into form or clears form for new entry.
     // Reset form state when budget changes
     useEffect(() => {
         if (budget) {
@@ -67,7 +59,7 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
             setDone(budget.done)
             setType(budget.type)
             setAmount(budget.amount.toString())
-            setFormattedAmount(formatNumberWithPoints(budget.amount.toString()))
+            setFormattedAmount(formatNumber(budget.amount))
         } else {
             setTitle("")
             setNote("")
@@ -79,12 +71,14 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
         }
     }, [budget])
 
+    // Handle amount change: Updates raw amount and formatted display for budget amount input.
     const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const rawValue = e.target.value.replace(/\./g, "")
         setAmount(rawValue)
-        setFormattedAmount(formatNumberWithPoints(rawValue))
+        setFormattedAmount(formatNumber(parseFloat(rawValue) || 0))
     }
 
+    // Edit budget: Validates form data, sends update to API, shows success toast, and calls parent callback.
     const handleEditBudget = async () => {
         if (!budget) return
 
@@ -126,6 +120,7 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
         }
     }
 
+    // Handle close: Clears form state and calls parent close callback when modal is closed.
     const handleClose = (open: boolean) => {
         if (!open) {
             setTitle("")
@@ -137,6 +132,11 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
             setFormattedAmount("")
             onClose()
         }
+    }
+
+    // Handle cancel: Closes modal by triggering handleClose with false.
+    const handleCancel = () => {
+        handleClose(false)
     }
 
     return (
@@ -261,7 +261,7 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId, 
                     </div>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={handleClose}>
+                    <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
                     <Button onClick={handleEditBudget} disabled={loading || !title || !amount}>

@@ -25,12 +25,14 @@ const listResponseSchema = {
             cluster: { type: "string" },
             project: { type: "string" },
             done: { type: "boolean" },
+            tags: { type: "array", items: { type: "string" } },
             transaction: { type: ["string", "null"] },
             assignedTo: { type: ["string", "null"] },
         },
     },
 };
 
+/** GET /api/actuals - Lists all actual entries sorted by creation date descending. Returns 200 with array of actuals or 400 on error. */
 const listActualsRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

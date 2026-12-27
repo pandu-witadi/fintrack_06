@@ -76,6 +76,7 @@ const errorResponseSchema = {
     },
 };
 
+/** GET /api/projects/:id - Retrieves a project by ID with full details including finance info. Returns 200 with project data or 404 if not found. */
 const getProjectByIdRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

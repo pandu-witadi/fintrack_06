@@ -101,6 +101,7 @@ const errorResponseSchema = {
     },
 };
 
+/** Sends write error response. Handles duplicate key error (409), ValidationError (400), and generic errors (rethrows). */
 function sendWriteError(error: unknown, reply: FastifyReply) {
     const hasErrorCode = (
         typeof error === "object" &&
@@ -124,6 +125,7 @@ function sendWriteError(error: unknown, reply: FastifyReply) {
     throw error;
 }
 
+/** POST /api/users/:id/bank-entry - Adds a bank entry to user's bankInfo array with new ObjectId. Returns 200 with updated user. */
 const bankEntryRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,
@@ -194,6 +196,7 @@ const bankEntryRoutes = (
         },
     );
 
+    /** DELETE /api/users/:id/bank-entry/:bankEntryId - Removes a bank entry by ID from bankInfo array. Returns 200 with updated user. */
     fastify.delete<{ Params: { id: string; bankEntryId: string } }>(
         "/api/users/:id/bank-entry/:bankEntryId",
         {
@@ -250,6 +253,7 @@ const bankEntryRoutes = (
         },
     );
 
+    /** PATCH /api/users/:id/bank-entry/:bankEntryId - Updates a bank entry by ID. Returns 200 with updated user. */
     fastify.patch<{ Params: { id: string; bankEntryId: string }; Body: BankEntryBody }>(
         "/api/users/:id/bank-entry/:bankEntryId",
         {

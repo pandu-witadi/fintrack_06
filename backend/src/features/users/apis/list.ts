@@ -83,6 +83,7 @@ const listResponseSchema = {
     },
 };
 
+/** GET /api/users - Lists users with filtering, pagination, and sorting. Supports filtering by role, type, username, deposit range. Returns paginated response. */
 const listUsersRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

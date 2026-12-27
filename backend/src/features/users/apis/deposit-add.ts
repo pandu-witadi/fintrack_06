@@ -14,6 +14,7 @@ interface DepositBody {
     date?: string;
 }
 
+/** POST /api/users/:id/deposit - Adds a deposit entry to user. Imports schemas and helpers from deposit-schemas. Returns 200 with updated user. */
 const depositRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

@@ -4,7 +4,7 @@ import Fastify from 'fastify';
 import app from './app.js';
 import { config } from './config.js';
 
-
+/** Main server entry point. Creates Fastify instance with config, registers app, and starts listening on configured host/port. Exits on error. */
 const server = Fastify({
     logger: config.NODE_ENV == "development",
     keepAliveTimeout: 5000,

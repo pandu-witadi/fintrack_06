@@ -1,13 +1,15 @@
-import { forwardRef, useCallback, useState, useEffect } from "react"
+import { forwardRef, useCallback } from "react"
 import { Input } from "./input"
 
-interface DateInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface DateInputProps {
     value?: string
     onChange?: (value: string | undefined) => void
+    id?: string
+    className?: string
 }
 
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
-    ({ value, onChange, ...props }, ref) => {
+    ({ value, onChange, id, className, ...props }, ref) => {
         // Date value is already in YYYY-MM-DD format from backend
         // Use it directly for native date input
         const dateValue = value || ""
@@ -27,6 +29,8 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                 value={dateValue}
                 onChange={handleChange}
                 type="date"
+                id={id}
+                className={className}
                 {...props}
             />
         )

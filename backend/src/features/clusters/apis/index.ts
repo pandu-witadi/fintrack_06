@@ -8,6 +8,7 @@ import reorderClustersRoutes from "./reorder.js";
 import getBudgetDataRoutes from "./get-budget.js";
 import getClusterByIdRoutes from "./get-by-id.js";
 
+/** Registers all cluster API routes (list, create, update, delete, reorder, get-budget, get-by-id). Called by app.ts to add cluster endpoints. */
 const apisRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

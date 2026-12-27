@@ -40,20 +40,11 @@ interface EditActualFormProps {
     actual: ActualItem | null
 }
 
-// Format number with point as thousand separator (European style)
-const formatNumberWithPoints = (num: string): string => {
-    if (!num) return ""
-    const parts = num.split(".")
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".")
-    return parts.join(".")
-}
 
-// Parse formatted number back to plain number string
-const parseNumberFromPoints = (formatted: string): string => {
-    return formatted.replace(/\./g, "")
-}
 
-// User search dropdown component
+
+
+// UserSearchDropdown: Dropdown component to search and select a user to assign to an actual item.
 const UserSearchDropdown = ({ 
     assignedTo, 
     users, 
@@ -147,6 +138,7 @@ const UserSearchDropdown = ({
     )
 }
 
+// EditActualForm: Modal dialog for creating and editing actual budget items with validation and user assignment.
 export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActualFormProps) => {
     const { user } = useAuth()
     const [title, setTitle] = useState("")
@@ -163,13 +155,14 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
     const [assignedTo, setAssignedTo] = useState<string | null>(null)
     const [showUserDropdown, setShowUserDropdown] = useState(false)
 
+    // Fetch users when modal opens: Loads all available users from the API for assignment dropdown.
     // Fetch users when modal opens
     useEffect(() => {
         if (isOpen) {
             const fetchUsers = async () => {
                 try {
                     const usersData = await userService.fetchUsers()
-                    setUsers(Array.isArray(usersData) ? usersData : (usersData.data || []))
+                    setUsers(Array.isArray(usersData) ? usersData : ((usersData as any).data || []))
                 } catch (error) {
                     console.error("Failed to fetch users:", error)
                     setUsers([])
@@ -179,6 +172,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
         }
     }, [isOpen])
 
+    // Close dropdown when clicking outside: Removes dropdown when clicking anywhere outside the user search area.
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -197,6 +191,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
         }
     }, [showUserDropdown])
 
+    // Reset form state when actual changes: Loads existing actual data into form or clears form for new entry.
     // Reset form state when actual changes
     useEffect(() => {
         if (actual) {
@@ -206,7 +201,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
             setDone(actual.done)
             setType(actual.type)
             setAmount(actual.amount.toString())
-            setFormattedAmount(formatNumberWithPoints(actual.amount.toString()))
+            setFormattedAmount(formatNumber(actual.amount))
             setExDate(actual.exDate.split("T")[0])
             setAssignedTo(actual.assignedTo || null)
         } else {
@@ -222,12 +217,14 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
         }
     }, [actual])
 
+    // Handle amount change: Updates raw amount and formatted display while preserving decimal formatting.
     const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const rawValue = e.target.value.replace(/\./g, "")
         setAmount(rawValue)
-        setFormattedAmount(formatNumberWithPoints(rawValue))
+        setFormattedAmount(formatNumber(parseFloat(rawValue) || 0))
     }
 
+    // Edit actual: Validates form data, sends update to API, shows success toast, and calls parent callback.
     const handleEditActual = async () => {
         if (!actual) return
 
@@ -273,6 +270,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
         }
     }
 
+    // Handle close: Clears form state and calls parent close callback when modal is closed.
     const handleClose = (open: boolean) => {
         if (!open) {
             setTitle("")
@@ -288,6 +286,11 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
             setShowUserDropdown(false)
             onClose()
         }
+    }
+
+    // Handle cancel: Closes modal by triggering handleClose with false.
+    const handleCancel = () => {
+        handleClose(false)
     }
 
     return (
@@ -443,7 +446,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                     </div>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={handleClose}>
+                    <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
                     <Button onClick={handleEditActual} disabled={loading || !title || !amount}>

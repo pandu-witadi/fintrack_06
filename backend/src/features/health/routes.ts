@@ -11,6 +11,7 @@ export interface HealthResponse {
     datetime: string;
 }
 
+/** Formats current date/time as YYYY-MM-DD HH:MM:SS string. */
 const formatDateTime = (): string => {
     const now = new Date();
     const year = now.getFullYear();
@@ -22,6 +23,7 @@ const formatDateTime = (): string => {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 };
 
+/** Health check handler. Returns status 'ok', random nonce, and formatted datetime. */
 const healthHandler = async (_request: unknown, reply: FastifyReply) => {
     return reply.code(200).type('application/json').send({
         status: 'ok' as const,
@@ -30,6 +32,7 @@ const healthHandler = async (_request: unknown, reply: FastifyReply) => {
     });
 };
 
+/** Registers health endpoint GET /api/health. Returns health status and metadata. */
 const healthRoutes = (fastify: FastifyInstance, _options: FastifyPluginOptions, done: () => void) => {
     fastify.get('/api/health', healthHandler);
     done();

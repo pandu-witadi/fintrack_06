@@ -67,7 +67,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
             const updateData: UpdateProjectRequest = {
                 ...formData,
                 tags: parsedTags.length > 0 ? parsedTags : undefined,
-                updatedBy: user.id,
+                updatedBy: user._id,
             }
 
             await projectService.updateProject(project._id, updateData)

@@ -10,6 +10,7 @@ const AuthContext = createContext<{
     setToken: (token: string | null, user: AuthUser | null) => void
 } | undefined>(undefined)
 
+// AuthProvider: Context provider that wraps child components and shares authentication state.
 export function AuthProvider({ children }: { children: ReactNode }) {
     const { token, user, isAuthenticated, login, logout, setToken } = useAuthStore()
 
@@ -20,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     )
 }
 
+// useAuth hook: Custom hook to safely access auth context; throws if used outside AuthProvider.
 export function useAuth() {
     const context = useContext(AuthContext)
     if (context === undefined) {

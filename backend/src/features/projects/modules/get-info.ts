@@ -31,6 +31,7 @@ export type ProjectInfo = {
     lastAccess: string;
 };
 
+/** Retrieves simplified project info for display (excludes arr arrays). Formats dates to YYYY-MM-DD. Returns null for invalid ID or non-existent project. */
 export async function getProjectInfoById(id: string): Promise<ProjectInfo | null> {
     if (!mongoose.isValidObjectId(id)) return null;
     const project = await Project.findById(id)

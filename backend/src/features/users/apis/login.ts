@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyPluginOptions } from "fastify";
 
 import { loginUser, type LoginInput } from "../modules/login.js";
 
+/** POST /api/users/login - Authenticates user credentials. Validates email/password, updates lastAccess, returns JWT token and user object. Returns 401 for invalid credentials. */
 const loginUserRoutes = (
     fastify: FastifyInstance,
     _options: FastifyPluginOptions,

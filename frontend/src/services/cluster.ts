@@ -60,14 +60,16 @@ export interface ProjectUpdateRequest {
 }
 
 const trimTag = (tag: string): string => tag.trim();
-
+// Trim tags utility: Trims whitespace from each tag and filters empty strings.
 const trimTags = (tags: string[] | undefined): string[] | undefined => {
     if (!tags) return tags;
     const trimmed = tags.map(trimTag).filter(t => t.length > 0);
     return trimmed;
 };
 
+// clusterService: Service layer for managing clusters and budgets with API integration.
 export const clusterService = {
+    // Fetch budget data: Parallel-fetches budget and actual data, groups actuals by budget, returns trimmed clusters with actuals.
     async fetchBudgetData(projectId: string): Promise<{ project: { _id: string; code: string; title: string; arrCluster: string[] }; clusters: Cluster[] }> {
         const [budgetData, actualsData] = await Promise.all([
             fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/budget-data`),
@@ -116,6 +118,7 @@ export const clusterService = {
         return budgetResult;
     },
 
+    // Fetch actuals by project: Retrieves all actuals from API and filters by project on client side, mapping to simplified format.
     async fetchActualsByProject(projectId: string): Promise<{ id: string; title: string; amount: number; exDate: string; budget: string }[]> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals`);
         if (!response.ok) {
@@ -135,11 +138,13 @@ export const clusterService = {
         return actuals;
     },
 
+    // Fetch clusters by project: Returns clusters portion of budget data for the project.
     async fetchClustersByProject(projectId: string): Promise<Cluster[]> {
         const data = await clusterService.fetchBudgetData(projectId);
         return data.clusters;
     },
 
+    // Fetch cluster by ID: Retrieves a single cluster by ID and trims its tags.
     async fetchClusterById(clusterId: string): Promise<Cluster> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/clusters/${clusterId}`);
         if (!response.ok) {
@@ -151,6 +156,7 @@ export const clusterService = {
         return data;
     },
 
+    // Create cluster: Sends POST request with trimmed tags to create a new cluster.
     async createCluster(request: CreateClusterRequest): Promise<Cluster> {
         // Trim tags before sending
         const requestWithTrimmedTags = {
@@ -169,6 +175,7 @@ export const clusterService = {
         return data;
     },
 
+    // Update cluster: Sends PATCH request with trimmed tags to update an existing cluster.
     async updateCluster(id: string, request: Partial<CreateClusterRequest>): Promise<Cluster> {
         // Trim tags before sending
         const requestWithTrimmedTags = {
@@ -186,6 +193,7 @@ export const clusterService = {
         return response.json();
     },
 
+    // Delete cluster: Sends DELETE request to remove a cluster by ID.
     async deleteCluster(id: string): Promise<void> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/clusters/${id}`, {
             method: 'DELETE',
@@ -195,6 +203,7 @@ export const clusterService = {
         }
     },
 
+    // Reorder clusters: Sends PATCH request to update the cluster order on the project.
     async reorderClusters(projectId: string, clusterIds: string[]): Promise<void> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/clusters/order`, {
             method: 'PATCH',
@@ -206,6 +215,7 @@ export const clusterService = {
         }
     },
 
+    // Update project: Sends PATCH request to update project metadata (e.g., arrCluster array).
     async updateProject(projectId: string, request: ProjectUpdateRequest): Promise<void> {
         const response = await fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}`, {
             method: 'PATCH',
@@ -217,6 +227,7 @@ export const clusterService = {
         }
     },
 
+    // Create budget: Sends POST request with trimmed tags to create a new budget item.
     async createBudget(request: CreateBudgetRequest): Promise<void> {
         // Trim tags before sending
         const requestWithTrimmedTags = {
@@ -234,6 +245,7 @@ export const clusterService = {
         }
     },
 
+    // Delete budgets: Sends DELETE request with array of budget IDs to remove multiple budgets.
     async deleteBudgets(ids: string[]): Promise<void> {
         const response = await fetch(import.meta.env.VITE_API_URL + '/api/budgets', {
             method: 'DELETE',
@@ -245,6 +257,7 @@ export const clusterService = {
         }
     },
 
+    // Update budget: Sends PATCH request with trimmed tags to update an existing budget.
     async updateBudget(id: string, request: UpdateBudgetRequest): Promise<void> {
         const requestWithTrimmedTags = {
             ...request,
