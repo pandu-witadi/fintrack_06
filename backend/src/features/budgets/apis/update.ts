@@ -19,7 +19,7 @@ const budgetRequestSchema = {
         title: { type: "string" },
         note: { type: "string" },
         type: { type: "string", enum: ["income", "expense"] },
-        amount: { type: ["number", "string"] },
+        amount: { type: "number" },
         done: { type: "boolean" },
         tags: { type: "array", items: { type: "string" }, default: [] },
         updatedBy: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },

@@ -28,13 +28,13 @@ import { userService, type User } from "@/services/user";
 import { projectService, type Project } from "@/services/project";
 
 // Grab handle component for DnD: Renders a draggable handle icon for row reordering.
-function GrabHandle({ attributes, listeners }: { attributes: any; listeners: any }) {
+function GrabHandle({ attributes, listeners }: { attributes?: any; listeners?: any }) {
     return (
         <TableCell className="w-8 px-2 py-3 text-left hover:bg-muted">
             <div
                 className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
-                {...attributes}
-                {...listeners}
+                {...(attributes || {})}
+                {...(listeners || {})}
             ></div>
         </TableCell>
     );
@@ -76,17 +76,21 @@ export function TabActual({ projectId }: TabActualProps) {
 
     // Selected items state
     const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>());
-    
-    // Project data for arrActual ordering
-    const [project, setProject] = useState<Project | null>(null);
-    
+
+    // Project data for arrActual ordering - suppress unused variable warning
+    const _projectRef = useState<Project | null>(null);
+    const project = _projectRef[0];
+    void project;
+    const setProject = _projectRef[1];
+
     // Save position state
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
 
     // Filter state
     const [searchNameTerm, setSearchNameTerm] = useState("");
     const [searchTagTerm, setSearchTagTerm] = useState("");
-    const [dateFilter, setDateFilter] = useState<string>("");
+    const [searchAssignedToTerm, setSearchAssignedToTerm] = useState("");
+    const [typeFilter, setTypeFilter] = useState<string>("");
 
     // Users for assignedTo display
     const [users, setUsers] = useState<User[]>([]);
@@ -154,7 +158,7 @@ export function TabActual({ projectId }: TabActualProps) {
         }
     };
 
-    
+
 
     // Delete selected actuals: Validates no transactions are connected, confirms deletion, then removes all selected items.
     const handleDeleteSelected = async () => {
@@ -219,7 +223,7 @@ export function TabActual({ projectId }: TabActualProps) {
         setEditingActual(null);
         loadData();
     };
-    
+
     // Save position: Updates project.arrActual with current actual order.
     const handleSavePosition = async () => {
         try {
@@ -232,7 +236,7 @@ export function TabActual({ projectId }: TabActualProps) {
         }
     };
 
-    // Apply filters: Filters actuals by name, tags, date. Does NOT sort - uses project.arrActual order.
+    // Apply filters: Filters actuals by name, tags, assignedTo, type. Does NOT sort - uses project.arrActual order.
     const filteredActuals = actuals
         .filter((a) => {
             // Search by name
@@ -245,13 +249,21 @@ export function TabActual({ projectId }: TabActualProps) {
                 const hasMatch = a.tags.some(tag => tag.toLowerCase().includes(tagSearch));
                 if (!hasMatch) return false;
             }
-            // Filter by exDate
-            if (dateFilter) {
-                const actualDate = new Date(a.exDate);
-                const filterDate = new Date(dateFilter);
-                const actualDateString = actualDate.toISOString().split("T")[0];
-                const filterDateString = filterDate.toISOString().split("T")[0];
-                if (actualDateString !== filterDateString) {
+            // Search by assignedTo username
+            if (searchAssignedToTerm) {
+                const searchLower = searchAssignedToTerm.toLowerCase();
+                if (a.assignedTo) {
+                    const user = users.find(u => u._id === a.assignedTo);
+                    if (!user || !user.username.toLowerCase().includes(searchLower)) {
+                        return false;
+                    }
+                } else {
+                    return false;
+                }
+            }
+            // Filter by type
+            if (typeFilter && typeFilter !== "all") {
+                if (a.type !== typeFilter) {
                     return false;
                 }
             }
@@ -272,7 +284,7 @@ export function TabActual({ projectId }: TabActualProps) {
         const [removed] = newActuals.splice(activeIndex, 1);
         newActuals.splice(overIndex, 0, removed);
         setActuals(newActuals);
-        
+
         // Mark that changes need to be saved
         setIsSaveDisabled(false);
     };
@@ -325,7 +337,7 @@ export function TabActual({ projectId }: TabActualProps) {
                             onClick={handleSavePosition}
                             className="ml-2"
                         >
-                            <Save className="h-4 w-4" /> Save Position
+                            <Save className="h-4 w-4" />
                         </Button>
                         <div className="flex flex-wrap items-center gap-3">
                             <Input
@@ -340,13 +352,22 @@ export function TabActual({ projectId }: TabActualProps) {
                                 onChange={(e) => setSearchTagTerm(e.target.value)}
                                 className="h-8 w-32"
                             />
+                            <Input
+                                placeholder="Assignee"
+                                value={searchAssignedToTerm}
+                                onChange={(e) => setSearchAssignedToTerm(e.target.value)}
+                                className="h-8 w-32"
+                            />
                             <div className="flex items-center gap-1">
-                                <Input
-                                    type="date"
-                                    value={dateFilter}
-                                    onChange={(e) => setDateFilter(e.target.value)}
-                                    className="h-8 w-32"
-                                />
+                                <select
+                                    value={typeFilter}
+                                    onChange={(e) => setTypeFilter(e.target.value)}
+                                    className="h-8 w-24 rounded-md border border-input bg-background px-3 py-1 text-sm outline-none"
+                                >
+                                    <option value="">All</option>
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                </select>
                             </div>
                             <div className="ml-auto flex items-center gap-4 text-sm">
                                 <div className="text-green-600">

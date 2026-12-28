@@ -15,6 +15,18 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { DateInput } from "@/components/ui/date-input"
 
+interface FormState {
+    code: string
+    title: string
+    note: string
+    active: boolean
+    done: boolean
+    typ: "project" | "routine" | "other"
+    stDate: string
+    endDate?: string
+    tags: string[]
+}
+
 interface EditProjectFormProps {
     isOpen: boolean
     onClose: () => void
@@ -33,10 +45,11 @@ interface EditProjectFormProps {
     }
 }
 
+const INITIAL_TAGS_SEPARATOR = ", "
+
 export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditProjectFormProps) => {
     const { user } = useAuth()
-    const [tagsInput, setTagsInput] = useState(project.tags.join(", "))
-    const [formData, setFormData] = useState<UpdateProjectRequest>({
+    const [formState, setFormState] = useState<FormState>({
         code: project.code,
         title: project.title,
         note: project.note,
@@ -45,6 +58,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
         typ: project.typ,
         stDate: project.stDate,
         endDate: project.endDate,
+        tags: project.tags,
     })
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
@@ -59,14 +73,9 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                 return
             }
 
-            const parsedTags = tagsInput
-                .split(",")
-                .map(t => t.trim())
-                .filter(t => t.length > 0)
-
             const updateData: UpdateProjectRequest = {
-                ...formData,
-                tags: parsedTags.length > 0 ? parsedTags : undefined,
+                ...formState,
+                tags: formState.tags.length > 0 ? formState.tags : undefined,
                 updatedBy: user._id,
             }
 
@@ -79,8 +88,12 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
         }
     }
 
-    const handleChange = (field: keyof UpdateProjectRequest, value: any) => {
-        setFormData(prev => ({ ...prev, [field]: value }))
+    const handleChange = (field: keyof FormState, value: any) => {
+        setFormState(prev => ({ ...prev, [field]: value }))
+    }
+
+    const handleTagsChange = (tags: string[]) => {
+        setFormState(prev => ({ ...prev, tags }))
     }
 
     return (
@@ -94,7 +107,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label htmlFor="code">Project Code</Label>
                         <Input
                             id="code"
-                            value={formData.code || ""}
+                            value={formState.code || ""}
                             onChange={e => handleChange("code", e.target.value)}
                             placeholder="Enter project code"
                         />
@@ -103,7 +116,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label htmlFor="title">Title</Label>
                         <Input
                             id="title"
-                            value={formData.title || ""}
+                            value={formState.title || ""}
                             onChange={e => handleChange("title", e.target.value)}
                             placeholder="Enter project title"
                         />
@@ -111,7 +124,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                     <div className="space-y-2">
                         <Label>Type</Label>
                         <RadioGroup
-                            value={formData.typ}
+                            value={formState.typ}
                             onValueChange={value => handleChange("typ", value)}
                         >
                             <div className="flex items-center space-x-2">
@@ -132,7 +145,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label htmlFor="stDate">Start Date</Label>
                         <DateInput
                             id="stDate"
-                            value={formData.stDate || ""}
+                            value={formState.stDate || ""}
                             onChange={(v) => handleChange("stDate", v)}
                         />
                     </div>
@@ -140,7 +153,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label htmlFor="endDate">End Date (optional)</Label>
                         <DateInput
                             id="endDate"
-                            value={formData.endDate || ""}
+                            value={formState.endDate || ""}
                             onChange={(v) => handleChange("endDate", v)}
                         />
                     </div>
@@ -148,8 +161,12 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label htmlFor="tags">Tags (comma-separated)</Label>
                         <Input
                             id="tags"
-                            value={tagsInput}
-                            onChange={e => setTagsInput(e.target.value)}
+                            value={formState.tags.join(INITIAL_TAGS_SEPARATOR)}
+                            onChange={e => handleTagsChange(e.target.value
+                                .split(",")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0)
+                            )}
                             placeholder="tag1, tag2, tag3"
                         />
                     </div>
@@ -157,7 +174,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label htmlFor="note">Note</Label>
                         <Textarea
                             id="note"
-                            value={formData.note || ""}
+                            value={formState.note || ""}
                             onChange={e => handleChange("note", e.target.value)}
                             placeholder="Enter project note"
                             rows={3}
@@ -167,7 +184,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label className="flex items-center space-x-2">
                             <input
                                 type="checkbox"
-                                checked={formData.active ?? false}
+                                checked={formState.active ?? false}
                                 onChange={e => handleChange("active", e.target.checked)}
                                 className="h-5 w-5 rounded border-gray-300 text-gray-600 focus:ring-gray-500 cursor-pointer flex-shrink-0"
                             />
@@ -176,7 +193,7 @@ export const EditProjectForm = ({ isOpen, onClose, onSuccess, project }: EditPro
                         <Label className="flex items-center space-x-2">
                             <input
                                 type="checkbox"
-                                checked={formData.done ?? false}
+                                checked={formState.done ?? false}
                                 onChange={e => handleChange("done", e.target.checked)}
                                 className="h-5 w-5 rounded border-gray-300 text-gray-600 focus:ring-gray-500 cursor-pointer flex-shrink-0"
                             />

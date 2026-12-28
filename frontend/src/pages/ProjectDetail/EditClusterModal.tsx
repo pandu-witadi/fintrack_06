@@ -13,6 +13,12 @@ import { useAuth } from "@/contexts/AuthProvider"
 import { Label } from "@/components/ui/label"
 import { successToast, errorToast } from "@/lib/toast"
 
+interface FormState {
+    title: string
+    type: "income" | "expense"
+    tags: string[]
+}
+
 interface EditClusterModalProps {
     isOpen: boolean
     onClose: () => void
@@ -20,23 +26,30 @@ interface EditClusterModalProps {
     cluster: Cluster | null
 }
 
+const INITIAL_TAGS_SEPARATOR = ", "
+
 export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditClusterModalProps) => {
     const { user } = useAuth()
-    const [title, setTitle] = useState("")
-    const [type, setType] = useState<"income" | "expense">("expense")
-    const [tagsInput, setTagsInput] = useState("")
+    const [formState, setFormState] = useState<FormState>({
+        title: "",
+        type: "expense",
+        tags: [],
+    })
     const [loading, setLoading] = useState(false)
 
-    // Reset form state when cluster changes
     useEffect(() => {
         if (cluster) {
-            setTitle(cluster.title || "")
-            setType(cluster.type || "expense")
-            setTagsInput(cluster.tags?.join(", ") || "")
+            setFormState({
+                title: cluster.title || "",
+                type: cluster.type || "expense",
+                tags: cluster.tags || [],
+            })
         } else {
-            setTitle("")
-            setType("expense")
-            setTagsInput("")
+            setFormState({
+                title: "",
+                type: "expense",
+                tags: [],
+            })
         }
     }, [cluster])
 
@@ -51,15 +64,10 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                 return
             }
 
-            const parsedTags = tagsInput
-                .split(",")
-                .map(t => t.trim())
-                .filter(t => t.length > 0)
-
             await clusterService.updateCluster(cluster._id, {
-                title,
-                type,
-                tags: parsedTags.length > 0 ? parsedTags : undefined,
+                title: formState.title,
+                type: formState.type,
+                tags: formState.tags.length > 0 ? formState.tags : undefined,
                 updatedBy: user._id,
             })
             successToast("Cluster updated", "Your changes have been saved")
@@ -73,15 +81,25 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
 
     const handleClose = (open: boolean) => {
         if (!open) {
-            setTitle("")
-            setType("expense")
-            setTagsInput("")
+            setFormState({
+                title: "",
+                type: "expense",
+                tags: [],
+            })
             onClose()
         }
     }
 
     const handleCancel = () => {
         handleClose(false)
+    }
+
+    const handleChange = (field: keyof FormState, value: any) => {
+        setFormState(prev => ({ ...prev, [field]: value }))
+    }
+
+    const handleTagsChange = (tags: string[]) => {
+        setFormState(prev => ({ ...prev, tags }))
     }
 
     return (
@@ -97,9 +115,9 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                         <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
                             <button
                                 type="button"
-                                onClick={() => setType("expense")}
+                                onClick={() => handleChange("type", "expense")}
                                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    !type || type === "expense"
+                                    formState.type === "expense"
                                         ? 'bg-background text-red-600 shadow-sm'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
@@ -108,9 +126,9 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setType("income")}
+                                onClick={() => handleChange("type", "income")}
                                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    type === "income"
+                                    formState.type === "income"
                                         ? 'bg-background text-green-600 shadow-sm'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
@@ -128,8 +146,8 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                         <Input
                             id="title"
                             type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
+                            value={formState.title}
+                            onChange={(e) => handleChange("title", e.target.value)}
                             placeholder="e.g., Monthly Groceries"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
@@ -143,8 +161,12 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                         <Input
                             id="tags"
                             type="text"
-                            value={tagsInput}
-                            onChange={(e) => setTagsInput(e.target.value)}
+                            value={formState.tags.join(INITIAL_TAGS_SEPARATOR)}
+                            onChange={(e) => handleTagsChange(e.target.value
+                                .split(",")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0)
+                            )}
                             placeholder="tag1, tag2, tag3"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
@@ -154,7 +176,7 @@ export const EditClusterModal = ({ isOpen, onClose, onSuccess, cluster }: EditCl
                     <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
-                    <Button onClick={handleEditCluster} disabled={loading || !title}>
+                    <Button onClick={handleEditCluster} disabled={loading || !formState.title}>
                         {loading ? "Saving..." : "Save Changes"}
                     </Button>
                 </DialogFooter>

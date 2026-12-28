@@ -33,7 +33,7 @@ export async function updateBudget(id: string, data: {
         updateData.type = data.type;
     }
     if (data.amount !== undefined) {
-        updateData.amount = typeof data.amount === "string" ? parseFloat(data.amount) : data.amount;
+        updateData.amount = Number(data.amount);
     }
     if (data.done !== undefined) {
         updateData.done = data.done;

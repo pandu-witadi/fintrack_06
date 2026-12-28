@@ -17,8 +17,19 @@ import { formatNumber } from "@/utils/formatters"
 import { userService, type User } from "@/services/user"
 import { Search, X } from "lucide-react"
 
+interface FormState {
+    title: string
+    note: string
+    tags: string[]
+    done: boolean
+    type: "income" | "expense"
+    amount: number
+    exDate: string
+    assignedTo: string | null
+}
+
 interface ActualItem {
-    _id: string
+    _id?: string
     title: string
     note?: string
     tags: string[]
@@ -26,9 +37,9 @@ interface ActualItem {
     type: "income" | "expense"
     amount: number
     exDate: string
-    budget: string
-    cluster: string
-    project: string
+    budget?: string
+    cluster?: string
+    project?: string
     transaction?: string | null
     assignedTo?: string | null
 }
@@ -38,23 +49,21 @@ interface EditActualFormProps {
     onClose: () => void
     onSuccess: () => void
     actual: ActualItem | null
+    modalTitle?: string
 }
 
+const INITIAL_TAGS_SEPARATOR = ", "
 
-
-
-
-// UserSearchDropdown: Dropdown component to search and select a user to assign to an actual item.
-const UserSearchDropdown = ({ 
-    assignedTo, 
-    users, 
-    searchTerm, 
-    onSearchChange, 
-    onSelectUser, 
+const UserSearchDropdown = ({
+    assignedTo,
+    users,
+    searchTerm,
+    onSearchChange,
+    onSelectUser,
     onRemoveUser,
     isOpen,
     setIsOpen
-}: { 
+}: {
     assignedTo: string | null
     users: User[]
     searchTerm: string
@@ -64,7 +73,7 @@ const UserSearchDropdown = ({
     isOpen: boolean
     setIsOpen: (open: boolean) => void
 }) => {
-    const filteredUsers = users.filter(user => 
+    const filteredUsers = users.filter(user =>
         user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (user.fullname && user.fullname.toLowerCase().includes(searchTerm.toLowerCase()))
     )
@@ -107,7 +116,7 @@ const UserSearchDropdown = ({
                     </div>
                 )}
             </div>
-            
+
             {isOpen && (
                 <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-xl shadow-lg max-h-64 overflow-auto py-1">
                     {filteredUsers.length === 0 ? (
@@ -138,25 +147,24 @@ const UserSearchDropdown = ({
     )
 }
 
-// EditActualForm: Modal dialog for creating and editing actual budget items with validation and user assignment.
-export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActualFormProps) => {
+export const EditActualForm = ({ isOpen, onClose, onSuccess, actual, modalTitle = "Edit Actual" }: EditActualFormProps) => {
     const { user } = useAuth()
-    const [title, setTitle] = useState("")
-    const [note, setNote] = useState("")
-    const [tagsInput, setTagsInput] = useState("")
-    const [done, setDone] = useState(false)
-    const [type, setType] = useState<"income" | "expense">("expense")
-    const [amount, setAmount] = useState("")
+    const [formState, setFormState] = useState<FormState>({
+        title: "",
+        note: "",
+        tags: [],
+        done: false,
+        type: "expense",
+        amount: 0,
+        exDate: "",
+        assignedTo: null,
+    })
     const [formattedAmount, setFormattedAmount] = useState("")
-    const [exDate, setExDate] = useState("")
     const [loading, setLoading] = useState(false)
     const [users, setUsers] = useState<User[]>([])
     const [searchUserTerm, setSearchUserTerm] = useState("")
-    const [assignedTo, setAssignedTo] = useState<string | null>(null)
     const [showUserDropdown, setShowUserDropdown] = useState(false)
 
-    // Fetch users when modal opens: Loads all available users from the API for assignment dropdown.
-    // Fetch users when modal opens
     useEffect(() => {
         if (isOpen) {
             const fetchUsers = async () => {
@@ -172,8 +180,6 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
         }
     }, [isOpen])
 
-    // Close dropdown when clicking outside: Removes dropdown when clicking anywhere outside the user search area.
-    // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             const target = event.target as HTMLElement
@@ -181,53 +187,63 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                 setShowUserDropdown(false)
             }
         }
-        
+
         if (showUserDropdown) {
             document.addEventListener('mousedown', handleClickOutside)
         }
-        
+
         return () => {
             document.removeEventListener('mousedown', handleClickOutside)
         }
     }, [showUserDropdown])
 
-    // Reset form state when actual changes: Loads existing actual data into form or clears form for new entry.
-    // Reset form state when actual changes
     useEffect(() => {
-        if (actual) {
-            setTitle(actual.title)
-            setNote(actual.note || "")
-            setTagsInput(actual.tags.join(", "))
-            setDone(actual.done)
-            setType(actual.type)
-            setAmount(actual.amount.toString())
+        if (actual && actual._id) {
+            setFormState({
+                title: actual.title,
+                note: actual.note || "",
+                tags: actual.tags,
+                done: actual.done,
+                type: actual.type,
+                amount: actual.amount,
+                exDate: actual.exDate.split("T")[0],
+                assignedTo: actual.assignedTo || null,
+            })
             setFormattedAmount(formatNumber(actual.amount))
-            setExDate(actual.exDate.split("T")[0])
-            setAssignedTo(actual.assignedTo || null)
+        } else if (actual) {
+            // Register mode - use budget data as initial values
+            setFormState({
+                title: actual.title,
+                note: actual.note || "",
+                tags: actual.tags,
+                done: actual.done,
+                type: actual.type,
+                amount: actual.amount,
+                exDate: actual.exDate.split("T")[0] || new Date().toISOString().split("T")[0],
+                assignedTo: null,
+            })
+            setFormattedAmount(formatNumber(actual.amount))
         } else {
-            setTitle("")
-            setNote("")
-            setTagsInput("")
-            setDone(false)
-            setType("expense")
-            setAmount("")
+            setFormState({
+                title: "",
+                note: "",
+                tags: [],
+                done: false,
+                type: "expense",
+                amount: 0,
+                exDate: new Date().toISOString().split("T")[0],
+                assignedTo: null,
+            })
             setFormattedAmount("")
-            setExDate("")
-            setAssignedTo(null)
         }
     }, [actual])
 
-    // Handle amount change: Updates raw amount and formatted display while preserving decimal formatting.
     const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const rawValue = e.target.value.replace(/\./g, "")
-        setAmount(rawValue)
         setFormattedAmount(formatNumber(parseFloat(rawValue) || 0))
     }
 
-    // Edit actual: Validates form data, sends update to API, shows success toast, and calls parent callback.
     const handleEditActual = async () => {
-        if (!actual) return
-
         setLoading(true)
 
         try {
@@ -236,79 +252,115 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                 return
             }
 
-            const parsedTags = tagsInput
-                .split(",")
-                .map(t => t.trim())
-                .filter(t => t.length > 0)
-
-            const amountNum = parseFloat(amount)
+            const amountNum = parseFloat(formattedAmount.replace(/\./g, ""))
             if (isNaN(amountNum)) {
                 errorToast("Invalid amount", "Please enter a valid number")
                 return
             }
 
-            // Convert date to ISO format for backend
-            const exDateIso = exDate ? new Date(exDate).toISOString() : undefined;
+            const exDateIso = formState.exDate ? new Date(formState.exDate).toISOString() : undefined
 
-            await actualService.updateActual(actual._id, {
-                title,
-                note,
-                tags: parsedTags.length > 0 ? parsedTags : undefined,
-                done,
-                type,
-                amount: amountNum,
-                exDate: exDateIso,
-                assignedTo,
-                updatedBy: user._id,
-            })
-            successToast("Actual updated", "Your changes have been saved")
+            if (actual && actual._id) {
+                // Edit existing actual
+                await actualService.updateActual(actual._id, {
+                    title: formState.title,
+                    note: formState.note,
+                    tags: formState.tags.length > 0 ? formState.tags : undefined,
+                    done: formState.done,
+                    type: formState.type,
+                    amount: amountNum,
+                    exDate: exDateIso,
+                    assignedTo: formState.assignedTo,
+                    updatedBy: user._id,
+                })
+                successToast("Actual updated", "Your changes have been saved")
+            } else {
+                // Register new actual from budget
+                if (!actual || !actual.budget || !actual.project) {
+                    errorToast("Invalid data", "Cannot register actual without budget and project")
+                    return
+                }
+                await actualService.registerActual(actual.budget, actual.project, user._id, formState.assignedTo)
+                successToast("Actual registered", "The actual entry has been created")
+            }
             onSuccess()
         } catch (err) {
-            errorToast("Failed to update actual", "Please try again")
+            errorToast("Failed to save", "Please try again")
         } finally {
             setLoading(false)
         }
     }
 
-    // Handle close: Clears form state and calls parent close callback when modal is closed.
     const handleClose = (open: boolean) => {
         if (!open) {
-            setTitle("")
-            setNote("")
-            setTagsInput("")
-            setDone(false)
-            setType("expense")
-            setAmount("")
+            setFormState({
+                title: "",
+                note: "",
+                tags: [],
+                done: false,
+                type: "expense",
+                amount: 0,
+                exDate: new Date().toISOString().split("T")[0],
+                assignedTo: null,
+            })
             setFormattedAmount("")
-            setExDate("")
-            setAssignedTo(null)
             setSearchUserTerm("")
             setShowUserDropdown(false)
             onClose()
         }
     }
 
-    // Handle cancel: Closes modal by triggering handleClose with false.
     const handleCancel = () => {
         handleClose(false)
+    }
+
+    const handleChange = (field: keyof FormState, value: any) => {
+        setFormState(prev => ({ ...prev, [field]: value }))
+    }
+
+    const handleTagsChange = (tags: string[]) => {
+        setFormState(prev => ({ ...prev, tags }))
     }
 
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
             <DialogContent className="max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Edit Actual</DialogTitle>
+                    <DialogTitle>{modalTitle}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                    {/* Type Segmented Control */}
+                    <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-muted border border-input">
+                        <div>
+                            <label htmlFor="done" className="block text-sm font-semibold text-foreground cursor-pointer">
+                                Mark as settled
+                            </label>
+                            <p className="text-xs text-muted-foreground">
+                                Toggle on once this transaction has cleared.
+                            </p>
+                        </div>
+                        <button
+                            id="done"
+                            type="button"
+                            role="switch"
+                            aria-checked={formState.done}
+                            onClick={() => handleChange("done", !formState.done)}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${formState.done ? 'bg-primary' : 'bg-input'}`}
+                        >
+                            <span
+                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${formState.done ? 'translate-x-5' : 'translate-x-0'}`}
+                            />
+                        </button>
+                    </div>
+                    <hr className="border-border" />
+
                     <div>
                         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Entry Type</Label>
                         <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
                             <button
                                 type="button"
-                                onClick={() => setType("expense")}
+                                onClick={() => handleChange("type", "expense")}
                                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    !type || type === "expense"
+                                    formState.type === "expense"
                                         ? 'bg-background text-red-600 shadow-sm'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
@@ -317,9 +369,9 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setType("income")}
+                                onClick={() => handleChange("type", "income")}
                                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    type === "income"
+                                    formState.type === "income"
                                         ? 'bg-background text-green-600 shadow-sm'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
@@ -329,7 +381,6 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                         </div>
                     </div>
 
-                    {/* Amount */}
                     <div>
                         <Label htmlFor="amount" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Amount
@@ -345,7 +396,6 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                         />
                     </div>
 
-                    {/* Title */}
                     <div>
                         <Label htmlFor="title" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Title
@@ -353,14 +403,13 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                         <Input
                             id="title"
                             type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
+                            value={formState.title}
+                            onChange={(e) => handleChange("title", e.target.value)}
                             placeholder="e.g., Monthly Groceries"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Tags */}
                     <div>
                         <Label htmlFor="tags" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Tags
@@ -368,14 +417,17 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                         <Input
                             id="tags"
                             type="text"
-                            value={tagsInput}
-                            onChange={(e) => setTagsInput(e.target.value)}
+                            value={formState.tags.join(INITIAL_TAGS_SEPARATOR)}
+                            onChange={(e) => handleTagsChange(e.target.value
+                                .split(",")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0)
+                            )}
                             placeholder="tag1, tag2, tag3"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Note */}
                     <div>
                         <Label htmlFor="note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Note
@@ -383,14 +435,13 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                         <Textarea
                             id="note"
                             rows={3}
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
+                            value={formState.note}
+                            onChange={(e) => handleChange("note", e.target.value)}
                             placeholder="Optional context or memo..."
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground resize-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Date */}
                     <div>
                         <Label htmlFor="exDate" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Date
@@ -398,48 +449,25 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                         <Input
                             id="exDate"
                             type="date"
-                            value={exDate}
-                            onChange={(e) => setExDate(e.target.value)}
+                            value={formState.exDate}
+                            onChange={(e) => handleChange("exDate", e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Done Toggle */}
-                    <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-muted border border-input">
-                        <div>
-                            <label htmlFor="done" className="block text-sm font-semibold text-foreground cursor-pointer">
-                                Mark as settled
-                            </label>
-                            <p className="text-xs text-muted-foreground">
-                                Toggle on once this transaction has cleared.
-                            </p>
-                        </div>
-                        <button
-                            id="done"
-                            type="button"
-                            role="switch"
-                            aria-checked={done}
-                            onClick={() => setDone(!done)}
-                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${done ? 'bg-primary' : 'bg-input'}`}
-                        >
-                            <span
-                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${done ? 'translate-x-5' : 'translate-x-0'}`}
-                            />
-                        </button>
-                    </div>
+                    <hr className="border-border" />
 
-                    {/* Assigned To */}
                     <div className="user-search-container">
                         <Label htmlFor="assignedTo" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Assign to
                         </Label>
                         <UserSearchDropdown
-                            assignedTo={assignedTo}
+                            assignedTo={formState.assignedTo}
                             users={users}
                             searchTerm={searchUserTerm}
                             onSearchChange={setSearchUserTerm}
-                            onSelectUser={setAssignedTo}
-                            onRemoveUser={() => setAssignedTo(null)}
+                            onSelectUser={(userId) => handleChange("assignedTo", userId)}
+                            onRemoveUser={() => handleChange("assignedTo", null)}
                             isOpen={showUserDropdown}
                             setIsOpen={setShowUserDropdown}
                         />
@@ -449,7 +477,7 @@ export const EditActualForm = ({ isOpen, onClose, onSuccess, actual }: EditActua
                     <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
-                    <Button onClick={handleEditActual} disabled={loading || !title || !amount}>
+                    <Button onClick={handleEditActual} disabled={loading || !formState.title || formState.amount === 0}>
                         {loading ? "Saving..." : "Save Changes"}
                     </Button>
                 </DialogFooter>

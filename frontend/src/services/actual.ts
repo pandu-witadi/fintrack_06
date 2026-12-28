@@ -169,5 +169,17 @@ export const actualService = {
         if (!response.ok) {
             throw new Error('Failed to clone budgets to actual');
         }
-    }
+    },
+
+    // Register actual from budget: Sends POST request to create an actual item from a single budget.
+    async registerActual(budgetId: string, projectId: string, updatedBy: string, assignedTo?: string | null): Promise<void> {
+        const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ budgetId, project: projectId, updatedBy, assignedTo }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to register actual');
+        }
+    },
 };

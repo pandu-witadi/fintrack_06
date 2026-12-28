@@ -7,11 +7,12 @@ export interface CloneBudgetToActualInput {
     budgetId: string;
     project: string;
     updatedBy: string;
+    assignedTo?: string | null;
 }
 
 /** Clones a budget item to an actual entry. Validates budget exists and belongs to project. Creates actual, then adds actual ID to budget.arrActual and project.arrActual. */
 export async function cloneBudgetToActual(input: CloneBudgetToActualInput) {
-    const { budgetId, project, updatedBy } = input;
+    const { budgetId, project, updatedBy, assignedTo } = input;
 
     if (!mongoose.isValidObjectId(budgetId)) {
         throw new Error("Invalid budget ID");
@@ -46,7 +47,7 @@ export async function cloneBudgetToActual(input: CloneBudgetToActualInput) {
         budget: budget._id,
         transaction: null,
         exDate: new Date(),
-        assignedTo: null,
+        assignedTo: assignedTo || null,
         updatedBy: updatedBy,
     });
     await actual.save();

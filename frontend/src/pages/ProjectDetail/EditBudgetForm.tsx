@@ -15,6 +15,15 @@ import { Textarea } from "@/components/ui/textarea"
 import { successToast, errorToast } from "@/lib/toast"
 import { formatNumber } from "@/utils/formatters"
 
+interface FormState {
+    title: string
+    note: string
+    tags: string[]
+    done: boolean
+    type: "income" | "expense"
+    amount: number
+}
+
 interface Budget {
     id: string
     title: string
@@ -23,7 +32,6 @@ interface Budget {
     done: boolean
     type: "income" | "expense"
     amount: number
-    arrActual: string[]
 }
 
 interface EditBudgetFormProps {
@@ -35,50 +43,50 @@ interface EditBudgetFormProps {
     projectId: string
 }
 
+const INITIAL_TAGS_SEPARATOR = ", "
 
-
-// EditBudgetForm: Modal dialog for editing budget items with validation and user authentication.
 export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: _clusterId, projectId: _projectId }: EditBudgetFormProps) => {
     const { user } = useAuth()
-    const [title, setTitle] = useState("")
-    const [note, setNote] = useState("")
-    const [tagsInput, setTagsInput] = useState("")
-    const [done, setDone] = useState(false)
-    const [type, setType] = useState<"income" | "expense">("expense")
-    const [amount, setAmount] = useState("")
+    const [formState, setFormState] = useState<FormState>({
+        title: "",
+        note: "",
+        tags: [],
+        done: false,
+        type: "expense",
+        amount: 0,
+    })
     const [formattedAmount, setFormattedAmount] = useState("")
     const [loading, setLoading] = useState(false)
 
-    // Reset form state when budget changes: Loads existing budget data into form or clears form for new entry.
-    // Reset form state when budget changes
     useEffect(() => {
         if (budget) {
-            setTitle(budget.title)
-            setNote(budget.note || "")
-            setTagsInput(budget.tags.join(", "))
-            setDone(budget.done)
-            setType(budget.type)
-            setAmount(budget.amount.toString())
+            setFormState({
+                title: budget.title,
+                note: budget.note || "",
+                tags: budget.tags,
+                done: budget.done,
+                type: budget.type,
+                amount: budget.amount,
+            })
             setFormattedAmount(formatNumber(budget.amount))
         } else {
-            setTitle("")
-            setNote("")
-            setTagsInput("")
-            setDone(false)
-            setType("expense")
-            setAmount("")
+            setFormState({
+                title: "",
+                note: "",
+                tags: [],
+                done: false,
+                type: "expense",
+                amount: 0,
+            })
             setFormattedAmount("")
         }
     }, [budget])
 
-    // Handle amount change: Updates raw amount and formatted display for budget amount input.
     const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const rawValue = e.target.value.replace(/\./g, "")
-        setAmount(rawValue)
         setFormattedAmount(formatNumber(parseFloat(rawValue) || 0))
     }
 
-    // Edit budget: Validates form data, sends update to API, shows success toast, and calls parent callback.
     const handleEditBudget = async () => {
         if (!budget) return
 
@@ -90,23 +98,18 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                 return
             }
 
-            const parsedTags = tagsInput
-                .split(",")
-                .map(t => t.trim())
-                .filter(t => t.length > 0)
-
-            const amountNum = parseFloat(amount)
+            const amountNum = parseFloat(formattedAmount.replace(/\./g, ""))
             if (isNaN(amountNum)) {
                 errorToast("Invalid amount", "Please enter a valid number")
                 return
             }
 
             await clusterService.updateBudget(budget.id, {
-                title,
-                note,
-                tags: parsedTags.length > 0 ? parsedTags : undefined,
-                done,
-                type,
+                title: formState.title,
+                note: formState.note,
+                tags: formState.tags.length > 0 ? formState.tags : undefined,
+                done: formState.done,
+                type: formState.type,
                 amount: amountNum,
                 updatedBy: user._id,
             })
@@ -120,23 +123,31 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
         }
     }
 
-    // Handle close: Clears form state and calls parent close callback when modal is closed.
     const handleClose = (open: boolean) => {
         if (!open) {
-            setTitle("")
-            setNote("")
-            setTagsInput("")
-            setDone(false)
-            setType("expense")
-            setAmount("")
+            setFormState({
+                title: "",
+                note: "",
+                tags: [],
+                done: false,
+                type: "expense",
+                amount: 0,
+            })
             setFormattedAmount("")
             onClose()
         }
     }
 
-    // Handle cancel: Closes modal by triggering handleClose with false.
     const handleCancel = () => {
         handleClose(false)
+    }
+
+    const handleChange = (field: keyof FormState, value: any) => {
+        setFormState(prev => ({ ...prev, [field]: value }))
+    }
+
+    const handleTagsChange = (tags: string[]) => {
+        setFormState(prev => ({ ...prev, tags }))
     }
 
     return (
@@ -146,15 +157,38 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                     <DialogTitle>Edit Budget</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                    {/* Type Segmented Control */}
+                    <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-muted border border-input">
+                        <div>
+                            <label htmlFor="done" className="block text-sm font-semibold text-foreground cursor-pointer">
+                                Mark as settled
+                            </label>
+                            <p className="text-xs text-muted-foreground">
+                                Toggle on once this transaction has cleared.
+                            </p>
+                        </div>
+                        <button
+                            id="done"
+                            type="button"
+                            role="switch"
+                            aria-checked={formState.done}
+                            onClick={() => handleChange("done", !formState.done)}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${formState.done ? 'bg-primary' : 'bg-input'}`}
+                        >
+                            <span
+                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${formState.done ? 'translate-x-5' : 'translate-x-0'}`}
+                            />
+                        </button>
+                    </div>
+
+                    <hr className="border-border" />
                     <div>
                         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Entry Type</Label>
                         <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
                             <button
                                 type="button"
-                                onClick={() => setType("expense")}
+                                onClick={() => handleChange("type", "expense")}
                                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    !type || type === "expense"
+                                    formState.type === "expense"
                                         ? 'bg-background text-red-600 shadow-sm'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
@@ -163,9 +197,9 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setType("income")}
+                                onClick={() => handleChange("type", "income")}
                                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    type === "income"
+                                    formState.type === "income"
                                         ? 'bg-background text-green-600 shadow-sm'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
@@ -175,7 +209,6 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                         </div>
                     </div>
 
-                    {/* Amount */}
                     <div>
                         <Label htmlFor="amount" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Amount
@@ -191,7 +224,6 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                         />
                     </div>
 
-                    {/* Title */}
                     <div>
                         <Label htmlFor="title" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Title
@@ -199,14 +231,13 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                         <Input
                             id="title"
                             type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
+                            value={formState.title}
+                            onChange={(e) => handleChange("title", e.target.value)}
                             placeholder="e.g., Monthly Groceries"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Tags */}
                     <div>
                         <Label htmlFor="tags" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Tags
@@ -214,14 +245,17 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                         <Input
                             id="tags"
                             type="text"
-                            value={tagsInput}
-                            onChange={(e) => setTagsInput(e.target.value)}
+                            value={formState.tags.join(INITIAL_TAGS_SEPARATOR)}
+                            onChange={(e) => handleTagsChange(e.target.value
+                                .split(",")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0)
+                            )}
                             placeholder="tag1, tag2, tag3"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Note */}
                     <div>
                         <Label htmlFor="note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                             Note
@@ -229,42 +263,20 @@ export const EditBudgetForm = ({ isOpen, onClose, onSuccess, budget, clusterId: 
                         <Textarea
                             id="note"
                             rows={3}
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
+                            value={formState.note}
+                            onChange={(e) => handleChange("note", e.target.value)}
                             placeholder="Optional context or memo..."
                             className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground resize-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </div>
 
-                    {/* Done Toggle */}
-                    <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-muted border border-input">
-                        <div>
-                            <label htmlFor="done" className="block text-sm font-semibold text-foreground cursor-pointer">
-                                Mark as settled
-                            </label>
-                            <p className="text-xs text-muted-foreground">
-                                Toggle on once this transaction has cleared.
-                            </p>
-                        </div>
-                        <button
-                            id="done"
-                            type="button"
-                            role="switch"
-                            aria-checked={done}
-                            onClick={() => setDone(!done)}
-                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${done ? 'bg-primary' : 'bg-input'}`}
-                        >
-                            <span
-                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${done ? 'translate-x-5' : 'translate-x-0'}`}
-                            />
-                        </button>
-                    </div>
+
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={handleCancel}>
                         Cancel
                     </Button>
-                    <Button onClick={handleEditBudget} disabled={loading || !title || !amount}>
+                    <Button onClick={handleEditBudget} disabled={loading || !formState.title || formState.amount === 0}>
                         {loading ? "Saving..." : "Save Changes"}
                     </Button>
                 </DialogFooter>

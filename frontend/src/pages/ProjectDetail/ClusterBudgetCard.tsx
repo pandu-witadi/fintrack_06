@@ -56,6 +56,7 @@ interface ClusterBudgetCardProps {
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
     onEditBudget?: (budget: BudgetRow) => void;
     onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
+    onRegisterActual?: (budget: BudgetRow) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
     // Drag handle props from SortableClusterItem
     setNodeRef?: (element: HTMLElement | null) => void;
@@ -266,7 +267,7 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
 };
 
 // ClusterBudgetCard: Displays a cluster with its budgets and actuals, handles budget sorting, selection, clone/delete actions.
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onBudgetsChange, setNodeRef: _setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onRegisterActual, onBudgetsChange, setNodeRef: _setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -338,7 +339,22 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
     };
 
     // Handle budget selected action (delete/clone): Validates no actuals attached for delete, clones selected budgets to actual entries.
-    const handleBudgetSelected = async (action: 'delete' | 'clone') => {
+    const handleBudgetSelected = async (action: 'delete' | 'clone' | 'register') => {
+        if (action === 'register') {
+            // Register single budget - only allow if exactly one budget is selected
+            if (selectedBudgets.size !== 1) {
+                errorToast("Register actual", "Please select exactly one budget to register.")
+                return
+            }
+            const budgetId = Array.from(selectedBudgets)[0]
+            const budget = budgets.find(b => b.id === budgetId)
+            if (budget) {
+                onRegisterActual?.(budget)
+                setSelectedBudgets(new Set())
+            }
+            return
+        }
+
         const selectedIds = Array.from(selectedBudgets);
         if (selectedIds.length === 0) return;
 
@@ -478,7 +494,12 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
                                 <Trash2Icon className="h-4 w-4 mr-2" />
                                 Delete
                             </DropdownMenuItem>
-
+                            <DropdownMenuItem
+                                onClick={() => handleBudgetSelected('register')}
+                            >
+                                <PlusIcon className="h-4 w-4 mr-2" />
+                                Register actual
+                            </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 )}
