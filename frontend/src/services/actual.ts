@@ -1,8 +1,10 @@
 export interface TransactionInfo {
     id: string;
-    name: string;
-    amount: number;
-    project: string;
+    title: string;
+    project: {
+        id: string;
+        title: string;
+    };
 }
 
 export interface ActualItem {
@@ -19,9 +21,11 @@ export interface ActualItem {
     tags: string[];
     assignedTo?: string | null;
     budgetTitle?: string;
-    transaction?: string | null;
+    transaction?: TransactionInfo | null;
     transactionType?: 'income' | 'expense' | null;
 }
+
+import { transactionService, type TransactionItem } from "@/services/transaction";
 
 export const actualService = {
     // Update actual: Sends PATCH request to update an existing actual item with provided data.
@@ -90,20 +94,22 @@ export const actualService = {
         }
     },
 
-    // Fetch actuals with budget titles: Parallel-fetches actuals and clusters, builds budget title lookup map, returns actuals enriched with budget titles.
+    // Fetch actuals with budget titles: Parallel-fetches actuals, clusters, and transactions. Builds budget and transaction lookup maps, returns actuals enriched with budget titles and transaction/project titles.
     async fetchActualsWithBudget(projectId: string): Promise<ActualItem[]> {
         try {
-            const [actualsRes, clustersRes] = await Promise.all([
+            const [actualsRes, clustersRes, transactionsRes] = await Promise.all([
                 fetch(import.meta.env.VITE_API_URL + `/api/actuals`),
-                fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/clusters`)
+                fetch(import.meta.env.VITE_API_URL + `/api/projects/${projectId}/clusters`),
+                fetch(import.meta.env.VITE_API_URL + `/api/transactions`)
             ]);
 
-            if (!actualsRes.ok || !clustersRes.ok) {
+            if (!actualsRes.ok || !clustersRes.ok || !transactionsRes.ok) {
                 throw new Error('Failed to fetch data');
             }
 
             const allActuals = await actualsRes.json();
             const clusters = await clustersRes.json();
+            const transactions = await transactionsRes.json();
 
             // Build budget lookup map
             const budgetMap = new Map();
@@ -116,7 +122,20 @@ export const actualService = {
                 }
             });
 
-            // Map actuals with budget titles only
+            // Build transaction lookup map with project titles
+            const transactionMap = new Map();
+            transactions.forEach((txn: any) => {
+                transactionMap.set(txn._id, {
+                    id: txn._id,
+                    title: txn.title,
+                    project: {
+                        id: txn.project,
+                        title: txn.projectTitle || ''
+                    }
+                });
+            });
+
+            // Map actuals with budget and transaction titles
             const projectActuals = (allActuals as any[])
                 .filter((a: any) => a.project === projectId)
                 .map((actual: any) => ({
@@ -133,7 +152,9 @@ export const actualService = {
                     tags: actual.tags || [],
                     assignedTo: actual.assignedTo || null,
                     budgetTitle: budgetMap.get(actual.budget) || '',
-                    transaction: actual.transaction || null,
+                    transaction: actual.transaction && transactionMap.has(actual.transaction)
+                        ? transactionMap.get(actual.transaction)
+                        : null,
                     transactionType: actual.transaction ? (actual as any).transactionType : null,
                 }));
 

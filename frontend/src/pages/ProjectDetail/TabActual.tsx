@@ -17,6 +17,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast, successToast, errorToast } from "@/lib/toast";
 import { Input } from "@/components/ui/input";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { transactionService, type TransactionItem } from "@/services/transaction";
+import { projectService, type Project } from "@/services/project";
 
 import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from "@/components/ui/table";
 import { formatNumber, formatDate } from "@/utils/formatters";
@@ -25,7 +35,6 @@ import { DoneBadge } from "@/components/DoneBadge";
 import { actualService, type ActualItem } from "@/services/actual";
 import { EditActualForm } from "./EditActualForm";
 import { userService, type User } from "@/services/user";
-import { projectService, type Project } from "@/services/project";
 
 // Grab handle component for DnD: Renders a draggable handle icon for row reordering.
 function GrabHandle({ attributes, listeners }: { attributes?: any; listeners?: any }) {
@@ -92,6 +101,28 @@ export function TabActual({ projectId }: TabActualProps) {
     const [users, setUsers] = useState<User[]>([]);
     const [usersLoaded, setUsersLoaded] = useState(false);
 
+    // Connect to transaction modal state
+    const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [projectSearchTerm, setProjectSearchTerm] = useState("");
+    const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+    const [transactions, setTransactions] = useState<TransactionItem[]>([]);
+    const [transactionSearchTerm, setTransactionSearchTerm] = useState("");
+    const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
+    const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+    const [isLoadingTransactions, setIsLoadingTransactions] = useState(false);
+
+    // Filter projects by search term
+    const filteredProjects = projects.filter((p) =>
+        p.title.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
+        p.code.toLowerCase().includes(projectSearchTerm.toLowerCase())
+    );
+
+    // Filter transactions by search term
+    const filteredTransactions = transactions.filter((t) =>
+        t.title.toLowerCase().includes(transactionSearchTerm.toLowerCase())
+    );
+
     // Load actual data: Fetches actual items, project data, and users. Sets loading state on error.
     const loadData = async () => {
         try {
@@ -152,6 +183,150 @@ export function TabActual({ projectId }: TabActualProps) {
         } else {
             setSelectedActualIds(new Set(filteredActuals.map(a => a._id)));
         }
+    };
+
+    // Open connect modal: Loads projects and opens the modal.
+    const openConnectModal = async () => {
+        try {
+            setIsLoadingProjects(true);
+            const projectsData = await projectService.fetchProjects();
+            setProjects(Array.isArray(projectsData) ? projectsData : ((projectsData as any).data || []));
+            setSelectedProjectId(null);
+            setSelectedTransactionId(null);
+            setTransactions([]);
+            setIsConnectModalOpen(true);
+        } catch (error: any) {
+            errorToast("Failed to load projects", error?.response?.data?.error || "Please try again");
+        } finally {
+            setIsLoadingProjects(false);
+        }
+    };
+
+    // Load transactions for selected project.
+    const handleProjectSelect = async (event: React.ChangeEvent<HTMLSelectElement>) => {
+        const projectId = event.target.value;
+        try {
+            setSelectedProjectId(projectId);
+            setTransactionSearchTerm("");
+            setSelectedTransactionId("");
+            setIsLoadingTransactions(true);
+
+            // Get the selected project to access its arrTransaction
+            const selectedProject = projects.find(p => p._id === projectId);
+            const projectActuals = Array.from(selectedActualIds);
+
+            if (selectedProject && selectedProject.arrTransaction && selectedProject.arrTransaction.length > 0) {
+                // Fetch transactions using the project's arrTransaction list
+                const txnList = await Promise.all(
+                    selectedProject.arrTransaction.map(async (txnId: string) => {
+                        try {
+                            const res = await fetch(import.meta.env.VITE_API_URL + `/api/transactions/${txnId}`);
+                            if (res.ok) {
+                                const data = await res.json();
+                                return data;
+                            }
+                            return null;
+                        } catch {
+                            return null;
+                        }
+                    })
+                );
+                // Filter out nulls (failed requests or deleted transactions)
+                const validTransactions = txnList.filter(Boolean) as TransactionItem[];
+                setTransactions(validTransactions);
+
+                // Pre-select transaction if only one exists and no transaction is already connected
+                if (validTransactions.length === 1 && projectActuals.length > 0) {
+                    const actual = actuals.find(a => a._id === projectActuals[0]);
+                    if (!actual?.transaction && validTransactions[0]?._id) {
+                        setSelectedTransactionId(validTransactions[0]._id);
+                    }
+                }
+            } else {
+                setTransactions([]);
+                setSelectedTransactionId(null);
+            }
+        } catch (error: any) {
+            errorToast("Failed to load transactions", error?.response?.data?.error || "Please try again");
+        } finally {
+            setIsLoadingTransactions(false);
+        }
+    };
+
+    // Connect actuals to transaction: Updates both actuals and transaction with the connection.
+    const handleConnect = async () => {
+        if (!selectedProjectId || !selectedTransactionId || selectedActualIds.size === 0) {
+            toast({
+                title: "Error",
+                description: "Please select a project, transaction, and at least one actual",
+                type: "error",
+            });
+            return;
+        }
+
+        const actualIds = Array.from(selectedActualIds);
+        const transaction = transactions.find(t => t._id === selectedTransactionId);
+
+        if (!transaction) {
+            toast({
+                title: "Error",
+                description: "Invalid transaction selection",
+                type: "error",
+            });
+            return;
+        }
+
+        // Get the current user from localStorage
+        const storedUser = localStorage.getItem("user");
+        const user = storedUser ? JSON.parse(storedUser) : null;
+        if (!user || !user._id) {
+            toast({
+                title: "Error",
+                description: "User not found. Please log in again.",
+                type: "error",
+            });
+            return;
+        }
+
+        try {
+            // Update each actual with the transaction ID
+            await Promise.all(actualIds.map(id =>
+                actualService.updateActual(id, { transaction: selectedTransactionId })
+            ));
+
+            // Update the transaction with arrActual containing all selected actual IDs
+            const existingArrActual = transaction.arrActual || [];
+            const newArrActual = [...new Set([...existingArrActual, ...actualIds])];
+            await transactionService.updateTransaction(selectedTransactionId, {
+                arrActual: newArrActual,
+                updatedBy: user._id,
+            });
+
+            toast({
+                title: "Success",
+                description: `Connected ${actualIds.length} actual(s) to transaction "${transaction.title}"`,
+            });
+
+            setIsConnectModalOpen(false);
+            setSelectedProjectId(null);
+            setSelectedTransactionId(null);
+            setTransactions([]);
+            loadData();
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.error || "Failed to connect actuals to transaction";
+            errorToast("Connection failed", errorMessage);
+        }
+    };
+
+    // Close connect modal: Resets state and closes.
+    const closeConnectModal = () => {
+        setIsConnectModalOpen(false);
+        setSelectedProjectId(null);
+        setProjectSearchTerm("");
+        setSelectedTransactionId(null);
+        setTransactionSearchTerm("");
+        setProjects([]);
+        setTransactions([]);
     };
 
 
@@ -311,20 +486,25 @@ export function TabActual({ projectId }: TabActualProps) {
                 <CardHeader>
                     <div className="flex items-center justify-between">
                         {selectedActualIds.size > 0 && (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger
-                                    render={
-                                        <button className="inline-flex items-center justify-center rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground h-8">
-                                            {selectedActualIds.size} selected
-                                        </button>
-                                    }
-                                />
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={handleDeleteSelected}>
-                                        Delete Selected
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                            <>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger
+                                        render={
+                                            <button className="inline-flex items-center justify-center rounded-lg border border-input bg-background px-4 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground h-8">
+                                                {selectedActualIds.size} selected
+                                            </button>
+                                        }
+                                    />
+                                    <DropdownMenuContent align="end" className="min-w-[200px]">
+                                        <DropdownMenuItem onClick={openConnectModal}>
+                                            Connect to Transaction
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={handleDeleteSelected} className="text-red-600 dark:text-red-500 font-bold">
+                                            Delete
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </>
                         )}
                         <Button
                             variant="default"
@@ -474,12 +654,17 @@ export function TabActual({ projectId }: TabActualProps) {
                                                 </TableCell>
                                                 <TableCell className="border-l-2 border-border py-3 hover:bg-muted text-sm">
                                                     {actual.transaction ? (
-                                                        <Link
-                                                            to={`/transactions/${actual.transaction}`}
-                                                            className="text-primary hover:underline"
-                                                        >
-                                                            View
-                                                        </Link>
+                                                        <div className="flex flex-col gap-1">
+                                                            <Link
+                                                                to={`/transactions/${actual.transaction.id}`}
+                                                                className="text-primary hover:underline font-medium"
+                                                            >
+                                                                {actual.transaction.title}
+                                                            </Link>
+                                                            <span className="text-xs italic text-muted-foreground">
+                                                                {actual.transaction.project.title || "—"}
+                                                            </span>
+                                                        </div>
                                                     ) : (
                                                         <span className="text-muted-foreground">—</span>
                                                     )}
@@ -513,6 +698,95 @@ export function TabActual({ projectId }: TabActualProps) {
                 onSuccess={handleEditActualSuccess}
                 actual={editingActual}
             />
+
+            {/* Connect to Transaction Modal */}
+            <Dialog open={isConnectModalOpen} onOpenChange={closeConnectModal}>
+                <DialogContent className="sm:max-w-3xl max-h-[90vh]">
+                    <DialogHeader>
+                        <DialogTitle>Connect Actuals to Transaction</DialogTitle>
+                        <DialogDescription>
+                            Connect {selectedActualIds.size} selected actual(s) to a transaction
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="flex h-[500px] gap-4 py-4">
+                        {/* Left Column: Project Selection */}
+                        <div className="flex-1 flex flex-col space-y-2 border-r border-border pr-4">
+                            <label className="text-sm font-medium leading-none">
+                                Select Project
+                            </label>
+                            <Input
+                                placeholder="Search projects..."
+                                value={projectSearchTerm}
+                                onChange={(e) => setProjectSearchTerm(e.target.value)}
+                                className="h-9"
+                            />
+                            <select
+                                className="flex-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 overflow-y-auto"
+                                value={selectedProjectId || ""}
+                                onChange={(e) => handleProjectSelect(e)}
+                                disabled={isLoadingProjects}
+                                size={15}
+                            >
+                                {filteredProjects.map((project) => (
+                                    <option key={project._id} value={project._id}>
+                                        {project.code} - {project.title}
+                                    </option>
+                                ))}
+                            </select>
+                            {isLoadingProjects && (
+                                <p className="text-xs text-muted-foreground">Loading projects...</p>
+                            )}
+                        </div>
+
+                        {/* Right Column: Transaction Selection */}
+                        <div className="flex-1 flex flex-col space-y-2">
+                            <label className="text-sm font-medium leading-none">
+                                Select Transaction
+                            </label>
+                            <Input
+                                placeholder="Search transactions..."
+                                value={transactionSearchTerm}
+                                onChange={(e) => setTransactionSearchTerm(e.target.value)}
+                                className="h-9"
+                                disabled={!selectedProjectId}
+                            />
+                            <select
+                                className="flex-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 overflow-y-auto"
+                                value={selectedTransactionId || ""}
+                                onChange={(e) => setSelectedTransactionId(e.target.value)}
+                                disabled={!selectedProjectId || isLoadingTransactions}
+                                size={15}
+                            >
+                                {filteredTransactions.length === 0 ? (
+                                    <option value="" disabled>No transactions available</option>
+                                ) : (
+                                    filteredTransactions.map((txn) => (
+                                        <option key={txn._id} value={txn._id}>
+                                            {txn.title} ({txn.type === "income" ? "+" : "-"}{formatNumber(txn.amount)})
+                                        </option>
+                                    ))
+                                )}
+                            </select>
+                            {isLoadingTransactions && (
+                                <p className="text-xs text-muted-foreground">Loading transactions...</p>
+                            )}
+                        </div>
+                    </div>
+
+                    <DialogFooter className="flex-row justify-end gap-2 sm:flex-row">
+                        <Button variant="outline" onClick={closeConnectModal}>
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleConnect}
+                            disabled={!selectedProjectId || !selectedTransactionId}
+                        >
+                            Connect
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

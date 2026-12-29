@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
 import { Transaction } from "../../../models/transaction.js";
 import { User } from "../../../models/user.js";
+import { Project } from "../../../models/project.js";
 
 export interface ListTransactionsQuery {
-    project: string;
+    project?: string;
     search?: string;
     type?: "income" | "expense";
     assignedTo?: string;
@@ -13,11 +14,14 @@ export interface ListTransactionsQuery {
 export async function listTransactions(query: ListTransactionsQuery) {
     const { project, search, type, assignedTo } = query;
 
-    if (!mongoose.isValidObjectId(project)) {
-        throw new Error("Invalid project ID");
-    }
+    const filter: Record<string, unknown> = {};
 
-    const filter: Record<string, unknown> = { project };
+    if (project) {
+        if (!mongoose.isValidObjectId(project)) {
+            throw new Error("Invalid project ID");
+        }
+        filter.project = project;
+    }
 
     // Filter by type
     if (type) {
@@ -54,5 +58,16 @@ export async function listTransactions(query: ListTransactionsQuery) {
         .sort({ position: 1, createdAt: -1 })
         .lean();
 
-    return transactions;
+    // Fetch project titles for all transactions
+    const projectIds = [...new Set(transactions.map((t: any) => (typeof t.project === 'string' ? t.project : t.project.toString())))];
+    const projects = await Project.find({ _id: { $in: projectIds } }).lean();
+    const projectMap = new Map(projects.map((p) => [p._id.toString(), p.title]));
+
+    // Enrich transactions with project titles
+    const enrichedTransactions = transactions.map((t: any) => ({
+        ...t,
+        projectTitle: projectMap.get(t.project.toString()),
+    }));
+
+    return enrichedTransactions;
 }

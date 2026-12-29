@@ -22,6 +22,7 @@ const listResponseSchema = {
             note: { type: "string" },
             project: { type: "string" },
             cluster: { type: ["string", "null"] },
+            projectTitle: { type: "string" },
             createdAt: { type: "string", format: "date-time" },
         },
     },
@@ -47,7 +48,7 @@ const listTransactionsRoutes = (
             schema: {
                 querystring: {
                     type: "object",
-                    required: ["project"],
+                    required: [],
                     properties: {
                         project: { type: "string", pattern: "^[0-9a-fA-F]{24}$" },
                         search: { type: "string" },

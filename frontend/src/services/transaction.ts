@@ -13,6 +13,7 @@ export interface TransactionItem {
     note: string;
     project: string;
     cluster: string | null;
+    arrActual: string[];
     createdAt: string;
 }
 
@@ -40,6 +41,7 @@ export interface TransactionUpdateInput {
     done?: boolean;
     exDate?: string | Date;
     assignedTo?: string | null;
+    arrActual?: string[];
     updatedBy: string;
 }
 
