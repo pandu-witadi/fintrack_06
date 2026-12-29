@@ -77,11 +77,7 @@ export function TabActual({ projectId }: TabActualProps) {
     // Selected items state
     const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>());
 
-    // Project data for arrActual ordering - suppress unused variable warning
-    const _projectRef = useState<Project | null>(null);
-    const project = _projectRef[0];
-    void project;
-    const setProject = _projectRef[1];
+    const [project, setProject] = useState<Project | null>(null);
 
     // Save position state
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
@@ -489,11 +485,11 @@ export function TabActual({ projectId }: TabActualProps) {
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-right py-3 hover:bg-muted">
-                                                    {actual.type ? (
+                                                    {actual.transactionType ? (
                                                         <span className={`text-xs font-medium ${
-                                                            actual.type === "income" ? "text-green-600" : "text-red-600"
+                                                            actual.transactionType === "income" ? "text-green-600" : "text-red-600"
                                                         }`}>
-                                                            {actual.type}
+                                                            {actual.transactionType}
                                                         </span>
                                                     ) : (
                                                         <span className="text-muted-foreground">—</span>

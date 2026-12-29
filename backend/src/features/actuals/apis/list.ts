@@ -27,6 +27,7 @@ const listResponseSchema = {
             done: { type: "boolean" },
             tags: { type: "array", items: { type: "string" } },
             transaction: { type: ["string", "null"] },
+            transactionType: { type: ["string", "null"], enum: ["income", "expense"] },
             assignedTo: { type: ["string", "null"] },
         },
     },

@@ -20,7 +20,7 @@ export interface ActualItem {
     assignedTo?: string | null;
     budgetTitle?: string;
     transaction?: string | null;
-    transactionInfo?: TransactionInfo;
+    transactionType?: 'income' | 'expense' | null;
 }
 
 export const actualService = {
@@ -134,6 +134,7 @@ export const actualService = {
                     assignedTo: actual.assignedTo || null,
                     budgetTitle: budgetMap.get(actual.budget) || '',
                     transaction: actual.transaction || null,
+                    transactionType: actual.transaction ? (actual as any).transactionType : null,
                 }));
 
             return projectActuals;

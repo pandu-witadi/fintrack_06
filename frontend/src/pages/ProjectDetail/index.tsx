@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams, useNavigate, useSearchParams } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -8,14 +8,16 @@ import { formatDateTime, formatDate, formatNumber } from "@/utils/formatters"
 import { EditProjectForm } from "./EditProjectForm"
 import { TabBudget } from "./TabBudget"
 import { TabActual } from "./TabActual"
+import { TabTransaction } from "./TabTransaction"
 import type { Project } from "@/services/project"
 
 export const ProjectDetail = () => {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    const activeTab = searchParams.get("tab") || "info"
     const [project, setProject] = useState<Project | null>(null)
     const [loading, setLoading] = useState(true)
-    const [activeTab, setActiveTab] = useState<"info" | "budget" | "actual" | "transaction">("info")
     const [isEditModalOpen, setIsEditModalOpen] = useState(false)
 
     useEffect(() => {
@@ -105,7 +107,7 @@ export const ProjectDetail = () => {
                                 {/* Right: Tabs */}
                                 <div className="flex items-center gap-6 px-2 flex-shrink-0">
                                     <button
-                                        onClick={() => setActiveTab("info")}
+                                        onClick={() => navigate(`?tab=info`)}
                                         className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
                                             activeTab === "info"
                                                 ? "border-primary text-primary"
@@ -116,7 +118,7 @@ export const ProjectDetail = () => {
                                         <span className="text-sm font-medium">Info</span>
                                     </button>
                                     <button
-                                        onClick={() => setActiveTab("budget")}
+                                        onClick={() => navigate(`?tab=budget`)}
                                         className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
                                             activeTab === "budget"
                                                 ? "border-primary text-primary"
@@ -127,7 +129,7 @@ export const ProjectDetail = () => {
                                         <span className="text-sm font-medium">Budget</span>
                                     </button>
                                     <button
-                                        onClick={() => setActiveTab("actual")}
+                                        onClick={() => navigate(`?tab=actual`)}
                                         className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
                                             activeTab === "actual"
                                                 ? "border-primary text-primary"
@@ -138,7 +140,7 @@ export const ProjectDetail = () => {
                                         <span className="text-sm font-medium">Actual</span>
                                     </button>
                                     <button
-                                        onClick={() => setActiveTab("transaction")}
+                                        onClick={() => navigate(`?tab=transaction`)}
                                         className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
                                             activeTab === "transaction"
                                                 ? "border-primary text-primary"
@@ -318,45 +320,7 @@ export const ProjectDetail = () => {
                         )}
 
                         {activeTab === "transaction" && (
-                            <div>
-                                <h2 className="text-lg font-semibold mb-4">Transactions</h2>
-                                {(project.arrTransaction?.length || 0) === 0 ? (
-                                    <div className="text-center py-8 text-muted-foreground">
-                                        No transactions yet
-                                    </div>
-                                ) : (
-                                    <div className="overflow-x-auto rounded-lg border">
-                                        <table className="w-full text-left">
-                                            <thead className="bg-muted/50">
-                                                <tr>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Reference</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Date</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Counterparty / Memo</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground">Status</th>
-                                                    <th className="px-4 py-3 text-sm font-medium text-muted-foreground text-right">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y">
-                                                {project.arrTransaction?.map((item, index) => (
-                                                    <tr key={index} className="hover:bg-muted/30">
-                                                        <td className="px-4 py-3 text-sm font-mono">{item}</td>
-                                                        <td className="px-4 py-3 text-sm">{formatDate(item)}</td>
-                                                        <td className="px-4 py-3 text-sm">{item}</td>
-                                                        <td className="px-4 py-3">
-                                                            <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">
-                                                                Cleared
-                                                            </Badge>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-sm font-mono text-right text-green-600">
-                                                            +$112,500.00
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
+                            <TabTransaction projectId={id || ""} />
                         )}
                     </div>
                 </CardContent>

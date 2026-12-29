@@ -9,9 +9,10 @@ export interface TransactionDoc extends Document {
     amount: number;
     amountPaid: number;
     project: Schema.Types.ObjectId;
+    cluster: Schema.Types.ObjectId | null;
     arrActual: Schema.Types.ObjectId[];
     exDate: Date;
-    assignedTo: Schema.Types.ObjectId;
+    assignedTo: Schema.Types.ObjectId | null;
     position: number;
     updatedAt: Date;
     updatedBy: Schema.Types.ObjectId;
@@ -62,6 +63,11 @@ const transactionSchema = new Schema<TransactionDoc>({
         type: [{ type: Schema.Types.ObjectId, ref: 'Actual' }],
         default: []
     },
+    cluster: {
+        type: Schema.Types.ObjectId,
+        ref: 'Cluster',
+        default: null
+    },
     exDate: {
         type: Date,
         required: true
@@ -69,7 +75,8 @@ const transactionSchema = new Schema<TransactionDoc>({
     assignedTo: {
         type: Schema.Types.ObjectId,
         ref: 'User',
-        default: null
+        default: null,
+        required: false
     },
     position: {
         type: Number,

@@ -123,16 +123,6 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         }
     };
 
-    // Drag start handler: Reserved for future enhancements, currently no-op.
-    const handleDragStart = () => {
-        // Track active drag item if needed for future enhancements
-    };
-
-    // Drag over handler: No-op as dnd-kit handles visual dragging automatically.
-    const handleDragOver = () => {
-        // No-op, dnd-kit handles the visual dragging
-    };
-
     // Handle cluster reordering on drag end: Updates cluster order in state and marks changes as unsaved.
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
@@ -152,7 +142,6 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const handleAddCluster = () => {
         setIsAddClusterModalOpen(true);
     };
-    void handleAddCluster;
 
     // Handle add budget: Opens the add budget form with the specified cluster context.
     const handleAddBudget = (clusterId: string, cluster: Cluster) => {
@@ -340,8 +329,6 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
             </div>
             <DndContext
                 sensors={sensors}
-                onDragStart={handleDragStart}
-                onDragOver={handleDragOver}
                 onDragEnd={handleDragEnd}
             >
                 <SortableContext

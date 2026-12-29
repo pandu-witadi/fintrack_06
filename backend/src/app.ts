@@ -15,6 +15,7 @@ import projectsRoutes from './features/projects/apis/index.js';
 import clustersRoutes from './features/clusters/apis/index.js';
 import budgetsRoutes from './features/budgets/apis/index.js';
 import actualsRoutes from './features/actuals/apis/index.js';
+import transactionsRoutes from './features/transactions/apis/index.js';
 
 /** Connects to MongoDB with 10-second timeout. Called on app initialization. */
 const connectDatabase = async (): Promise<void> => {
@@ -42,6 +43,7 @@ const app = async (fastify: FastifyInstance, _options: FastifyPluginOptions) => 
     await fastify.register(clustersRoutes);
     await fastify.register(budgetsRoutes);
     await fastify.register(actualsRoutes);
+    await fastify.register(transactionsRoutes);
 
 
     // serve client : frontend
