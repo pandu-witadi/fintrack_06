@@ -28,27 +28,26 @@ interface FormState {
     assignedTo: string | null
 }
 
-interface ActualItem {
-    _id?: string
-    title: string
-    note?: string
-    tags: string[]
-    done: boolean
-    type: "income" | "expense"
-    amount: number
-    exDate: string
-    budget?: string
-    cluster?: string
-    project?: string
-    transaction?: string | null
-    assignedTo?: string | null
-}
+
 
 interface EditActualFormProps {
     isOpen: boolean
     onClose: () => void
     onSuccess: () => void
-    actual: ActualItem | null
+    actual: {
+        _id?: string
+        title: string
+        note?: string
+        tags: string[]
+        done: boolean
+        type: "income" | "expense"
+        amount: number
+        exDate: string
+        budget?: string
+        cluster?: string
+        project?: string
+        assignedTo?: string | null
+    } | null
     modalTitle?: string
 }
 

@@ -56,8 +56,9 @@ interface ClusterBudgetCardProps {
     onAddBudget?: (clusterId: string, cluster: Cluster) => void;
     onEditBudget?: (budget: BudgetRow) => void;
     onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
-    onRegisterActual?: (budget: BudgetRow) => void;
+    onRegisterActual?: (budget: { id: string; title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget: string; project: string; assignedTo?: string | null }) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
+    projectId: string;
     // Drag handle props from SortableClusterItem
     setNodeRef?: (element: HTMLElement | null) => void;
     dragAttributes?: {
@@ -267,7 +268,7 @@ const SortableBudgetRow = ({ budget, cluster, isSelected, onSelect, onCheckboxCh
 };
 
 // ClusterBudgetCard: Displays a cluster with its budgets and actuals, handles budget sorting, selection, clone/delete actions.
-export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onRegisterActual, onBudgetsChange, setNodeRef: _setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
+export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBudget, onEditBudget, onEditActual, onRegisterActual, onBudgetsChange, projectId, setNodeRef: _setNodeRef, dragAttributes }: ClusterBudgetCardProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedBudgets, setSelectedBudgets] = useState<Set<string>>(new Set());
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -349,7 +350,7 @@ export const ClusterBudgetCard = ({ cluster, budgets, onDelete, onEdit, onAddBud
             const budgetId = Array.from(selectedBudgets)[0]
             const budget = budgets.find(b => b.id === budgetId)
             if (budget) {
-                onRegisterActual?.(budget)
+                onRegisterActual?.({ id: budget.id, title: budget.title, note: budget.note, tags: budget.tags, done: budget.done, type: budget.type, amount: budget.amount, exDate: new Date().toISOString().split("T")[0], budget: budget.id, project: projectId })
                 setSelectedBudgets(new Set())
             }
             return

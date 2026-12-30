@@ -1,6 +1,7 @@
 export interface TransactionInfo {
     id: string;
     title: string;
+    amount: number;
     project: {
         id: string;
         title: string;
@@ -24,8 +25,6 @@ export interface ActualItem {
     transaction?: TransactionInfo | null;
     transactionType?: 'income' | 'expense' | null;
 }
-
-import { transactionService, type TransactionItem } from "@/services/transaction";
 
 export const actualService = {
     // Update actual: Sends PATCH request to update an existing actual item with provided data.
@@ -128,6 +127,7 @@ export const actualService = {
                 transactionMap.set(txn._id, {
                     id: txn._id,
                     title: txn.title,
+                    amount: txn.amount,
                     project: {
                         id: txn.project,
                         title: txn.projectTitle || ''
@@ -202,6 +202,21 @@ export const actualService = {
         });
         if (!response.ok) {
             throw new Error('Failed to register actual');
+        }
+    },
+
+    // Fetch actuals by transaction: Retrieves all actuals connected to a specific transaction.
+    async fetchActualsByTransaction(transactionId: string): Promise<ActualItem[]> {
+        try {
+            const response = await fetch(import.meta.env.VITE_API_URL + `/api/actuals/transaction/${transactionId}`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch actuals by transaction');
+            }
+            const data = await response.json();
+            return data as ActualItem[];
+        } catch (error) {
+            console.error('Failed to fetch actuals by transaction:', error);
+            return [];
         }
     },
 };

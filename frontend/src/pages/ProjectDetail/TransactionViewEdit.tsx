@@ -2,19 +2,21 @@ import { useState, useEffect } from "react"
 import { useParams, useNavigate, useSearchParams } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Save } from "lucide-react"
+import { ArrowLeft, Save, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { formatNumber } from "@/utils/formatters"
 import { transactionService } from "@/services/transaction"
 import { userService, type User } from "@/services/user"
+import { actualService } from "@/services/actual"
 import { useAuth } from "@/contexts/AuthProvider"
 import { Search, X } from "lucide-react"
 import { successToast, errorToast } from "@/lib/toast"
 import { DoneBadge } from "@/components/DoneBadge"
 import { TypeBadge } from "@/components/TypeBadge"
 import { formatDate } from "@/utils/formatters"
+import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from "@/components/ui/table"
 
 interface FormState {
     title: string
@@ -145,6 +147,30 @@ export const TransactionViewEdit = () => {
     const [users, setUsers] = useState<User[]>([])
     const [searchUserTerm, setSearchUserTerm] = useState("")
     const [showUserDropdown, setShowUserDropdown] = useState(false)
+    const [actuals, setActuals] = useState<any[]>([])
+    const [isLoadingActuals, setIsLoadingActuals] = useState(false)
+    const [transactionArrActual, setTransactionArrActual] = useState<string[]>([])
+    const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>())
+
+    // Toggle single actual selection
+    const toggleSelectActual = (actualId: string) => {
+        const newSet = new Set(selectedActualIds)
+        newSet.has(actualId) ? newSet.delete(actualId) : newSet.add(actualId)
+        setSelectedActualIds(newSet)
+    }
+
+    // Toggle select all
+    const toggleSelectAll = () => {
+        if (selectedActualIds.size === actuals.length) {
+            setSelectedActualIds(new Set<string>())
+        } else {
+            setSelectedActualIds(new Set(actuals.map(a => a._id)))
+        }
+    }
+
+    // Calculate total from selected actuals
+    const selectedActuals = actuals.filter(a => selectedActualIds.has(a._id))
+    const selectedTotal = selectedActuals.reduce((sum, a) => sum + a.amount, 0)
 
     useEffect(() => {
         const fetchUsers = async () => {
@@ -179,6 +205,12 @@ export const TransactionViewEdit = () => {
     const isCreateMode = transactionId === 'new';
 
     useEffect(() => {
+        if (!isCreateMode && transactionId) {
+            fetchActuals()
+        }
+    }, [transactionId, isCreateMode])
+
+    useEffect(() => {
         if (!isCreateMode) {
             fetchTransactionData()
         }
@@ -204,6 +236,28 @@ export const TransactionViewEdit = () => {
             }
         } catch (error) {
             console.error("Failed to fetch transaction:", error)
+        }
+    }
+
+    const fetchActuals = async () => {
+        if (!transactionId) return
+        try {
+            setIsLoadingActuals(true)
+            // Fetch actuals connected to this transaction
+            const actualsData = await actualService.fetchActualsByTransaction(transactionId)
+            setActuals(actualsData)
+            
+            // Also fetch the transaction to get arrActual
+            const response = await fetch(import.meta.env.VITE_API_URL + `/api/transactions/${transactionId}`)
+            const data = await response.json()
+            if (data.arrActual) {
+                setTransactionArrActual(data.arrActual)
+            }
+        } catch (error) {
+            console.error("Failed to fetch actuals:", error)
+            setActuals([])
+        } finally {
+            setIsLoadingActuals(false)
         }
     }
 
@@ -262,7 +316,7 @@ export const TransactionViewEdit = () => {
 
                 // exDate must be provided for create, use formState.exDate (always set)
                 const createExDate = formState.exDate ? new Date(formState.exDate).toISOString() : undefined
-                const result = await transactionService.createTransaction({
+                await transactionService.createTransaction({
                     title: formState.title,
                     note: formState.note,
                     tags: formState.tags.length > 0 ? formState.tags : undefined,
@@ -306,13 +360,34 @@ export const TransactionViewEdit = () => {
         setFormState(prev => ({ ...prev, tags }))
     }
 
+    const handleRemoveActual = async (actualId: string) => {
+        try {
+            if (!transactionId) return
+            
+            // Remove actual from transaction's arrActual
+            const updatedArrActual = transactionArrActual.filter(id => id !== actualId)
+            await transactionService.updateTransaction(transactionId, {
+                arrActual: updatedArrActual,
+                updatedBy: user?._id || ""
+            })
+            
+            // Remove from local state
+            setTransactionArrActual(updatedArrActual)
+            setActuals(prev => prev.filter(a => a._id !== actualId))
+            successToast("Actual removed", "The actual has been removed from this transaction")
+        } catch (error) {
+            console.error("Failed to remove actual:", error)
+            errorToast("Failed to remove", "Please try again")
+        }
+    }
+
     return (
         <div className="p-4">
             <Card>
                 <CardContent className="p-0">
                     {/* Header */}
                     <div className="bg-card border-b border-border">
-                        <div className="max-w-3xl mx-auto px-6 py-4">
+                        <div className="max-w-5xl mx-auto px-6 py-4">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Button
@@ -338,33 +413,37 @@ export const TransactionViewEdit = () => {
                             </div>
                         </div>
                     </div>
-
-                    {/* Form Content */}
-                    <div className="p-6 max-w-3xl mx-auto">
-                        <div className="space-y-6">
-                            <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-muted border border-input">
-                                <div>
-                                    <label htmlFor="done" className="block text-sm font-semibold text-foreground cursor-pointer">
-                                        Mark as settled
-                                    </label>
-                                    <p className="text-xs text-muted-foreground">
-                                        Toggle on once this transaction has cleared.
-                                    </p>
+                    {/* Main Content - 2:3 Split */}
+                    <div className="flex max-w-5xl mx-auto">
+                        {/* Left Column (2/5) */}
+                        <div className="w-2/5 p-6 border-r border-border">
+                            <div className="space-y-6">
+                                {/* Mark as Settled - moved from bottom */}
+                                <div className="mb-6">
+                                <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-muted border border-input">
+                                    <div>
+                                        <label htmlFor="done" className="block text-sm font-semibold text-foreground cursor-pointer">
+                                            Mark as settled
+                                        </label>
+                                        <p className="text-xs text-muted-foreground">
+                                            Toggle on once this transaction has cleared.
+                                        </p>
+                                    </div>
+                                    <button
+                                        id="done"
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={formState.done}
+                                        onClick={() => handleChange("done", !formState.done)}
+                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${formState.done ? 'bg-primary' : 'bg-input'}`}
+                                    >
+                                        <span
+                                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${formState.done ? 'translate-x-5' : 'translate-x-0'}`}
+                                        />
+                                    </button>
                                 </div>
-                                <button
-                                    id="done"
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={formState.done}
-                                    onClick={() => handleChange("done", !formState.done)}
-                                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${formState.done ? 'bg-primary' : 'bg-input'}`}
-                                >
-                                    <span
-                                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out ${formState.done ? 'translate-x-5' : 'translate-x-0'}`}
-                                    />
-                                </button>
                             </div>
-                            <hr className="border-border" />
+                            <hr className="border-border mb-6" />
 
                             <div>
                                 <Label className="text-xs font-semibold tracking-wider text-muted-foreground mb-2">Entry Type</Label>
@@ -487,44 +566,125 @@ export const TransactionViewEdit = () => {
                                 />
                             </div>
 
-                            {/* View Section for existing transaction */}
+                            {/* Transaction Details - only for existing transaction */}
                             {!isCreateMode && (
-                                <div className="pt-6 border-t">
-                                    <h2 className="text-sm font-semibold mb-3 text-muted-foreground">Transaction Details</h2>
-                                    <div className="grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30">
-                                        <div>
-                                            <span className="text-xs text-muted-foreground block">ID</span>
-                                            <span className="text-sm font-mono">{transactionId}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-muted-foreground block">Created</span>
-                                            <span className="text-sm">{new Date().toLocaleDateString()}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-muted-foreground block">Status</span>
-                                            <div className="flex items-center gap-1 mt-1">
-                                                <TypeBadge type={formState.type} />
-                                                <DoneBadge done={formState.done} />
+                                <>
+                                    <hr className="border-border my-6" />
+                                    <div className="pt-6 border-t">
+                                        <h2 className="text-sm font-semibold mb-3 text-muted-foreground">Transaction Details</h2>
+                                        <div className="grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30">
+                                            <div>
+                                                <span className="text-xs text-muted-foreground block">ID</span>
+                                                <span className="text-sm font-mono">{transactionId}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-xs text-muted-foreground block">Created</span>
+                                                <span className="text-sm">{new Date().toLocaleDateString()}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-xs text-muted-foreground block">Status</span>
+                                                <div className="flex items-center gap-1 mt-1">
+                                                    <TypeBadge type={formState.type} />
+                                                    <DoneBadge done={formState.done} />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span className="text-xs text-muted-foreground block">Amount</span>
+                                                <span className="text-sm font-medium">{formatNumber(formState.amount)}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-xs text-muted-foreground block">Date</span>
+                                                <span className="text-sm">{formatDate(formState.exDate)}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-xs text-muted-foreground block">Assignee</span>
+                                                <span className="text-sm">{formState.assignedTo ? users.find(u => u._id === formState.assignedTo)?.username || "—" : "—"}</span>
                                             </div>
                                         </div>
-                                        <div>
-                                            <span className="text-xs text-muted-foreground block">Amount</span>
-                                            <span className="text-sm font-medium">{formatNumber(formState.amount)}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-muted-foreground block">Date</span>
-                                            <span className="text-sm">{formatDate(formState.exDate)}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-muted-foreground block">Assignee</span>
-                                            <span className="text-sm">{formState.assignedTo ? users.find(u => u._id === formState.assignedTo)?.username || "—" : "—"}</span>
-                                        </div>
                                     </div>
-                                </div>
+                                </>
                             )}
+                            </div>
+                        </div>
+
+                        {/* Right Column (3/5) - Connected Actuals */}
+                        <div className="w-3/5 p-6">
+                            <div className="h-full">
+                                <div className="flex items-center justify-between mb-3">
+                                    <h2 className="text-sm font-semibold text-muted-foreground">Connected Actuals</h2>
+                                    <span className="text-xs text-muted-foreground">
+                                        {actuals.length} actual(s) - Total: {formatNumber(selectedTotal)}
+                                    </span>
+                                </div>
+                                {isLoadingActuals ? (
+                                            <div className="py-8 text-center text-muted-foreground">Loading actuals...</div>
+                                        ) : (
+                                            <div className="rounded-lg border overflow-hidden">
+                                                <Table>
+                                                    <TableHeader>
+                                                        <TableRow>
+                                                            <TableHead className="px-4 py-2 bg-muted/50 w-10">
+                                                                 <input
+                                                                     type="checkbox"
+                                                                     className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                                     checked={actuals.length > 0 && selectedActualIds.size === actuals.length}
+                                                                     onChange={toggleSelectAll}
+                                                                 />
+                                                             </TableHead>
+                                                             <TableHead className="px-4 py-2 bg-muted/50">Title</TableHead>
+                                                            <TableHead className="px-4 py-2 bg-muted/50 text-right">Amount</TableHead>
+                                                            <TableHead className="px-4 py-2 bg-muted/50 text-center">Type</TableHead>
+                                                            <TableHead className="px-4 py-2 bg-muted/50 text-center">Date</TableHead>
+                                                            <TableHead className="px-4 py-2 bg-muted/50 text-center">Action</TableHead>
+                                                        </TableRow>
+                                                    </TableHeader>
+                                                    <TableBody>
+                                                        {actuals.length === 0 ? (
+                                                            <TableRow>
+                                                                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                                                                    No actuals connected to this transaction
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        ) : (
+                                                            actuals.map((actual) => (
+                                                                <TableRow key={actual._id} className="hover:bg-muted/30">
+                                                                    <TableCell className="px-4 py-3 text-center">
+                                                                 <input
+                                                                     type="checkbox"
+                                                                     className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                                     checked={selectedActualIds.has(actual._id)}
+                                                                     onChange={() => toggleSelectActual(actual._id)}
+                                                                 />
+                                                             </TableCell>
+                                                             <TableCell className="px-4 py-3 font-medium">{actual.title}</TableCell>
+                                                                    <TableCell className="px-4 py-3 text-right font-medium">{formatNumber(actual.amount)}</TableCell>
+                                                                    <TableCell className="px-4 py-3 text-center">
+                                                                        <TypeBadge type={actual.type} />
+                                                                    </TableCell>
+                                                                    <TableCell className="px-4 py-3 text-center text-sm text-muted-foreground">
+                                                                        {formatDate(actual.exDate)}
+                                                                    </TableCell>
+                                                                    <TableCell className="px-4 py-3 text-center">
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="sm"
+                                                                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                                                            onClick={() => handleRemoveActual(actual._id)}
+                                                                        >
+                                                                            <Trash2 className="h-4 w-4" />
+                                                                        </Button>
+                                                                    </TableCell>
+                                                                </TableRow>
+                                                            ))
+                                                        )}
+                                                    </TableBody>
+                                                </Table>
+                                            </div>
+                                        )}
+                            </div>
                         </div>
                     </div>
-                </CardContent>
+                    </CardContent>
             </Card>
         </div>
     )

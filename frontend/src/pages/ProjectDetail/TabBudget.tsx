@@ -36,11 +36,12 @@ interface SortableClusterItemProps {
     onEditBudget: (budget: BudgetRow) => void;
     onBudgetsChange?: (updatedBudgets: BudgetRow[]) => void;
     onEditActual?: (actual: { id: string; title: string; amount: number; exDate: string; budget: string; cluster: string; project: string; assignedTo?: string | null }) => void;
-    onRegisterActual?: (budget: BudgetRow) => void;
+    onRegisterActual?: (budget: { id: string; title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget: string; project: string; assignedTo?: string | null }) => void;
+    projectId: string;
 }
 
 // SortableClusterItem: Renders a single cluster card wrapped with DnD sortable functionality.
-const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange, onEditActual, onRegisterActual }: SortableClusterItemProps) => {
+const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEditBudget, onBudgetsChange, onEditActual, onRegisterActual, projectId }: SortableClusterItemProps) => {
     const {
         setNodeRef,
         attributes,
@@ -65,7 +66,22 @@ const SortableClusterItem = ({ id, cluster, onDelete, onEdit, onAddBudget, onEdi
                 onEditBudget={onEditBudget}
                 onBudgetsChange={onBudgetsChange}
                 onEditActual={onEditActual}
-                onRegisterActual={(budget) => onRegisterActual?.(budget)}
+                onRegisterActual={(budget) => {
+                            const budgetData = {
+                                id: budget.id,
+                                title: budget.title,
+                                note: budget.note,
+                                tags: budget.tags,
+                                done: budget.done,
+                                type: budget.type,
+                                amount: budget.amount,
+                                exDate: new Date().toISOString().split("T")[0],
+                                budget: budget.budget,
+                                project: budget.project,
+                            };
+                            onRegisterActual?.(budgetData);
+                        }}
+                projectId={projectId}
                 setNodeRef={setNodeRef}
                 dragAttributes={{ attributes, listeners: listeners as Record<string, any> }}
             />
@@ -96,7 +112,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     const [isEditActualFormOpen, setIsEditActualFormOpen] = useState(false);
     const [editingActual, setEditingActual] = useState<{ _id?: string; title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget?: string; cluster?: string; project?: string; assignedTo?: string | null } | null>(null);
     const [isRegisterActualFormOpen, setIsRegisterActualFormOpen] = useState(false);
-    const [registeringBudget, setRegisteringBudget] = useState<BudgetRow | null>(null);
+    const [registeringBudget, setRegisteringBudget] = useState<any | null>(null);
     void user;
 
     const sensors = useSensors(
@@ -138,10 +154,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
         }
     };
 
-    // Handle add cluster: Opens the add cluster modal.
-    const handleAddCluster = () => {
-        setIsAddClusterModalOpen(true);
-    };
+    
 
     // Handle add budget: Opens the add budget form with the specified cluster context.
     const handleAddBudget = (clusterId: string, cluster: Cluster) => {
@@ -197,7 +210,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
     };
 
     // Handle register actual: Opens register form with budget data as initial values.
-    const handleRegisterActual = (budget: BudgetRow) => {
+    const handleRegisterActual = (budget: { title: string; note?: string; tags: string[]; done: boolean; type: "income" | "expense"; amount: number; exDate: string; budget: string; project: string; assignedTo?: string | null }) => {
         const budgetData = {
             title: budget.title,
             note: budget.note,
@@ -206,8 +219,8 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
             type: budget.type,
             amount: budget.amount,
             exDate: new Date().toISOString().split("T")[0],
-            budget: budget.id,
-            project: projectId,
+            budget: budget.budget,
+            project: budget.project,
         };
         setRegisteringBudget(budgetData as any);
         setIsRegisterActualFormOpen(true);
@@ -344,6 +357,7 @@ export const TabBudget = ({ projectId }: TabBudgetProps) => {
                                 }}
                                 onEditActual={handleEditActual}
                                 onRegisterActual={handleRegisterActual}
+                                projectId={projectId}
                             />
                         ))}
                         {clusters.length === 0 && (

@@ -86,13 +86,13 @@ export function TabActual({ projectId }: TabActualProps) {
     // Selected items state
     const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>());
 
-    const [project, setProject] = useState<Project | null>(null);
+
 
     // Save position state
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
 
     // Filter state
-    const [searchNameTerm, setSearchNameTerm] = useState("");
+    const [searchTitleTerm, setSearchTitleTerm] = useState("");
     const [searchTagTerm, setSearchTagTerm] = useState("");
     const [searchAssignedToTerm, setSearchAssignedToTerm] = useState("");
     const [typeFilter, setTypeFilter] = useState<string>("");
@@ -130,7 +130,6 @@ export function TabActual({ projectId }: TabActualProps) {
                 actualService.fetchActualsWithBudget(projectId),
                 projectService.fetchProjectById(projectId)
             ]);
-            setProject(projectData);
             // Sort actuals by project.arrActual order, keeping unassigned ones at the end
             const actualsSorted = actualsWithInfo.sort((a, b) => {
                 const indexA = projectData.arrActual.indexOf(a._id);
@@ -150,7 +149,6 @@ export function TabActual({ projectId }: TabActualProps) {
         } catch (error: any) {
             console.error("Failed to load actuals:", error);
             setActuals([]);
-            setProject(null);
         } finally {
             setIsLoading(false);
         }
@@ -407,11 +405,11 @@ export function TabActual({ projectId }: TabActualProps) {
         }
     };
 
-    // Apply filters: Filters actuals by name, tags, assignedTo, type. Does NOT sort - uses project.arrActual order.
+    // Apply filters: Filters actuals by title, tags, assignedTo, type. Does NOT sort - uses project.arrActual order.
     const filteredActuals = actuals
         .filter((a) => {
-            // Search by name
-            if (searchNameTerm && !a.title.toLowerCase().includes(searchNameTerm.toLowerCase())) {
+            // Search by title
+            if (searchTitleTerm && !a.title.toLowerCase().includes(searchTitleTerm.toLowerCase())) {
                 return false;
             }
             // Search by tags
@@ -517,9 +515,9 @@ export function TabActual({ projectId }: TabActualProps) {
                         </Button>
                         <div className="flex flex-wrap items-center gap-3">
                             <Input
-                                placeholder="Name"
-                                value={searchNameTerm}
-                                onChange={(e) => setSearchNameTerm(e.target.value)}
+                                placeholder="Title"
+                                value={searchTitleTerm}
+                                onChange={(e) => setSearchTitleTerm(e.target.value)}
                                 className="h-8 w-32"
                             />
                             <Input
@@ -574,14 +572,14 @@ export function TabActual({ projectId }: TabActualProps) {
                                             />
                                         </TableHead>
                                         <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted"></TableHead>
-                                        <TableHead className="w-[25%] bg-cyan-50 hover:bg-muted">Name</TableHead>
-                                        <TableHead className="w-[15%] bg-cyan-50 hover:bg-muted">Tags</TableHead>
-                                        <TableHead className="w-[15%] text-center bg-cyan-50 hover:bg-muted">Stat</TableHead>
-                                        <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Amount</TableHead>
-                                        <TableHead className="w-[12%] text-right bg-cyan-50 hover:bg-muted">exDate</TableHead>
+                                        <TableHead className="w-[20%] bg-cyan-50 hover:bg-muted">Title</TableHead>
+                                        <TableHead className="w-[17%] bg-cyan-50 hover:bg-muted">Tags</TableHead>
+                                        <TableHead className="w-[6%] text-center bg-cyan-50 hover:bg-muted">Stat</TableHead>
+                                        <TableHead className="w-[15%] text-right bg-cyan-50 hover:bg-muted">Amount</TableHead>
+                                        <TableHead className="w-[6%] text-right bg-cyan-50 hover:bg-muted">exDate</TableHead>
                                         <TableHead className="w-[10%] bg-cyan-50 hover:bg-muted">AsgTo</TableHead>
                                         <TableHead className="w-[15%] border-l-2 border-border bg-cyan-50 hover:bg-muted">Transaction</TableHead>
-                                        <TableHead className="w-[10%] text-right bg-cyan-50 hover:bg-muted">Type</TableHead>
+                                        <TableHead className="w-[11%] text-right bg-cyan-50 hover:bg-muted">trxAmount</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -606,7 +604,7 @@ export function TabActual({ projectId }: TabActualProps) {
                                                     />
                                                 </TableCell>
                                                 <GrabHandle />
-                                                <TableCell className="w-[25%] py-3 hover:bg-muted">
+                                                <TableCell className="w-[20%] py-3 hover:bg-muted">
                                                     <span
                                                         className="font-medium cursor-pointer hover:text-primary transition-colors"
                                                         onClick={(e) => {
@@ -641,7 +639,7 @@ export function TabActual({ projectId }: TabActualProps) {
                                                     <span className="font-medium">{formatNumber(actual.amount)}</span>
                                                 </TableCell>
                                                 <TableCell className="text-right py-3 hover:bg-muted">
-                                                    <span className="text-sm">{formatDate(actual.exDate)}</span>
+                                                    <span className="truncate text-xs">{formatDate(actual.exDate)}</span>
                                                 </TableCell>
                                                 <TableCell className="py-3 hover:bg-muted text-sm">
                                                     {actual.assignedTo ? (
@@ -670,11 +668,9 @@ export function TabActual({ projectId }: TabActualProps) {
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-right py-3 hover:bg-muted">
-                                                    {actual.transactionType ? (
-                                                        <span className={`text-xs font-medium ${
-                                                            actual.transactionType === "income" ? "text-green-600" : "text-red-600"
-                                                        }`}>
-                                                            {actual.transactionType}
+                                                    {actual.transaction && actual.transaction.amount !== undefined ? (
+                                                        <span className="text-sm font-medium">
+                                                            {formatNumber(actual.transaction.amount)}
                                                         </span>
                                                     ) : (
                                                         <span className="text-muted-foreground">—</span>

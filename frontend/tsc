@@ -1,0 +1,5 @@
+
+> fintrack frontend@0.0.6 build
+> tsc -b && vite build frontend@0.0.6 build
+
+Terminate batch job (Y/N)? Terminate batch job (Y/N)? 
