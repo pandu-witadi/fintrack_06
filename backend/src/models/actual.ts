@@ -8,7 +8,7 @@ export interface ActualDoc extends Document {
     type: 'income' | 'expense';
     amount: number;
     project: Types.ObjectId;
-    cluster: Types.ObjectId;
+    cluster: Types.ObjectId | null;
     budget: Types.ObjectId;
     transaction: Types.ObjectId | null;
     exDate: Date;
@@ -56,7 +56,7 @@ const actualSchema = new Schema<ActualDoc>({
     cluster: {
         type: Schema.Types.ObjectId,
         ref: 'Cluster',
-        required: true
+        default: null
     },
     budget: {
         type: Schema.Types.ObjectId,

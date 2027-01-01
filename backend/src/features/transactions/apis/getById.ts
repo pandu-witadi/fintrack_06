@@ -14,6 +14,26 @@ const getByIdResponseSchema = {
         amountPaid: { type: "number" },
         exDate: { type: "string", format: "date-time" },
         assignedTo: { type: ["string", "null"] },
+        assignedToUser: {
+            type: ["object", "null"],
+            properties: {
+                username: { type: "string" },
+                fullname: { type: "string", nullable: true },
+                bankInfo: {
+                    type: "array",
+                    items: {
+                        type: "object",
+                        properties: {
+                            _id: { type: "string" },
+                            bank: { type: "string" },
+                            accountNo: { type: "string" },
+                            name: { type: "string" },
+                        },
+                    },
+                },
+            },
+        },
+        bankEntryId: { type: ["string", "null"] },
         position: { type: "number" },
         done: { type: "boolean" },
         active: { type: "boolean" },

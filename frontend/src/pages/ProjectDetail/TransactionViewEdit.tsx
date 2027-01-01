@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useParams, useNavigate, useSearchParams } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Save, Trash2 } from "lucide-react"
+import { ArrowLeft, Save, Trash2, Search, X, ChevronDown, Check } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -11,12 +11,18 @@ import { transactionService } from "@/services/transaction"
 import { userService, type User } from "@/services/user"
 import { actualService } from "@/services/actual"
 import { useAuth } from "@/contexts/AuthProvider"
-import { Search, X } from "lucide-react"
 import { successToast, errorToast } from "@/lib/toast"
 import { DoneBadge } from "@/components/DoneBadge"
 import { TypeBadge } from "@/components/TypeBadge"
 import { formatDate } from "@/utils/formatters"
 import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from "@/components/ui/table"
+
+interface BankInfo {
+    _id?: string;
+    bank: string;
+    accountNo: string;
+    name: string;
+}
 
 interface FormState {
     title: string
@@ -28,6 +34,7 @@ interface FormState {
     amountPaid: number
     exDate: string
     assignedTo: string | null
+    bankEntryId?: string
 }
 
 const INITIAL_TAGS_SEPARATOR = ", "
@@ -125,6 +132,89 @@ const UserSearchDropdown = ({
     )
 }
 
+const BankEntryDropdown = ({
+    bankEntries,
+    selectedEntryId,
+    onSelectEntry,
+}: {
+    bankEntries: BankInfo[]
+    selectedEntryId?: string
+    onSelectEntry: (entryId: string) => void
+}) => {
+    const [isOpen, setIsOpen] = useState(false)
+    const dropdownRef = useRef<HTMLDivElement>(null)
+
+    const selectedEntry = bankEntries.find(e => e._id === selectedEntryId)
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false)
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside)
+        return () => document.removeEventListener("mousedown", handleClickOutside)
+    }, [])
+
+    return (
+        <div className="relative" ref={dropdownRef} onClick={(e) => e.stopPropagation()}>
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/15"
+            >
+                {bankEntries.length === 0 ? (
+                    <span className="text-muted-foreground italic">No bank entries available</span>
+                ) : selectedEntry ? (
+                    <div className="flex items-center gap-2 truncate">
+                        <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                                <span className="font-medium truncate">{selectedEntry.bank}</span>
+                                <span className="text-muted-foreground text-xs">{selectedEntry.accountNo}</span>
+                            </div>
+                            <div className="text-xs text-muted-foreground truncate">{selectedEntry.name}</div>
+                        </div>
+                        <Check className="h-4 w-4 text-green-600" />
+                    </div>
+                ) : (
+                    <span className="text-muted-foreground">Select bank entry...</span>
+                )}
+                <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {isOpen && (
+                <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-xl shadow-lg max-h-64 overflow-auto py-1">
+                    {bankEntries.length === 0 ? (
+                        <div className="px-4 py-3 text-center text-sm text-muted-foreground">
+                            No bank entries available for this user
+                        </div>
+                    ) : (
+                        bankEntries.map(entry => (
+                            <button
+                                key={entry._id}
+                                type="button"
+                                onClick={() => {
+                                    onSelectEntry(entry._id!)
+                                    setIsOpen(false)
+                                }}
+                                className="w-full flex items-center gap-3 px-4 py-2 hover:bg-accent hover:text-accent-foreground transition-colors"
+                            >
+                                <div className="flex-1 min-w-0 text-left">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="text-sm font-medium truncate">{entry.bank}</span>
+                                        <span className="text-muted-foreground text-xs">{entry.accountNo}</span>
+                                    </div>
+                                    <div className="text-xs text-muted-foreground truncate">{entry.name}</div>
+                                </div>
+                            </button>
+                        ))
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}
+
 export const TransactionViewEdit = () => {
     const { id: projectId, transactionId } = useParams<{ id: string; transactionId: string }>()
     const [searchParams] = useSearchParams()
@@ -145,6 +235,8 @@ export const TransactionViewEdit = () => {
     const [formattedAmount, setFormattedAmount] = useState("0")
     const [loading, setLoading] = useState(false)
     const [users, setUsers] = useState<User[]>([])
+    const [selectedBankEntries, setSelectedBankEntries] = useState<Record<string, BankInfo[]>>({})
+    const [selectedBankEntryId, setSelectedBankEntryId] = useState<string | undefined>(undefined)
     const [searchUserTerm, setSearchUserTerm] = useState("")
     const [showUserDropdown, setShowUserDropdown] = useState(false)
     const [actuals, setActuals] = useState<any[]>([])
@@ -233,9 +325,35 @@ export const TransactionViewEdit = () => {
                     assignedTo: data.assignedTo || null,
                 })
                 setFormattedAmount(formatNumber(data.amount))
+                
+                // Set bank entries for assigned user
+                if (data.assignedTo && data.assignedToUser) {
+                    setSelectedBankEntries(prev => ({
+                        ...prev,
+                        [data.assignedTo!]: data.assignedToUser.bankInfo || []
+                    }))
+                    // Auto-select the bank entry if bankEntryId exists
+                    if (data.bankEntryId) {
+                        setSelectedBankEntryId(data.bankEntryId)
+                    }
+                }
             }
         } catch (error) {
             console.error("Failed to fetch transaction:", error)
+        }
+    }
+
+    const handleUserSelect = (userId: string) => {
+        handleChange("assignedTo", userId)
+        // Clear bank entry selection when user changes
+        setSelectedBankEntryId(undefined)
+        // If we have the user's bank info (from API), use it; otherwise fetch separately
+        const user = users.find(u => u._id === userId)
+        if (user && user.bankInfo) {
+            setSelectedBankEntries(prev => ({
+                ...prev,
+                [userId]: user.bankInfo as BankInfo[]
+            }))
         }
     }
 
@@ -302,6 +420,7 @@ export const TransactionViewEdit = () => {
                     type: formState.type,
                     amount: amountNum,
                     amountPaid: formState.amountPaid,
+                    bankEntryId: selectedBankEntryId,
                     exDate: exDateIso,
                     assignedTo: formState.assignedTo,
                     updatedBy: user._id,
@@ -325,6 +444,7 @@ export const TransactionViewEdit = () => {
                     amountPaid: formState.amountPaid,
                     project: projectId,
                     assignedTo: formState.assignedTo,
+                    bankEntryId: selectedBankEntryId,
                     exDate: createExDate!,
                     updatedBy: user._id,
                 })
@@ -358,6 +478,19 @@ export const TransactionViewEdit = () => {
 
     const handleTagsChange = (tags: string[]) => {
         setFormState(prev => ({ ...prev, tags }))
+    }
+
+    // Get bank entries for the selected user
+    const bankEntriesForSelectedUser = formState.assignedTo 
+        ? (selectedBankEntries[formState.assignedTo] || []) 
+        : []
+
+    // Get display text for selected bank entry
+    const getSelectedBankEntryDisplay = () => {
+        if (!selectedBankEntryId) return "—"
+        const entry = bankEntriesForSelectedUser.find(e => e._id === selectedBankEntryId)
+        if (!entry) return "—"
+        return `${entry.bank} • ${entry.accountNo} • ${entry.name}`
     }
 
     const handleRemoveActual = async (actualId: string) => {
@@ -413,10 +546,10 @@ export const TransactionViewEdit = () => {
                             </div>
                         </div>
                     </div>
-                    {/* Main Content - 2:3 Split */}
-                    <div className="flex max-w-5xl mx-auto">
-                        {/* Left Column (2/5) */}
-                        <div className="w-2/5 p-6 border-r border-border">
+                    {/* Main Content - 2:3 Split (increased by 25%) */}
+                    <div className="flex max-w-7xl mx-auto">
+                        {/* Left Column (1/2) */}
+                        <div className="w-1/2 p-6 border-r border-border">
                             <div className="space-y-6">
                                 {/* Mark as Settled - moved from bottom */}
                                 <div className="mb-6">
@@ -502,6 +635,24 @@ export const TransactionViewEdit = () => {
                                 />
                             </div>
 
+                            <div>
+                                <Label htmlFor="amountPaid" className="text-xs font-semibold tracking-wider text-muted-foreground mb-1.5">
+                                    Amount Paid
+                                </Label>
+                                <Input
+                                    id="amountPaid"
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={formState.amountPaid > 0 ? formatNumber(formState.amountPaid) : ""}
+                                    onChange={(e) => {
+                                        const rawValue = e.target.value.replace(/\./g, "")
+                                        const amount = parseFloat(rawValue) || 0
+                                        handleChange("amountPaid", amount)
+                                    }}
+                                    placeholder="0.00"
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 font-mono tabular-nums text-right"
+                                />
+                            </div>
 
                             <div>
                                 <Label htmlFor="tags" className="text-xs font-semibold tracking-wider text-muted-foreground mb-1.5">
@@ -550,22 +701,6 @@ export const TransactionViewEdit = () => {
 
                             <hr className="border-border" />
 
-                            <div>
-                                <Label htmlFor="assignedTo" className="text-xs font-semibold tracking-wider text-muted-foreground mb-1.5">
-                                    Assign to
-                                </Label>
-                                <UserSearchDropdown
-                                    assignedTo={formState.assignedTo}
-                                    users={users}
-                                    searchTerm={searchUserTerm}
-                                    onSearchChange={setSearchUserTerm}
-                                    onSelectUser={(userId) => handleChange("assignedTo", userId)}
-                                    onRemoveUser={() => handleChange("assignedTo", null)}
-                                    isOpen={showUserDropdown}
-                                    setIsOpen={setShowUserDropdown}
-                                />
-                            </div>
-
                             {/* Transaction Details - only for existing transaction */}
                             {!isCreateMode && (
                                 <>
@@ -600,6 +735,12 @@ export const TransactionViewEdit = () => {
                                                 <span className="text-xs text-muted-foreground block">Assignee</span>
                                                 <span className="text-sm">{formState.assignedTo ? users.find(u => u._id === formState.assignedTo)?.username || "—" : "—"}</span>
                                             </div>
+                                            {formState.assignedTo && selectedBankEntryId && bankEntriesForSelectedUser.length > 0 && (
+                                                <div>
+                                                    <span className="text-xs text-muted-foreground block">Bank Entry</span>
+                                                    <span className="text-sm font-medium">{getSelectedBankEntryDisplay()}</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </>
@@ -607,9 +748,46 @@ export const TransactionViewEdit = () => {
                             </div>
                         </div>
 
-                        {/* Right Column (3/5) - Connected Actuals */}
-                        <div className="w-3/5 p-6">
-                            <div className="h-full">
+                        {/* Right Column (3/4) - Assign to + Connected Actuals */}
+                        <div className="w-3/4 p-6">
+                            <div className="h-full space-y-6">
+                                <div>
+                                    <Label htmlFor="assignedToRight" className="text-xs font-semibold tracking-wider text-muted-foreground mb-1.5">
+                                        Assign to
+                                    </Label>
+                                    <UserSearchDropdown
+                                        assignedTo={formState.assignedTo}
+                                        users={users}
+                                        searchTerm={searchUserTerm}
+                                        onSearchChange={setSearchUserTerm}
+                                        onSelectUser={handleUserSelect}
+                                        onRemoveUser={() => {
+                                            handleChange("assignedTo", null)
+                                            setSelectedBankEntryId(undefined)
+                                        }}
+                                        isOpen={showUserDropdown}
+                                        setIsOpen={setShowUserDropdown}
+                                    />
+                                    {/* Bank Entry Dropdown - only show when user is assigned */}
+                                    {formState.assignedTo && (
+                                        <div className="mt-3">
+                                            <Label htmlFor="bankEntry" className="text-xs font-semibold tracking-wider text-muted-foreground mb-1.5">
+                                                Bank Entry
+                                            </Label>
+                                            <BankEntryDropdown
+                                                bankEntries={selectedBankEntries[formState.assignedTo] || []}
+                                                selectedEntryId={selectedBankEntryId}
+                                                onSelectEntry={(entryId) => {
+                                                    setSelectedBankEntryId(entryId)
+                                                    handleChange("bankEntryId", entryId)
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                <hr className="border-border" />
+
                                 <div className="flex items-center justify-between mb-3">
                                     <h2 className="text-sm font-semibold text-muted-foreground">Connected Actuals</h2>
                                     <span className="text-xs text-muted-foreground">

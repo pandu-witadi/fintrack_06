@@ -46,6 +46,7 @@ const updateActualRoutes = (
                         type: { type: "string", enum: ["income", "expense"] },
                         amount: { type: "number" },
                         exDate: { type: "string", format: "date-time" },
+                        cluster: { type: ["string", "null"], pattern: "^[0-9a-fA-F]{24}$" },
                         assignedTo: { type: "string", nullable: true },
                         transaction: { type: ["string", "null"], pattern: "^[0-9a-fA-F]{24}$" },
                         updatedBy: { type: "string" },

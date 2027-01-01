@@ -48,6 +48,7 @@ const updateTransactionRoutes = (
                         done: { type: "boolean" },
                         exDate: { type: "string", format: "date-time" },
                         assignedTo: { type: ["string", "null"] },
+                        bankEntryId: { type: ["string", "null"], pattern: "^[0-9a-fA-F]{24}$" },
                         arrActual: { type: "array", items: { type: "string", pattern: "^[0-9a-fA-F]{24}$" } },
                         updatedBy: { type: "string" },
                     },

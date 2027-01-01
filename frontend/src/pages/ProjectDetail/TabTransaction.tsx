@@ -1,5 +1,4 @@
-import { useState, useEffect, cloneElement } from "react";
-import * as React from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { DndContext } from "@dnd-kit/core";
 import type { DragEndEvent } from "@dnd-kit/core";
@@ -7,7 +6,7 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
 import { Button } from "@/components/ui/button";
-import { Save, Plus } from "lucide-react";
+import { Save, Plus, RefreshCw } from "lucide-react";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import {
     DropdownMenu,
@@ -27,42 +26,6 @@ import { userService, type User } from "@/services/user";
 import { projectService } from "@/services/project";
 import { actualService, type ActualItem } from "@/services/actual";
 import { cn } from "cn";
-
-// Grab handle component for DnD: Renders a draggable handle icon for row reordering.
-function GrabHandle({ attributes, listeners }: { attributes?: any; listeners?: any }) {
-    return (
-        <TableCell className="w-8 px-2 py-3 text-left hover:bg-muted">
-            <div
-                className="h-2 w-2 rounded-full bg-muted-foreground/30 cursor-grab active:cursor-grabbing"
-                {...(attributes || {})}
-                {...(listeners || {})}
-            ></div>
-        </TableCell>
-    );
-}
-
-// Sortable transaction row component for DnD: Wraps a table row with drag-and-drop functionality using dnd-kit.
-function TransactionSortableRow({ id, children, disabled }: { id: string; children: React.ReactNode; disabled?: boolean }) {
-    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id, disabled });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    };
-
-    const grabHandleCell = React.Children.map(children, (child) => {
-        if (React.isValidElement(child) && child.type === GrabHandle) {
-            return cloneElement(child as React.ReactElement<any>, { attributes, listeners } as any);
-        }
-        return child;
-    });
-
-    return (
-        <tr ref={setNodeRef} style={style} className={disabled ? '' : 'cursor-move border-b border-border'}>
-            {grabHandleCell}
-        </tr>
-    );
-}
 
 // SortableTransactionRow: Renders a transaction or actual row with drag-handle support, handles transaction headers spanning multiple actual rows.
 function SortableTransactionRow({ 
@@ -142,7 +105,7 @@ function SortableTransactionRow({
                                     title={transaction.title}
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        onSelect?.(transaction);
+                                        onEditTransaction(transaction._id);
                                     }}
                                 >
                                     {transaction.title}
@@ -242,7 +205,7 @@ function SortableTransactionRow({
                             title={transaction.title}
                             onClick={(e) => {
                                 e.stopPropagation();
-                                onSelect?.(transaction);
+                                onEditTransaction(transaction._id);
                             }}
                         >
                             {transaction.title}
@@ -278,6 +241,10 @@ function SortableTransactionRow({
                             <span className="text-muted-foreground">—</span>
                         )}
                     </TableCell>
+                    {/* Actual-specific columns - empty for transactions without actuals */}
+                    <TableCell className="w-[15%] py-3 pl-8 border-l-2 border-border"></TableCell>
+                    <TableCell className="w-[10%] text-right py-3 pl-8"></TableCell>
+                    <TableCell className="w-[10%] text-right py-3 pl-8"></TableCell>
                 </tr>
             )}
         </>
@@ -311,23 +278,30 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
     const [users, setUsers] = useState<User[]>([]);
     const [usersLoaded, setUsersLoaded] = useState(false);
 
-    // Load transaction data: Fetches transaction items, actuals, project data, and users. Sets loading state on error.
+    // Reload trigger - increments when data needs to be refreshed
+    const [reloadKey, setReloadKey] = useState(0);
+
     const loadData = async () => {
         try {
-            const transactionsData = await transactionService.fetchTransactions(projectId);
-            // Sort transactions by project.arrTransaction order, keeping unassigned ones at the end
-            const transactionsSorted = transactionsData.sort((a: any, b: any) => {
-                const indexA = transactionsData.findIndex((t: any) => t._id === a._id);
-                const indexB = transactionsData.findIndex((t: any) => t._id === b._id);
-                if (indexA === -1 && indexB === -1) return 0;
-                if (indexA === -1) return 1;
-                if (indexB === -1) return -1;
-                return indexA - indexB;
-            });
-            setTransactions(transactionsSorted);
+            console.log("[TabTransaction] Loading transactions for projectId:", projectId);
+            const [transactionsData, projectData] = await Promise.all([
+                transactionService.fetchTransactions(projectId),
+                projectService.fetchProjectById(projectId)
+            ]);
+            console.log("[TabTransaction] Raw transactions data:", transactionsData, "Count:", transactionsData.length);
+            
+            // Use project.arrTransaction order - only include transactions in arrTransaction
+            const arrTransaction = projectData.arrTransaction || [];
+            const transactionsById = new Map(transactionsData.map(t => [t._id, t]));
+            const transactionsOrdered = arrTransaction
+                .map(id => transactionsById.get(id))
+                .filter((t): t is TransactionItem => t !== undefined);
+            console.log("[TabTransaction] Ordered transactions:", transactionsOrdered, "Count:", transactionsOrdered.length);
+            setTransactions(transactionsOrdered);
 
             // Fetch all actuals for the project
             const actualsData = await actualService.fetchActualsByProject(projectId);
+            console.log("[TabTransaction] Actuals data:", actualsData, "Count:", actualsData.length);
             setActuals(actualsData);
 
             if (!usersLoaded) {
@@ -349,7 +323,7 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
         if (projectId) {
             loadData();
         }
-    }, [projectId]);
+    }, [projectId, reloadKey]);
 
     // Helper to get assigned user's username: Returns the username for a given user ID, or "—" if not found.
     const getAssignedUsername = (assignedTo: string | null): string => {
@@ -432,6 +406,11 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
         navigate(`/projects/${projectId}/transaction/new?tab=transaction`);
     };
 
+    // Refresh data: Increments reloadKey to trigger data refetch.
+    const handleRefresh = () => {
+        setReloadKey(prev => prev + 1);
+    };
+
     // Save position: Updates project.arrTransaction with current transaction order.
     const handleSavePosition = async () => {
         try {
@@ -466,7 +445,8 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
                         return false;
                     }
                 } else {
-                    return false;
+                    // Include transactions without assigned users if searching by assignee
+                    // They just won't match the search term, but shouldn't be excluded
                 }
             }
             // Filter by type
@@ -477,6 +457,10 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
             }
             return true;
         });
+    console.log("[TabTransaction] Filter state:", { searchTitleTerm, searchTagTerm, searchAssignedToTerm, typeFilter });
+    console.log("[TabTransaction] Transactions count:", transactions.length, "Filtered count:", filteredTransactions.length);
+    console.log("[TabTransaction] Filtered transactions:", filteredTransactions.map(t => ({ id: t._id, title: t.title })));
+    console.log("[TabTransaction] All transactions types:", transactions.map(t => ({ id: t._id, title: t.title, type: t.type })));
 
     // Drag and drop handlers: Reorders transactions in state only. Save on explicit "Save Position" click.
     const handleDragEnd = (event: DragEndEvent) => {
@@ -508,6 +492,12 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
         .reduce((sum, a) => sum + a.amount, 0);
 
     const netTotal = incomeTotal - expenseTotal;
+
+    console.log("[TabTransaction] FINAL DEBUG: projectId =", projectId);
+    console.log("[TabTransaction] FINAL DEBUG: transactions.length =", transactions.length);
+    console.log("[TabTransaction] FINAL DEBUG: filteredTransactions.length =", filteredTransactions.length);
+    console.log("[TabTransaction] FINAL DEBUG: filteredTransactions =", filteredTransactions.map(t => ({ id: t._id, title: t.title, type: t.type, assignedTo: t.assignedTo })));
+    console.log("[TabTransaction] FINAL DEBUG: isLoading =", isLoading);
 
     if (isLoading) {
         return (
@@ -580,6 +570,15 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
                             <Button
                                 variant="ghost"
                                 size="sm"
+                                onClick={handleRefresh}
+                                className="mr-2"
+                            >
+                                <RefreshCw className="h-4 w-4 mr-1" />
+                                Refresh
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
                                 onClick={handleAddTransaction}
                                 className="ml-auto"
                             >
@@ -606,6 +605,7 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
+                                        <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted"></TableHead>
                                         <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted">
                                             <input
                                                 type="checkbox"
@@ -614,7 +614,6 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
                                                 onChange={toggleSelectAll}
                                             />
                                         </TableHead>
-                                        <TableHead className="w-8 px-2 py-3 bg-cyan-50 hover:bg-muted"></TableHead>
                                         <TableHead className="w-[25%] bg-cyan-50 hover:bg-muted">Title</TableHead>
                                         <TableHead className="w-[15%] bg-cyan-50 hover:bg-muted">Tags</TableHead>
                                         <TableHead className="w-[15%] text-center bg-cyan-50 hover:bg-muted">Stat</TableHead>
@@ -635,12 +634,13 @@ export function TabTransaction({ projectId }: TabTransactionProps) {
                                         </TableRow>
                                     ) : (
                                         filteredTransactions.flatMap((transaction) => {
+                                            console.log("[TabTransaction] Rendering transaction:", transaction._id, transaction.title);
                                             const actualsForTxn = getTransactionActuals(transaction._id);
                                             const hasActuals = actualsForTxn.length > 0;
 
                                             if (!hasActuals) {
                                                 return (
-                                                    <TransactionSortableRow
+                                                    <SortableTransactionRow
                                                         key={transaction._id}
                                                         transaction={transaction}
                                                         isSelected={selectedTransactionIds.has(transaction._id)}

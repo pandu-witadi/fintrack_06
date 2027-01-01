@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { transactionService, type TransactionItem } from "@/services/transaction";
 import { projectService, type Project } from "@/services/project";
+import { userService, type User } from "@/services/user";
 
 import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from "@/components/ui/table";
 import { formatNumber, formatDate } from "@/utils/formatters";
@@ -34,7 +35,6 @@ import { TypeBadge } from "@/components/TypeBadge";
 import { DoneBadge } from "@/components/DoneBadge";
 import { actualService, type ActualItem } from "@/services/actual";
 import { EditActualForm } from "./EditActualForm";
-import { userService, type User } from "@/services/user";
 
 // Grab handle component for DnD: Renders a draggable handle icon for row reordering.
 function GrabHandle({ attributes, listeners }: { attributes?: any; listeners?: any }) {
@@ -86,7 +86,9 @@ export function TabActual({ projectId }: TabActualProps) {
     // Selected items state
     const [selectedActualIds, setSelectedActualIds] = useState<Set<string>>(new Set<string>());
 
-
+    // Clone to transaction modal state
+    const [isCloneModalOpen, setIsCloneModalOpen] = useState(false);
+    const [cloneActuals, setCloneActuals] = useState<ActualItem[]>([]);
 
     // Save position state
     const [isSaveDisabled, setIsSaveDisabled] = useState(true);
@@ -180,6 +182,101 @@ export function TabActual({ projectId }: TabActualProps) {
             setSelectedActualIds(new Set<string>());
         } else {
             setSelectedActualIds(new Set(filteredActuals.map(a => a._id)));
+        }
+    };
+
+    // Open clone modal: Prepare selected actuals for cloning to transactions.
+    const openCloneModal = () => {
+        const allSelected = actuals.filter(a => selectedActualIds.has(a._id));
+        const actualsToClone = allSelected.filter(a => !a.transaction && a.cluster);
+        const skippedCount = allSelected.length - actualsToClone.length;
+
+        if (skippedCount > 0) {
+            toast({
+                title: "Some items skipped",
+                description: `${skippedCount} selected actual(s) have no cluster or already have transactions connected and will not be cloned.`,
+                type: "warning",
+            });
+        }
+
+        setCloneActuals(actualsToClone);
+        setIsCloneModalOpen(true);
+    };
+
+    // Close clone modal: Reset state and close.
+    const closeCloneModal = () => {
+        setIsCloneModalOpen(false);
+        setCloneActuals([]);
+    };
+
+    // Clone selected actuals to transactions: Creates transaction entries from actual items.
+    const handleCloneToTransaction = async () => {
+        if (cloneActuals.length === 0) {
+            toast({
+                title: "Error",
+                description: "No actuals selected for cloning",
+                type: "error",
+            });
+            return;
+        }
+
+        try {
+            // Get the current user from localStorage
+            const storedUser = localStorage.getItem("user");
+            const user = storedUser ? JSON.parse(storedUser) : null;
+            if (!user || !user._id) {
+                toast({
+                    title: "Error",
+                    description: "User not found. Please log in again.",
+                    type: "error",
+                });
+                return;
+            }
+
+            const clonedTransactionIds: string[] = [];
+
+            // Create a transaction for each selected actual
+            for (const actual of cloneActuals) {
+                const newTransaction = await transactionService.createTransaction({
+                    title: actual.title,
+                    note: actual.note || "",
+                    tags: actual.tags.length > 0 ? actual.tags : undefined,
+                    type: actual.type,
+                    amount: actual.amount,
+                    amountPaid: 0,
+                    project: actual.project,
+                    cluster: actual.cluster ?? null,
+                    assignedTo: actual.assignedTo || null,
+                    exDate: actual.exDate,
+                    updatedBy: user._id,
+                });
+
+                clonedTransactionIds.push(newTransaction._id);
+
+                // Push actualId to the new transaction's arrActual
+                await transactionService.updateTransaction(newTransaction._id, {
+                    arrActual: [actual._id],
+                    updatedBy: user._id,
+                });
+
+                // Update actual to reference the new transaction
+                await actualService.updateActual(actual._id, {
+                    transaction: newTransaction._id,
+                    updatedBy: user._id,
+                });
+            }
+
+            toast({
+                title: "Success",
+                description: `Cloned ${clonedTransactionIds.length} actual(s) to transaction(s)`,
+            });
+
+            setIsCloneModalOpen(false);
+            setCloneActuals([]);
+            loadData();
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.error || "Failed to clone actuals to transactions";
+            errorToast("Cloning failed", errorMessage);
         }
     };
 
@@ -483,37 +580,42 @@ export function TabActual({ projectId }: TabActualProps) {
             <Card>
                 <CardHeader>
                     <div className="flex items-center justify-between">
-                        {selectedActualIds.size > 0 && (
-                            <>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger
-                                        render={
-                                            <button className="inline-flex items-center justify-center rounded-lg border border-input bg-background px-4 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground h-8">
-                                                {selectedActualIds.size} selected
-                                            </button>
-                                        }
-                                    />
-                                    <DropdownMenuContent align="end" className="min-w-[200px]">
-                                        <DropdownMenuItem onClick={openConnectModal}>
-                                            Connect to Transaction
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={handleDeleteSelected} className="text-red-600 dark:text-red-500 font-bold">
-                                            Delete
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </>
-                        )}
-                        <Button
-                            variant="default"
-                            size="sm"
-                            disabled={isSaveDisabled}
-                            onClick={handleSavePosition}
-                            className="ml-2"
-                        >
-                            <Save className="h-4 w-4" />
-                        </Button>
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                variant="default"
+                                size="sm"
+                                disabled={isSaveDisabled}
+                                onClick={handleSavePosition}
+                                className="ml-2"
+                            >
+                                <Save className="h-4 w-4" />
+                            </Button>
+                            {selectedActualIds.size > 0 && (
+                                <>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger
+                                            render={
+                                                <button className="inline-flex items-center justify-center rounded-lg border border-input bg-background px-4 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground h-8">
+                                                    {selectedActualIds.size} selected
+                                                </button>
+                                            }
+                                        />
+                                        <DropdownMenuContent align="end" className="min-w-[200px]">
+                                            <DropdownMenuItem onClick={openConnectModal}>
+                                                Connect to Transaction
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={openCloneModal}>
+                                                Clone to Transaction
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={handleDeleteSelected} className="text-red-600 dark:text-red-500 font-bold">
+                                                Delete
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </>
+                            )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
                             <Input
                                 placeholder="Title"
                                 value={searchTitleTerm}
@@ -779,6 +881,43 @@ export function TabActual({ projectId }: TabActualProps) {
                             disabled={!selectedProjectId || !selectedTransactionId}
                         >
                             Connect
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Clone to Transaction Confirmation Modal */}
+            <Dialog open={isCloneModalOpen} onOpenChange={closeCloneModal}>
+                <DialogContent className="sm:max-w-lg max-h-[90vh]">
+                    <DialogHeader>
+                        <DialogTitle>Clone to Transaction</DialogTitle>
+                        <DialogDescription>
+                            Create transaction entries from {cloneActuals.length} selected actual item(s).
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="py-4 space-y-4 max-h-[50vh] overflow-y-auto">
+                        {cloneActuals.map((actual) => (
+                            <div key={actual._id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/30">
+                                <div className="flex flex-col">
+                                    <span className="font-medium text-sm">{actual.title}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {actual.type === "income" ? "Income" : "Expense"} • {formatNumber(actual.amount)}
+                                    </span>
+                                </div>
+                                <span className="text-xs text-muted-foreground">
+                                    {formatDate(actual.exDate)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+
+                    <DialogFooter className="flex-row justify-end gap-2 sm:flex-row">
+                        <Button variant="outline" onClick={closeCloneModal}>
+                            Cancel
+                        </Button>
+                        <Button onClick={handleCloneToTransaction}>
+                            Create Transactions
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -15,7 +15,7 @@ export interface ActualItem {
     amount: number;
     exDate: string;
     budget: string;
-    cluster: string;
+    cluster?: string | null;
     project: string;
     done: boolean;
     type: 'income' | 'expense';

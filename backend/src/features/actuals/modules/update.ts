@@ -9,6 +9,7 @@ export interface UpdateActualInput {
     type?: "income" | "expense";
     amount?: number;
     exDate?: string;
+    cluster?: string | null;
     assignedTo?: string | null;
     transaction?: string | null;
     updatedBy?: string;
@@ -34,6 +35,7 @@ export async function updateActual(input: { actualId: string; data: UpdateActual
     if (data.exDate !== undefined) update.exDate = data.exDate;
     if (data.assignedTo !== undefined) update.assignedTo = data.assignedTo;
     if (data.transaction !== undefined) update.transaction = data.transaction ? new mongoose.Types.ObjectId(data.transaction) : null;
+    if (data.cluster !== undefined) update.cluster = data.cluster ? new mongoose.Types.ObjectId(data.cluster) : null;
     if (data.updatedBy !== undefined) update.updatedBy = data.updatedBy;
 
     const updatedActual = await Actual.findByIdAndUpdate(actualId, update, { new: true });

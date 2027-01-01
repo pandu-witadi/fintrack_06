@@ -43,7 +43,7 @@ export async function cloneBudgetToActual(input: CloneBudgetToActualInput) {
         type: budget.type,
         amount: budget.amount,
         project: project,
-        cluster: budget.cluster,
+        cluster: budget.cluster || null,
         budget: budget._id,
         transaction: null,
         exDate: new Date(),

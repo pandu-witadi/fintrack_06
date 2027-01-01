@@ -11,6 +11,7 @@ export interface UpdateTransactionInput {
     done?: boolean;
     exDate?: string | Date;
     assignedTo?: string | null;
+    bankEntryId?: string | null;
     arrActual?: string[];
     updatedBy: string;
 }
@@ -37,6 +38,7 @@ export async function updateTransaction(id: string, data: UpdateTransactionInput
     if (data.done !== undefined) update.done = data.done;
     if (data.exDate !== undefined) update.exDate = new Date(data.exDate);
     if (data.assignedTo !== undefined) update.assignedTo = data.assignedTo;
+    if (data.bankEntryId !== undefined) update.bankEntryId = data.bankEntryId;
     if (data.arrActual !== undefined) {
         update.arrActual = data.arrActual.map((id) => new mongoose.Types.ObjectId(id));
     }

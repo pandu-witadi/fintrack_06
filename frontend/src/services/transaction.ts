@@ -1,3 +1,17 @@
+export interface BankInfo {
+    _id?: string;
+    bank: string;
+    accountNo: string;
+    name: string;
+}
+
+export interface AssignedToUser {
+    _id: string;
+    username: string;
+    fullname?: string;
+    bankInfo: BankInfo[];
+}
+
 export interface TransactionItem {
     _id: string;
     title: string;
@@ -6,13 +20,15 @@ export interface TransactionItem {
     amount: number;
     amountPaid: number;
     exDate: string;
+    sender?: string | null;
     assignedTo: string | null;
+    assignedToUser?: AssignedToUser;
     position: number;
     done: boolean;
     active: boolean;
     note: string;
     project: string;
-    cluster: string | null;
+    cluster?: string | null;
     arrActual: string[];
     createdAt: string;
 }
@@ -27,6 +43,7 @@ export interface TransactionFormInput {
     project: string;
     cluster?: string;
     assignedTo?: string | null;
+    bankEntryId?: string;
     exDate: string | Date;
     updatedBy: string;
 }
@@ -41,6 +58,7 @@ export interface TransactionUpdateInput {
     done?: boolean;
     exDate?: string | Date;
     assignedTo?: string | null;
+    bankEntryId?: string | null;
     arrActual?: string[];
     updatedBy: string;
 }

@@ -44,7 +44,7 @@ interface EditActualFormProps {
         amount: number
         exDate: string
         budget?: string
-        cluster?: string
+        cluster?: string | null;
         project?: string
         assignedTo?: string | null
     } | null

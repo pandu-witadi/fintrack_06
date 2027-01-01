@@ -5,6 +5,7 @@ export interface UserDoc extends Document {
     password?: string;
     username: string;
     fullname?: string;
+    sender?: string;
     role: "user" | "admin" | "finance" | "vendor" | "guest" | "govt";
     type: "indv" | "corp" | "govt" | "other";
     bankInfo?: Array<{
@@ -89,6 +90,10 @@ const userSchema = new Schema<UserDoc>({
         type: String,
         default: "",
         trim: true
+    },
+    sender: {
+        type: String,
+        default: ""
     },
     role: {
         type: String,
